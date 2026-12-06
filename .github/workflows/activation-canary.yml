@@ -27,6 +27,7 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s
           --health-timeout 5s --health-retries 12
+          --health-start-period 10s
     env:
       QC_FS_DATABASE_URL: postgresql://qualcanvas:qualcanvas@127.0.0.1:55433/qualcanvas_fullstack?schema=public
     steps:
