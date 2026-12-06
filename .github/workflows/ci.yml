@@ -214,9 +214,10 @@ jobs:
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v6
         if: failure()
+        continue-on-error: true
         with:
           name: playwright-report
-          retention-days: 7
+          retention-days: 1
           path: |
             playwright-report/
             test-results/
@@ -272,9 +273,10 @@ jobs:
           --project=mobile-chrome --project=mobile-safari
       - uses: actions/upload-artifact@v6
         if: failure()
+        continue-on-error: true
         with:
           name: playwright-cross-browser-report
-          retention-days: 7
+          retention-days: 1
           path: |
             playwright-report/
             test-results/

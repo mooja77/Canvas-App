@@ -66,17 +66,19 @@ jobs:
       - name: Upload updated snapshots
         if: always()
         uses: actions/upload-artifact@v6
+        continue-on-error: true
         with:
           name: updated-snapshots
-          retention-days: 7
+          retention-days: 1
           path: e2e/**/*-linux.png
           if-no-files-found: warn
       - name: Upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v6
+        continue-on-error: true
         with:
           name: playwright-report
-          retention-days: 7
+          retention-days: 1
           path: |
             playwright-report/
             test-results/
