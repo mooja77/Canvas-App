@@ -77,6 +77,7 @@
     "ws": "^8.23.1",
     "react-router": "^7.18.7",
     "react-router-dom": "^7.18.7",
+    "unzipper": "^0.12.5",
     "exceljs": {
       "uuid": "^11.1.1"
     }

@@ -361,5 +361,7 @@ describe('PricingPage comparison table vs the enforced plan limits', () => {
     expect(within(block).getByText(/EUR 115\/year \(Desktop\), EUR 170\/year \(AI Cloud\)/)).toBeInTheDocument();
     expect(within(block).getByText(/\$12\.95\/active month/)).toBeInTheDocument();
     expect(block.textContent ?? '').not.toMatch(/third-party|\$114/i);
+    const region = within(block).getByRole('region', { name: 'Student pricing comparison table' });
+    expect(region).toHaveAttribute('tabindex', '0');
   });
 });
