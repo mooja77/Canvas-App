@@ -50,7 +50,7 @@ export async function runEntryCheck(out, fixtureRoutes) {
     ...(process.env.E2E_CHROMIUM ? { executablePath: process.env.E2E_CHROMIUM } : {}),
   });
   try {
-    const routes = fixtureRoutes ?? [["landing","https://qualcanvas.com/","QualCanvas"],["pricing","https://qualcanvas.com/pricing","Pricing"],["signup","https://qualcanvas.com/login?mode=register","Google"],["guide","https://qualcanvas.com/guide","QualCanvas Guide"],["training","https://qualcanvas.com/training/","Learn one research outcome at a time."]];
+    const routes = fixtureRoutes ?? [["landing","https://qualcanvas.com/","QualCanvas"],["pricing","https://qualcanvas.com/pricing","QualCanvas plans and prices."],["signup","https://qualcanvas.com/login?mode=register","Google"],["guide","https://qualcanvas.com/guide","QualCanvas Guide"],["training","https://qualcanvas.com/training/","Learn one research outcome at a time."]];
     const safeDocument = (url) =>
       routes.some(
         ([, safe]) => new URL(safe).origin === new URL(url).origin && new URL(safe).pathname === new URL(url).pathname,
