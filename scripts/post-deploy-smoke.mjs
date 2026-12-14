@@ -224,6 +224,32 @@ function extractRobots(html) {
   return content ? content[1].trim() : null;
 }
 
+// Cloudflare Pages can transiently return 5xx on individual routes right after
+// a deploy while new assets propagate across edges (seen 2026-12-13 on /cookies
+// in run 49155860162). Retry transient 5xx and network errors before failing
+// the smoke, while returning 2xx/3xx/4xx immediately.
+async function fetchWithRetry(url, options = {}, maxAttempts = 3, baseDelayMs = 1500) {
+  let lastError;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    if (attempt > 0) {
+      const delay = baseDelayMs * attempt;
+      console.error(`Fetch retry for ${url} (attempt ${attempt}/${maxAttempts - 1}) in ${delay}ms...`);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+    try {
+      const res = await fetch(url, options);
+      if (res.status < 500 || attempt === maxAttempts - 1) {
+        return res;
+      }
+      await res.body?.cancel().catch(() => {});
+    } catch (err) {
+      lastError = err;
+      if (attempt === maxAttempts - 1) throw lastError;
+    }
+  }
+  throw lastError;
+}
+
 // Fetch the raw HTML for each prerendered marketing route (no JS executed, the
 // way Googlebot sees it) and assert it is a distinct static page, not the
 // homepage SPA fallback.
@@ -233,7 +259,7 @@ async function checkMarketingPrerender(frontendUrl) {
     const url = `${frontendUrl}${path}`;
     const expectedCanonical = `${PRERENDER_ORIGIN}${path}`;
     try {
-      const res = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'Googlebot/2.1' } });
+      const res = await fetchWithRetry(url, { redirect: 'follow', headers: { 'User-Agent': 'Googlebot/2.1' } });
       if (!res.ok) {
         failures.push(`${path}: HTTP ${res.status}`);
         continue;
@@ -272,7 +298,7 @@ async function checkNoindexPrerender(frontendUrl) {
   const failures = [];
   for (const path of NOINDEX_PRERENDER_ROUTES) {
     try {
-      const res = await fetch(`${frontendUrl}${path}`, {
+      const res = await fetchWithRetry(`${frontendUrl}${path}`, {
         redirect: 'follow',
         headers: { 'User-Agent': 'Googlebot/2.1' },
       });
@@ -296,36 +322,36 @@ async function checkNoindexPrerender(frontendUrl) {
 async function checkPublicResourcesAndRouting(frontendUrl) {
   const failures = [];
   try {
-    const llms = await fetch(`${frontendUrl}/llms.txt`);
+    const llms = await fetchWithRetry(`${frontendUrl}/llms.txt`);
     const llmsBody = await llms.text();
     if (!llms.ok || !llmsBody.startsWith('# QualCanvas')) {
       failures.push(`/llms.txt: expected a 200 text document beginning with "# QualCanvas"`);
     }
 
-    const favicon = await fetch(`${frontendUrl}/favicon.ico`);
+    const favicon = await fetchWithRetry(`${frontendUrl}/favicon.ico`);
     const faviconType = favicon.headers.get('content-type') || '';
     if (!favicon.ok || !faviconType.startsWith('image/') || (await favicon.arrayBuffer()).byteLength === 0) {
       failures.push(`/favicon.ico: expected a non-empty 200 image response (got ${favicon.status} ${faviconType})`);
     }
 
-    const security = await fetch(`${frontendUrl}/.well-known/security.txt`);
+    const security = await fetchWithRetry(`${frontendUrl}/.well-known/security.txt`);
     const securityBody = await security.text();
     if (!security.ok || !securityBody.includes('Contact: mailto:security@qualcanvas.com')) {
       failures.push('/.well-known/security.txt: missing valid security contact document');
     }
 
-    const sitemap = await fetch(`${frontendUrl}/sitemap.xml`);
+    const sitemap = await fetchWithRetry(`${frontendUrl}/sitemap.xml`);
     const sitemapBody = await sitemap.text();
     if (!sitemap.ok || sitemapBody.includes('<loc>https://qualcanvas.com/login</loc>')) {
       failures.push('/sitemap.xml: auth-only /login route must not be indexed');
     }
 
-    const validAppDeepLink = await fetch(`${frontendUrl}/canvas/smoke-test-id`, { redirect: 'manual' });
+    const validAppDeepLink = await fetchWithRetry(`${frontendUrl}/canvas/smoke-test-id`, { redirect: 'manual' });
     if (validAppDeepLink.status !== 200) {
       failures.push(`/canvas/:id: SPA deep link returned ${validAppDeepLink.status}, expected 200`);
     }
 
-    const missing = await fetch(`${frontendUrl}/this-route-must-not-exist-smoke`, { redirect: 'manual' });
+    const missing = await fetchWithRetry(`${frontendUrl}/this-route-must-not-exist-smoke`, { redirect: 'manual' });
     if (missing.status !== 404) {
       failures.push(`/unknown route: returned ${missing.status}, expected a real HTTP 404`);
     }
