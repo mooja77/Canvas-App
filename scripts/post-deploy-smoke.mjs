@@ -1,4 +1,5 @@
-import { chromium, expect } from '@playwright/test';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 // Use the canonical custom domain so Google OAuth (origin-whitelisted to
 // qualcanvas.com only) doesn't 403 in the smoke. The Cloudflare default URL
@@ -6,6 +7,7 @@ import { chromium, expect } from '@playwright/test';
 // authorized JS origins — users never visit it either.
 const DEFAULT_FRONTEND_URL = 'https://qualcanvas.com';
 const DEFAULT_BACKEND_URL = 'https://canvas-app-production.up.railway.app';
+export const DEFAULT_FETCH_TIMEOUT_MS = 15000;
 const IGNORED_BROWSER_EVENT = /google|googlesyndication|doubleclick|analytics|clarity|sentry/i;
 
 function readArg(name) {
@@ -39,7 +41,9 @@ async function checkBackendReady(maxAttempts = 6, baseDelayMs = 5000) {
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
     try {
-      const response = await fetch(`${backendUrl}/ready`);
+      const response = await fetch(`${backendUrl}/ready`, {
+        signal: AbortSignal.timeout(DEFAULT_FETCH_TIMEOUT_MS),
+      });
       if (!response.ok) {
         lastError = new Error(`Backend /ready returned ${response.status}`);
         continue;
@@ -63,7 +67,7 @@ async function checkBackendReady(maxAttempts = 6, baseDelayMs = 5000) {
   throw lastError;
 }
 
-async function smokeFrontend(browser, frontendUrl) {
+async function smokeFrontend(browser, frontendUrl, expect) {
   const page = await browser.newPage();
   const browserEvents = [];
 
@@ -135,7 +139,7 @@ async function smokeFrontend(browser, frontendUrl) {
   return result;
 }
 
-async function smokeFrontendWithRetry(browser, frontendUrl, maxAttempts = 3, baseDelayMs = 5000) {
+async function smokeFrontendWithRetry(browser, frontendUrl, expect, maxAttempts = 3, baseDelayMs = 5000) {
   let result;
   let lastError;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -150,7 +154,7 @@ async function smokeFrontendWithRetry(browser, frontendUrl, maxAttempts = 3, bas
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
     try {
-      result = await smokeFrontend(browser, frontendUrl);
+      result = await smokeFrontend(browser, frontendUrl, expect);
       if (result.ok) return result;
       lastError = new Error(`Frontend reported browser errors: ${result.nonAnalyticsErrors.join('; ')}`);
     } catch (error) {
@@ -224,27 +228,54 @@ function extractRobots(html) {
   return content ? content[1].trim() : null;
 }
 
+function formatRetryEntry(route, { status, cfRay }) {
+  return cfRay && cfRay !== 'none' ? `${route} (${status}, cf-ray ${cfRay})` : `${route} (${status})`;
+}
+
 // Cloudflare Pages can transiently return 5xx on individual routes right after
 // a deploy while new assets propagate across edges (seen 2026-12-13 on /cookies
 // in run 49155860162). Retry transient 5xx and network errors before failing
 // the smoke, while returning 2xx/3xx/4xx immediately.
-async function fetchWithRetry(url, options = {}, maxAttempts = 3, baseDelayMs = 1500) {
+export async function fetchWithRetry(
+  url,
+  options = {},
+  {
+    maxAttempts = 3,
+    baseDelayMs = 1500,
+    timeoutMs = DEFAULT_FETCH_TIMEOUT_MS,
+    fetchImpl = fetch,
+    log = console.error,
+    onRetry,
+  } = {},
+) {
   let lastError;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    if (attempt > 0) {
-      const delay = baseDelayMs * attempt;
-      console.error(`Fetch retry for ${url} (attempt ${attempt}/${maxAttempts - 1}) in ${delay}ms...`);
-      await new Promise((resolve) => setTimeout(resolve, delay));
-    }
+    const timeoutSignal = AbortSignal.timeout(timeoutMs);
+    const signal = options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal;
     try {
-      const res = await fetch(url, options);
+      const res = await fetchImpl(url, { ...options, signal });
       if (res.status < 500 || attempt === maxAttempts - 1) {
         return res;
       }
+      const cfRay = res.headers?.get('cf-ray') || 'none';
+      const delay = baseDelayMs * (attempt + 1);
+      log(
+        `Fetch retry for ${url} (attempt ${attempt + 1}/${maxAttempts - 1}, status ${res.status}, cf-ray ${cfRay}) in ${delay}ms...`,
+      );
+      onRetry?.({ url, attempt: attempt + 1, status: res.status, cfRay });
       await res.body?.cancel().catch(() => {});
+      await new Promise((resolve) => setTimeout(resolve, delay));
     } catch (err) {
       lastError = err;
       if (attempt === maxAttempts - 1) throw lastError;
+      const status = err?.name === 'TimeoutError' ? 'timeout' : 'network error';
+      const cfRay = 'none';
+      const delay = baseDelayMs * (attempt + 1);
+      log(
+        `Fetch retry for ${url} (attempt ${attempt + 1}/${maxAttempts - 1}, status ${status}, cf-ray ${cfRay}) in ${delay}ms...`,
+      );
+      onRetry?.({ url, attempt: attempt + 1, status, cfRay });
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
   throw lastError;
@@ -253,15 +284,26 @@ async function fetchWithRetry(url, options = {}, maxAttempts = 3, baseDelayMs = 
 // Fetch the raw HTML for each prerendered marketing route (no JS executed, the
 // way Googlebot sees it) and assert it is a distinct static page, not the
 // homepage SPA fallback.
-async function checkMarketingPrerender(frontendUrl) {
+export async function checkMarketingPrerender(frontendUrl, retryOptions = {}) {
   const failures = [];
-  for (const path of MARKETING_PRERENDER_ROUTES) {
-    const url = `${frontendUrl}${path}`;
-    const expectedCanonical = `${PRERENDER_ORIGIN}${path}`;
+  const retried = [];
+  for (const route of MARKETING_PRERENDER_ROUTES) {
+    const url = `${frontendUrl}${route}`;
+    const expectedCanonical = `${PRERENDER_ORIGIN}${route}`;
     try {
-      const res = await fetchWithRetry(url, { redirect: 'follow', headers: { 'User-Agent': 'Googlebot/2.1' } });
+      const res = await fetchWithRetry(
+        url,
+        { redirect: 'follow', headers: { 'User-Agent': 'Googlebot/2.1' } },
+        {
+          ...retryOptions,
+          onRetry: (info) => {
+            retried.push(formatRetryEntry(route, info));
+            retryOptions.onRetry?.(info);
+          },
+        },
+      );
       if (!res.ok) {
-        failures.push(`${path}: HTTP ${res.status}`);
+        failures.push(`${route}: HTTP ${res.status}`);
         continue;
       }
       // A listed route must be reachable WITHOUT a redirect. This check exists
@@ -270,105 +312,126 @@ async function checkMarketingPrerender(frontendUrl) {
       // a canonical that redirected back to itself, and Google reported both as
       // "Page with redirect". Following the redirect hid it from this smoke.
       if (res.redirected) {
-        failures.push(`${path}: redirected to ${res.url} (listed url must serve 200 directly)`);
+        failures.push(`${route}: redirected to ${res.url} (listed url must serve 200 directly)`);
       }
       const html = await res.text();
       const title = extractTitle(html);
       const canonical = extractCanonical(html);
 
       if (!title) {
-        failures.push(`${path}: no <title>`);
+        failures.push(`${route}: no <title>`);
       } else if (title === HOMEPAGE_TITLE) {
-        failures.push(`${path}: title is the homepage title (SPA fallback served — prerender missing)`);
+        failures.push(`${route}: title is the homepage title (SPA fallback served — prerender missing)`);
       }
 
       if (!canonical) {
-        failures.push(`${path}: no canonical link`);
+        failures.push(`${route}: no canonical link`);
       } else if (canonical !== expectedCanonical) {
-        failures.push(`${path}: canonical is "${canonical}", expected "${expectedCanonical}"`);
+        failures.push(`${route}: canonical is "${canonical}", expected "${expectedCanonical}"`);
       }
     } catch (err) {
-      failures.push(`${path}: fetch failed — ${err.message}`);
+      failures.push(`${route}: fetch failed — ${err.message}`);
     }
   }
-  return { ok: failures.length === 0, frontendUrl, checked: MARKETING_PRERENDER_ROUTES.length, failures };
+  return { ok: failures.length === 0, frontendUrl, checked: MARKETING_PRERENDER_ROUTES.length, failures, retried };
 }
 
-async function checkNoindexPrerender(frontendUrl) {
+export async function checkNoindexPrerender(frontendUrl, retryOptions = {}) {
   const failures = [];
-  for (const path of NOINDEX_PRERENDER_ROUTES) {
+  const retried = [];
+  for (const route of NOINDEX_PRERENDER_ROUTES) {
     try {
-      const res = await fetchWithRetry(`${frontendUrl}${path}`, {
-        redirect: 'follow',
-        headers: { 'User-Agent': 'Googlebot/2.1' },
-      });
+      const res = await fetchWithRetry(
+        `${frontendUrl}${route}`,
+        {
+          redirect: 'follow',
+          headers: { 'User-Agent': 'Googlebot/2.1' },
+        },
+        {
+          ...retryOptions,
+          onRetry: (info) => {
+            retried.push(formatRetryEntry(route, info));
+            retryOptions.onRetry?.(info);
+          },
+        },
+      );
       const html = await res.text();
       const title = extractTitle(html);
       const canonical = extractCanonical(html);
       const robots = extractRobots(html);
-      if (!res.ok) failures.push(`${path}: HTTP ${res.status}`);
-      if (!title || title === HOMEPAGE_TITLE) failures.push(`${path}: missing distinct route title`);
-      if (canonical !== `${PRERENDER_ORIGIN}${path}`) {
-        failures.push(`${path}: canonical is "${canonical}", expected "${PRERENDER_ORIGIN}${path}"`);
+      if (!res.ok) failures.push(`${route}: HTTP ${res.status}`);
+      if (!title || title === HOMEPAGE_TITLE) failures.push(`${route}: missing distinct route title`);
+      if (canonical !== `${PRERENDER_ORIGIN}${route}`) {
+        failures.push(`${route}: canonical is "${canonical}", expected "${PRERENDER_ORIGIN}${route}"`);
       }
-      if (!robots || !/\bnoindex\b/i.test(robots)) failures.push(`${path}: missing noindex robots directive`);
+      if (!robots || !/\bnoindex\b/i.test(robots)) failures.push(`${route}: missing noindex robots directive`);
     } catch (err) {
-      failures.push(`${path}: fetch failed — ${err.message}`);
+      failures.push(`${route}: fetch failed — ${err.message}`);
     }
   }
-  return { ok: failures.length === 0, frontendUrl, checked: NOINDEX_PRERENDER_ROUTES.length, failures };
+  return { ok: failures.length === 0, frontendUrl, checked: NOINDEX_PRERENDER_ROUTES.length, failures, retried };
 }
 
-async function checkPublicResourcesAndRouting(frontendUrl) {
+export async function checkPublicResourcesAndRouting(frontendUrl, retryOptions = {}) {
   const failures = [];
+  const retried = [];
+  const fetchRoute = (route, options = {}) =>
+    fetchWithRetry(`${frontendUrl}${route}`, options, {
+      ...retryOptions,
+      onRetry: (info) => {
+        retried.push(formatRetryEntry(route, info));
+        retryOptions.onRetry?.(info);
+      },
+    });
   try {
-    const llms = await fetchWithRetry(`${frontendUrl}/llms.txt`);
+    const llms = await fetchRoute('/llms.txt');
     const llmsBody = await llms.text();
     if (!llms.ok || !llmsBody.startsWith('# QualCanvas')) {
       failures.push(`/llms.txt: expected a 200 text document beginning with "# QualCanvas"`);
     }
 
-    const favicon = await fetchWithRetry(`${frontendUrl}/favicon.ico`);
+    const favicon = await fetchRoute('/favicon.ico');
     const faviconType = favicon.headers.get('content-type') || '';
     if (!favicon.ok || !faviconType.startsWith('image/') || (await favicon.arrayBuffer()).byteLength === 0) {
       failures.push(`/favicon.ico: expected a non-empty 200 image response (got ${favicon.status} ${faviconType})`);
     }
 
-    const security = await fetchWithRetry(`${frontendUrl}/.well-known/security.txt`);
+    const security = await fetchRoute('/.well-known/security.txt');
     const securityBody = await security.text();
     if (!security.ok || !securityBody.includes('Contact: mailto:security@qualcanvas.com')) {
       failures.push('/.well-known/security.txt: missing valid security contact document');
     }
 
-    const sitemap = await fetchWithRetry(`${frontendUrl}/sitemap.xml`);
+    const sitemap = await fetchRoute('/sitemap.xml');
     const sitemapBody = await sitemap.text();
     if (!sitemap.ok || sitemapBody.includes('<loc>https://qualcanvas.com/login</loc>')) {
       failures.push('/sitemap.xml: auth-only /login route must not be indexed');
     }
 
-    const validAppDeepLink = await fetchWithRetry(`${frontendUrl}/canvas/smoke-test-id`, { redirect: 'manual' });
+    const validAppDeepLink = await fetchRoute('/canvas/smoke-test-id', { redirect: 'manual' });
     if (validAppDeepLink.status !== 200) {
       failures.push(`/canvas/:id: SPA deep link returned ${validAppDeepLink.status}, expected 200`);
     }
 
-    const missing = await fetchWithRetry(`${frontendUrl}/this-route-must-not-exist-smoke`, { redirect: 'manual' });
+    const missing = await fetchRoute('/this-route-must-not-exist-smoke', { redirect: 'manual' });
     if (missing.status !== 404) {
       failures.push(`/unknown route: returned ${missing.status}, expected a real HTTP 404`);
     }
   } catch (err) {
     failures.push(`resource/routing fetch failed — ${err.message}`);
   }
-  return { ok: failures.length === 0, frontendUrl, failures };
+  return { ok: failures.length === 0, frontendUrl, failures, retried };
 }
 
 async function main() {
+  const { chromium, expect } = await import('@playwright/test');
   const ready = await checkBackendReady();
   const browser = await chromium.launch({ headless: true });
 
   try {
     const frontendResults = [];
     for (const frontendUrl of frontendUrls) {
-      frontendResults.push(await smokeFrontendWithRetry(browser, frontendUrl));
+      frontendResults.push(await smokeFrontendWithRetry(browser, frontendUrl, expect));
     }
 
     const marketingPrerenderResults = [];
@@ -382,6 +445,12 @@ async function main() {
       noindexPrerenderResults.push(await checkNoindexPrerender(frontendUrl));
       publicResourceResults.push(await checkPublicResourcesAndRouting(frontendUrl));
     }
+
+    const retriedRoutes = [
+      ...marketingPrerenderResults.flatMap((entry) => entry.retried),
+      ...noindexPrerenderResults.flatMap((entry) => entry.retried),
+      ...publicResourceResults.flatMap((entry) => entry.retried),
+    ];
 
     const result = {
       ok:
@@ -399,6 +468,7 @@ async function main() {
       marketingPrerender: marketingPrerenderResults,
       noindexPrerender: noindexPrerenderResults,
       publicResourcesAndRouting: publicResourceResults,
+      retriedRoutes,
     };
 
     console.log(JSON.stringify(result, null, 2));
@@ -410,7 +480,10 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(JSON.stringify({ ok: false, error: error.message }, null, 2));
-  process.exit(1);
-});
+const isDirectRun = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+if (isDirectRun) {
+  main().catch((error) => {
+    console.error(JSON.stringify({ ok: false, error: error.message }, null, 2));
+    process.exit(1);
+  });
+}
