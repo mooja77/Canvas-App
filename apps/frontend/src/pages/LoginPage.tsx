@@ -639,7 +639,7 @@ export default function LoginPage() {
                 )}
               </button>
               <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                Start free, upgrade anytime. Verified academic emails get 40% off Pro.
+                Start free, upgrade anytime. Verified academic emails get 40% off Pro and Team.
               </p>
               <div
                 className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-300"
