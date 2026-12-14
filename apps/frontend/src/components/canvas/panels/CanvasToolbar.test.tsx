@@ -110,7 +110,7 @@ describe('CanvasToolbar — intercoder on a non-Team plan', () => {
   it('marks the menu item Team-only in its accessible name', () => {
     openTools();
     expect(
-      screen.getByRole('button', { name: `Intercoder agreement (κ / α) — ${INTERCODER_UNAVAILABLE}` }),
+      screen.getByRole('button', { name: `Intercoder agreement (Krippendorff's α) — ${INTERCODER_UNAVAILABLE}` }),
     ).toBeInTheDocument();
   });
 
@@ -143,7 +143,7 @@ describe('CanvasToolbar — intercoder on Team', () => {
 
   it('carries no plan marker and does not refuse', () => {
     openTools();
-    const item = screen.getByRole('button', { name: 'Intercoder agreement (κ / α)' });
+    const item = screen.getByRole('button', { name: "Intercoder agreement (Krippendorff's α)" });
     expect(item).toBeInTheDocument();
     fireEvent.click(item);
     expect(toastError).not.toHaveBeenCalled();
@@ -168,7 +168,7 @@ describe('CanvasToolbar — gates follow the canvas owner plan', () => {
     authState.plan = 'free';
     activeCanvas.ownerPlan = ownerPlanOf('team');
     openTools();
-    const item = screen.getByRole('button', { name: 'Intercoder agreement (κ / α)' });
+    const item = screen.getByRole('button', { name: "Intercoder agreement (Krippendorff's α)" });
     fireEvent.click(item);
     expect(toastError).not.toHaveBeenCalled();
 

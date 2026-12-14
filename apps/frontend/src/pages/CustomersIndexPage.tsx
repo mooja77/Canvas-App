@@ -50,7 +50,7 @@ export default function CustomersIndexPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
               <Stat number="22" label="Transcripts coded" />
               <Stat number="4" label="Fictional coders" />
-              <Stat number="κ = 0.84" label="Illustrative result" />
+              <Stat number="α = 0.84" label="Illustrative result" />
             </div>
             <div className="prose prose-sm dark:prose-invert max-w-2xl text-gray-700 dark:text-gray-300 leading-relaxed">
               <p>
@@ -65,7 +65,7 @@ export default function CustomersIndexPage() {
               </p>
               <p>
                 <strong className="font-semibold text-gray-900 dark:text-white">Example output.</strong> The synthetic
-                dataset produces an illustrative κ of 0.84. It demonstrates the report format only and does not predict
+                dataset produces an illustrative α of 0.84. It demonstrates the report format only and does not predict
                 a real study&apos;s agreement or research outcome.
               </p>
             </div>

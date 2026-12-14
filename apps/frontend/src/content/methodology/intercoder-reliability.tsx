@@ -200,15 +200,15 @@ export default function IntercoderReliabilityChapter() {
 
         <p>
           The intercoder reliability panel (Team) computes Krippendorff&rsquo;s α for two or more researchers coding the
-          same canvas. Cohen&rsquo;s κ is used when comparing two codes or scoring coder training against an answer key.
-          The export gives you the overall statistic, the per-code breakdown, the confusion matrix between any two
-          coders, and a disagreement queue you can step through to refine the codebook.
+          same transcript. Cohen&rsquo;s κ is used when comparing two codes or scoring coder training against an answer
+          key. The CSV export records the method, the coders, the score and its interpretation, the number of coding
+          units, and any coding left out because no coder is attributed to it.
         </p>
 
         <p>
-          The disagreement queue is the useful part. The statistic tells you whether you have a problem; the queue tells
-          you what to do about it. Most disagreements cluster on three or four boundary cases per code; an afternoon of
-          joint review and a small codebook clarification usually moves κ from .65 to .80.
+          When the score is low, sit down with the other coder and go through the passages you coded differently. Most
+          disagreements cluster on three or four boundary cases per code; an afternoon of joint review and a small
+          codebook clarification usually moves α from .65 to .80.
         </p>
       </section>
 

@@ -24,7 +24,7 @@
 
 ### Description (paste verbatim)
 
-> QualCanvas is a visual workspace for qualitative coding: a computer-assisted qualitative data analysis software (CAQDAS) application for coding interview transcripts and other qualitative data on a spatial canvas. It supports the major qualitative analytical traditions — reflexive and codebook thematic analysis (Braun & Clarke), grounded theory (Charmaz), and Interpretative Phenomenological Analysis (IPA) — with codebook export (definitions, applied-span counts, exemplar extracts), an intercoder reliability panel computing Cohen's κ (two coders) and Krippendorff's α (three or more coders) with a per-code disagreement queue, and a per-action audit log of AI-assisted coding usage. Companion methodology documentation is published at https://qualcanvas.com/methodology. Developed by JMS Dev Lab.
+> QualCanvas is a visual workspace for qualitative coding: a computer-assisted qualitative data analysis software (CAQDAS) application for coding interview transcripts and other qualitative data on a spatial canvas. It supports the major qualitative analytical traditions — reflexive and codebook thematic analysis (Braun & Clarke), grounded theory (Charmaz), and Interpretative Phenomenological Analysis (IPA) — with codebook export (definitions, applied-span counts, exemplar extracts), an intercoder reliability panel computing Krippendorff's α across two or more attributed coders (with CSV export), plus Cohen's κ between two codes and in coder training against an answer key, and a per-action audit log of AI-assisted coding usage. Companion methodology documentation is published at https://qualcanvas.com/methodology. Developed by JMS Dev Lab.
 
 ---
 
@@ -37,10 +37,10 @@
   - Record the `RRID:SCR_######`.
   - Add it to the SciCrunch "related documentation" and to the Zenodo record if both are live.
   - It can also be surfaced on qualcanvas.com/cite so authors can copy it alongside the BibTeX/APA entries.
-- **Only verified facts:** every claim in the description above traces to the QualCanvas methodology chapters and CitePage (intercoder panel = Pro/Team feature computing Cohen's κ and Krippendorff's α with a disagreement queue; codebook CSV export with definitions, applied-span counts, exemplar extracts; per-action AI audit log). Do not add capability claims that are not in the product.
+- **Only verified facts:** every claim in the description above traces to the QualCanvas methodology chapters and CitePage (intercoder panel = Team feature computing Krippendorff's α across two or more attributed coders with CSV export; Cohen's κ between two codes and in coder training; codebook CSV export with definitions, applied-span counts, exemplar extracts; per-action AI audit log). Do not add capability claims that are not in the product.
 
 ## Sources / provenance
 
-- Feature claims: `apps/frontend/src/content/methodology/thematic-analysis.tsx` (codebook CSV export) and `intercoder-reliability.tsx` ("In QualCanvas" section — κ for two coders, α for three or more, per-code breakdown, confusion matrix, disagreement queue), `ethics-in-practice.tsx` (per-action AI audit log: provider, model, feature, token count).
+- Feature claims: `apps/frontend/src/content/methodology/thematic-analysis.tsx` (codebook CSV export) and `intercoder-reliability.tsx` ("In QualCanvas" section — Krippendorff's α for two or more coders on Team with CSV export; Cohen's κ between two codes or in coder training), `ethics-in-practice.tsx` (per-action AI audit log: provider, model, feature, token count).
 - Name / positioning ("visual workspace for qualitative coding"): `apps/frontend/src/pages/CitePage.tsx`.
 - License status: no LICENSE file in repo; product has paid Pro/Team tiers + free tier (per pricing pages) → described as proprietary with a free tier.

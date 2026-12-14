@@ -794,10 +794,12 @@ export default function CanvasToolbar({
                     />
                   </svg>
                 }
-                label="Intercoder agreement (κ / α)"
+                label="Intercoder agreement (Krippendorff's α)"
                 badge={hasIntercoder ? undefined : <PlanBadge plan="Team" />}
                 title={hasIntercoder ? undefined : INTERCODER_UNAVAILABLE}
-                aria-label={hasIntercoder ? undefined : `Intercoder agreement (κ / α) — ${INTERCODER_UNAVAILABLE}`}
+                aria-label={
+                  hasIntercoder ? undefined : `Intercoder agreement (Krippendorff's α) — ${INTERCODER_UNAVAILABLE}`
+                }
                 onClick={() => (hasIntercoder ? setShowIntercoderPanel(true) : refuseIntercoder())}
               />
               <DropdownItem
