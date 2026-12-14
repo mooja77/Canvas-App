@@ -21,6 +21,13 @@ Disallow: /verify-email
 # Estate-wide policy set 2026-07-14 — matches staffhubapp.com.
 User-agent: GPTBot
 Allow: /
+Disallow: /canvas
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
 
 User-agent: CCBot
 Disallow: /
