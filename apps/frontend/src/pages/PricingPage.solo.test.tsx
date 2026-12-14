@@ -31,7 +31,7 @@ describe('PricingPage Solo $9.99 visibility gate', () => {
 
     expect(screen.getByRole('button', { name: 'Start Solo' })).toBeInTheDocument();
     expect(screen.getByText('$9.99')).toBeInTheDocument();
-    expect(screen.getByText(/Code your whole project, not just a sample/i)).toBeInTheDocument();
+    expect(screen.getByText(/Code your whole project on one plan/i)).toBeInTheDocument();
     expect(screen.getByText('AI on your own key')).toBeInTheDocument();
   });
 });
