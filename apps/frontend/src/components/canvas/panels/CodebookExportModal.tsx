@@ -279,7 +279,7 @@ export default function CodebookExportModal({ onClose, initialTab = 'codebook' }
                 {dataRows.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-3 py-8 text-center text-gray-400">
-                      No coded data yet.
+                      No coded data yet. Highlight text in a transcript and apply a code to populate this export.
                     </td>
                   </tr>
                 ) : (
