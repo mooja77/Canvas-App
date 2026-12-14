@@ -124,7 +124,7 @@ export default function OnboardingFlow({ onClose, initialState }: Props) {
           const blankCanvas = await createCanvas(researchTopic.trim() || 'Untitled research project');
           await openCanvas(blankCanvas.id);
           await finish('setup_finished');
-          toast.success('Blank canvas ready — add a transcript when you are ready.', { duration: 5000 });
+          toast.success('Blank canvas ready. Add a transcript when you are ready.', { duration: 5000 });
           navigate(`/canvas/${blankCanvas.id}`);
           return;
         }
@@ -144,7 +144,7 @@ export default function OnboardingFlow({ onClose, initialState }: Props) {
         // coachmarks, but the flow as a whole counts as completed once
         // they've made it onto a seeded canvas).
         await finish('setup_finished');
-        toast.success('Canvas ready — try highlighting any sentence to add a code.', { duration: 5000 });
+        toast.success('Canvas ready. Try highlighting any sentence to add a code.', { duration: 5000 });
         navigate(`/canvas/${newCanvas.id}`);
       } catch (err: unknown) {
         const message =

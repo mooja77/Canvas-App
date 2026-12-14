@@ -39,7 +39,7 @@ export default function RouteErrorFallback() {
       </h1>
       <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
         {offline
-          ? "You're offline, and this page hasn't been opened on this device yet. Pages you have already visited still work — reconnect to open this one."
+          ? "You're offline, and this page hasn't been opened on this device yet. Pages you have already visited still work. Reconnect to open this one."
           : 'QualCanvas was probably updated while this tab was open. Reloading will pick up the new version.'}
       </p>
       <button

@@ -184,8 +184,8 @@ export default function ShareCanvasModal({ onClose }: Props) {
       setInviteEmail('');
       toast.success(
         sentRole === 'viewer'
-          ? 'Viewer invited — they can open this canvas but not change it'
-          : 'Coder invited — this canvas now appears in their canvas list',
+          ? 'Viewer invited. They can open this canvas but not change it'
+          : 'Coder invited. This canvas now appears in their canvas list',
       );
       loadCollaborators();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -242,7 +242,7 @@ export default function ShareCanvasModal({ onClose }: Props) {
       await navigator.clipboard.writeText(code);
       toast.success('Copied to clipboard');
     } catch {
-      toast.error('Failed to copy — try selecting the code manually');
+      toast.error('Failed to copy. Try selecting the code manually');
     }
   };
 
