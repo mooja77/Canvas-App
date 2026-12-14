@@ -199,10 +199,10 @@ export default function IntercoderReliabilityChapter() {
         <h2>In QualCanvas</h2>
 
         <p>
-          The intercoder reliability panel (Pro/Team) computes Cohen&rsquo;s κ for any two researchers coding the same
-          canvas and Krippendorff&rsquo;s α when three or more researchers are present. The export gives you the overall
-          statistic, the per-code breakdown, the confusion matrix between any two coders, and a disagreement queue you
-          can step through to refine the codebook.
+          The intercoder reliability panel (Team) computes Krippendorff&rsquo;s α for two or more researchers coding the
+          same canvas. Cohen&rsquo;s κ is used when comparing two codes or scoring coder training against an answer key.
+          The export gives you the overall statistic, the per-code breakdown, the confusion matrix between any two
+          coders, and a disagreement queue you can step through to refine the codebook.
         </p>
 
         <p>

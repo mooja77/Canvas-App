@@ -273,7 +273,7 @@ describe('PricingPage comparison table vs the enforced plan limits', () => {
   });
 
   it('shows intercoder reliability on exactly the tiers with intercoderEnabled', () => {
-    const row = cells('Intercoder reliability (κ + α)');
+    const row = cells("Intercoder agreement (Krippendorff's α)");
     TIERS.forEach((tier, i) => expect(row[i]).toBe(tick(PLAN_LIMITS[tier].intercoderEnabled)));
   });
 

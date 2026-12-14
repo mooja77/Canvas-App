@@ -402,7 +402,7 @@ export default function PricingPage() {
             features={[
               'Everything in Pro',
               'A seat for you and each coder',
-              'Intercoder κ + α (on demand)',
+              "Intercoder agreement (Krippendorff's α, on demand)",
               'Unlimited share codes',
               'Team admin',
               'Priority support',
@@ -497,7 +497,7 @@ export default function PricingPage() {
                 { feature: 'Auto-code (AI-assisted)', values: ['—', '✓', '✓', '✓', '✓'] },
                 { feature: 'Analysis tools', values: ['4', 'All 13', 'All 13', 'All 13', 'All 13'] },
                 { feature: 'Cases + cross-case', values: ['—', '✓', '✓', '✓', '✓'] },
-                { feature: 'Intercoder reliability (κ + α)', values: ['—', '—', '—', '✓', '✓'] },
+                { feature: "Intercoder agreement (Krippendorff's α)", values: ['—', '—', '—', '✓', '✓'] },
               ],
             },
             {

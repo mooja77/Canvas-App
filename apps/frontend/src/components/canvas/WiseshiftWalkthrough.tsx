@@ -79,7 +79,7 @@ const STEPS: Step[] = [
   {
     title: 'Is the coding reliable?',
     body: () =>
-      'This is the live intercoder check. Your interviews were coded by a second coder — pick both coders and a transcript, then Compute, to get Cohen’s κ (two coders) or Krippendorff’s α (three or more). The PACE interview, for example, comes out around α = 0.83 — “almost perfect” agreement. Re-run it anytime the coding changes.',
+      'This is the intercoder check. Your interviews were coded by a second coder: pick both coders and a transcript, then Compute, to get Krippendorff’s α. The PACE interview, for example, comes out around α = 0.83 (“almost perfect” agreement). Re-run it anytime the coding changes.',
     run: () => openModal('intercoder-panel'),
   },
   {

@@ -225,8 +225,8 @@ export default function LandingPage() {
           </BentoCell>
           <BentoCell span={1}>
             <FeatureContent
-              title="Intercoder κ"
-              body="Run Cohen's κ or Krippendorff's α when two or more attributed coders have coded the same transcript."
+              title="Intercoder α"
+              body="Run Krippendorff's α when two or more attributed coders have coded the same transcript."
             />
           </BentoCell>
           <BentoCell span={1}>
@@ -381,7 +381,7 @@ export default function LandingPage() {
               name: 'Team',
               price: `$${PUBLISHED_PRICES_USD.team.monthly}`,
               yearly: `per seat, or $${PUBLISHED_PRICES_USD.team.annual} a year`,
-              bullet: 'Everything in Pro · Intercoder κ · Per-seat',
+              bullet: 'Everything in Pro · Intercoder α · Per-seat',
             },
           ].map((tier) => (
             <div

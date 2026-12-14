@@ -52,13 +52,13 @@ export default function QualityPanel() {
     <div className="py-2 px-1 space-y-3">
       <Section title="Intercoder reliability">
         <Row
-          label="Compute Cohen κ (2 coders)"
+          label="Compute Cohen κ (2 codes)"
           onClick={() => openModal('intercoder')}
           proGated
           isProOrTeam={isProOrTeam}
         />
         <Row
-          label="Compute Krippendorff α / Fleiss κ"
+          label="Compute Krippendorff α (2+ coders)"
           onClick={() => openModal('intercoder-panel')}
           proGated
           isProOrTeam={isProOrTeam}
