@@ -137,9 +137,11 @@ const page = ({ title, description, url, jsonld, body }) => `<!DOCTYPE html>
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:site_name" content="QualCanvas" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="${ORIGIN}/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(description)}" />
+    <meta name="twitter:image" content="${ORIGIN}/og-image.png" />
     <script type="application/ld+json">
 ${jsonld}
     </script>
