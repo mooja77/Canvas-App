@@ -27,7 +27,7 @@ export default function PlanWelcome({ onClose }: { onClose: () => void }) {
         items: [
           'Everything in Pro',
           'Create a team, invite members, collaborate in real-time',
-          "Intercoder reliability (Cohen's Kappa)",
+          "Intercoder agreement across coders (Krippendorff's α)",
           'Unlimited share codes',
         ],
         cta: { label: 'Set up your team', href: '/team' },
@@ -42,9 +42,23 @@ export default function PlanWelcome({ onClose }: { onClose: () => void }) {
         lede: 'Your Student plan unlocks the full analysis suite and AI-assisted coding.',
         items: [
           'Up to 5 canvases, with unlimited transcripts and codes in each',
-          'All 13 analysis tools - Sentiment, Clustering, Co-occurrence',
-          'AI-powered code suggestions and auto-coding',
+          'All 13 analysis tools: Sentiment, Clustering, Co-occurrence',
+          'AI-powered code suggestions and auto-coding (on your own API key)',
           'Ethics & compliance panel, cases, and the research repository',
+        ],
+        cta: { label: 'Configure AI', href: '/account#ai' },
+      };
+    }
+    if (plan === 'solo') {
+      return {
+        title: 'Welcome to Solo',
+        lede: 'Your Solo plan unlocks the full analysis suite and AI-assisted coding on your own key.',
+        items: [
+          'Up to 5 canvases, with unlimited transcripts and codes in each',
+          'All 13 analysis tools: Sentiment, Clustering, Co-occurrence',
+          'AI-powered code suggestions and auto-coding (on your own API key)',
+          'Ethics & compliance panel, cases, and the research repository',
+          'CSV, Word, Excel, PNG, HTML and Markdown exports',
         ],
         cta: { label: 'Configure AI', href: '/account#ai' },
       };
@@ -55,10 +69,10 @@ export default function PlanWelcome({ onClose }: { onClose: () => void }) {
         lede: 'Your Pro plan unlocks the full analysis suite and AI-assisted coding.',
         items: [
           'Unlimited canvases, transcripts, and codes',
-          'All 13 analysis tools — Sentiment, Clustering, Co-occurrence',
-          'AI-powered code suggestions and auto-coding',
+          'All 13 analysis tools: Sentiment, Clustering, Co-occurrence',
+          'AI-powered code suggestions and auto-coding (on your own API key)',
           'Ethics & compliance panel',
-          'Share canvases with up to 5 collaborators',
+          'Unlimited free read-only viewers and up to 5 share codes',
         ],
         cta: { label: 'Configure AI', href: '/account#ai' },
       };

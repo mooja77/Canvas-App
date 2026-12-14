@@ -220,7 +220,7 @@ export const METHODOLOGY_PARADIGMS: MethodologyParadigm[] = [
         title: '4. Check reliability',
         guidance: 'For deductive schemes, have a second coder code a subset and compute agreement.',
         inCanvas:
-          'Use the Intercoder Reliability panel (Cohen’s kappa / Krippendorff’s alpha) on a 15–20% double-coded subset.',
+          'Use the intercoder agreement panel (Krippendorff’s alpha) on a 15–20% double-coded subset.',
       },
       {
         title: '5. Quantify & interpret',

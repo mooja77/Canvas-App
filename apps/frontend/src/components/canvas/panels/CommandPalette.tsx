@@ -287,7 +287,7 @@ export default function CommandPalette({
         category: 'action',
         icon: <IconKappa />,
         label: 'Intercoder Reliability',
-        description: "Compare coding agreement with Cohen's Kappa",
+        description: "Compare coding agreement between two codes with Cohen's Kappa",
         action: () => {
           onShowIntercoder();
           onClose();

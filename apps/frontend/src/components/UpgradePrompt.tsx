@@ -152,7 +152,7 @@ export default function UpgradePrompt() {
                 Unlimited canvases — <span className="font-medium">Pro and Team</span>
               </li>
               <li>
-                Intercoder agreement (κ / α) — <span className="font-medium">Team</span>
+                Intercoder agreement (Krippendorff's α) — <span className="font-medium">Team</span>
               </li>
             </ul>
             <p className="text-xs text-brand-600 dark:text-brand-400 mt-2">

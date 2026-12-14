@@ -393,7 +393,7 @@ const TOUR_STEPS: TourStep[] = [
       "Team plan users see live presence avatars and cursors. The green dot shows you're connected. Multiple researchers can code the same canvas simultaneously.",
     position: 'top',
     icon: 'collab',
-    tip: "Run Cohen's Kappa intercoder reliability with one click on Team plans.",
+    tip: "Run Krippendorff's α intercoder agreement with one click on Team plans.",
     duration: 5000,
   },
 

@@ -505,9 +505,11 @@ export default function AccountPage() {
       ? 'Free'
       : profile.user.plan === 'student'
         ? 'Student'
-        : profile.user.plan === 'pro'
-          ? 'Pro'
-          : 'Team';
+        : profile.user.plan === 'solo'
+          ? 'Solo'
+          : profile.user.plan === 'pro'
+            ? 'Pro'
+            : 'Team';
   const isEmailAuth = profile.authType === 'email';
 
   return (
@@ -540,9 +542,11 @@ export default function AccountPage() {
               />
             </svg>
             <div>
-              <p className="font-semibold text-green-800 dark:text-green-200">Welcome to Pro!</p>
+              <p className="font-semibold text-green-800 dark:text-green-200">Welcome to {planLabel}!</p>
               <p className="text-sm text-green-700 dark:text-green-300 mt-0.5">
-                You now have unlimited canvases, all analysis tools, and more. Click to dismiss.
+                {profile.user.plan === 'pro' || profile.user.plan === 'team'
+                  ? 'You now have unlimited canvases, all analysis tools, and more. Click to dismiss.'
+                  : 'Your plan is active with all 13 analysis tools and more. Click to dismiss.'}
               </p>
             </div>
           </div>

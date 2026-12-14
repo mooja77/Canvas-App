@@ -141,11 +141,11 @@ const ENTRIES: ChangelogEntry[] = [
   },
   {
     date: '2026-05-13',
-    title: "Krippendorff's α, Fleiss' κ, and the reliability batch",
-    body: "Statistics for the multi-coder workflow plus a wave of reliability fixes. The intercoder reliability panel now computes Krippendorff's α and Fleiss' κ alongside Cohen's κ, with per-code breakdowns and a confusion-matrix export. Behind the scenes: LLM retries with exponential backoff, Stripe webhook reconciliation, a service-worker update toast when a new build is available, and weekly Postgres backups to R2.",
+    title: "Krippendorff's α and the reliability batch",
+    body: "Statistics for the multi-coder workflow plus a wave of reliability fixes. The intercoder reliability panel now computes Krippendorff's α across two or more attributed coders, with a CSV export. Behind the scenes: LLM retries with exponential backoff, Stripe webhook reconciliation, a service-worker update toast when a new build is available, and weekly Postgres backups to R2.",
     highlights: [
-      "Krippendorff's α for 3+ coders; Fleiss' κ for nominal multi-rater agreement",
-      'Per-code agreement breakdown + confusion-matrix export (Team plan)',
+      "Krippendorff's α for two or more coders",
+      'Intercoder agreement CSV export (Team plan)',
       'AI prompt upgrades across thematic-analysis, code-naming, and code-suggestion flows',
     ],
     fixes: [

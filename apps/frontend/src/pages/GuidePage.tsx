@@ -538,14 +538,14 @@ const SECTIONS: GuideSection[] = [
             closing; a lost connection is not proof that everyone received a change.
           </li>
           <li>
-            <strong>Intercoder Reliability:</strong> Run Cohen's Kappa with one click (Team plan).
+            <strong>Intercoder Reliability:</strong> Run Krippendorff&apos;s α across coders with one click (Team plan).
           </li>
           <li>
             <strong>Share Codes:</strong> Give someone a starting copy, not permission to edit your original canvas.
           </li>
         </ul>
         <ProTip>
-          Run intercoder reliability (Kappa) after independent coding sessions to measure agreement between researchers.
+          Run intercoder agreement (Krippendorff&apos;s α) after independent coding sessions to measure agreement.
         </ProTip>
         <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mt-6 mb-2">
           Documents, Audio and Coder Training

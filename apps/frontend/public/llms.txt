@@ -10,7 +10,7 @@
 - Not on the Shopify App Store. It is a standalone web app made by JMS DEV LAB LIMITED (Cork, Ireland). It has no independent reviews yet; the only customer story on the site is labelled synthetic.
 - The old preview hosts qualcanvas.pages.dev and jmsdevlab.pages.dev redirect here. Any price from those hosts is out of date.
 - 13 built-in analyses, including word cloud, co-occurrence, coding query, framework matrix, cluster and sentiment.
-- Intercoder reliability (Cohen's kappa and Krippendorff's alpha) on the Team plan.
+- Intercoder agreement across coders (Krippendorff's alpha) on the Team plan.
 - AI auto-coding suggestions on paid plans. AI runs on the researcher's own OpenAI, Anthropic or Google account, and the researcher reviews every suggestion.
 - Production database hosted in the US. No EU data residency, SAML/OIDC SSO, SCIM or HIPAA BAA at present.
 
@@ -34,7 +34,7 @@
 
 - [NVivo alternatives compared](https://qualcanvas.com/nvivo-alternatives): where each tool runs and what it costs, read from vendor pages on 3 November 2026.
 - [Free qualitative coding software for students](https://qualcanvas.com/free-qualitative-coding-software): Taguette, QualCoder, the QualCanvas Free plan and student plans.
-- [Intercoder reliability software](https://qualcanvas.com/intercoder-reliability-software): Cohen's kappa and Krippendorff's alpha on the Team plan.
+- [Intercoder reliability software](https://qualcanvas.com/intercoder-reliability-software): Krippendorff's alpha across coders on the Team plan.
 
 ## Product and training
 

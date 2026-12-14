@@ -93,7 +93,7 @@ export default function ForTeamsPage() {
           />
           <ConcernCard
             heading="Intercoder agreement"
-            body="Run Cohen's κ or Krippendorff's α on attributed coding work when you are ready to compare coders."
+            body="Run Krippendorff's α on attributed coding work when you are ready to compare coders."
             ctaText="See the math →"
             ctaHref="/methodology/intercoder-reliability"
           />
@@ -135,8 +135,8 @@ export default function ForTeamsPage() {
               body: 'One seat for you and one for each person who codes on your canvases or belongs to your teams — a person counts once. Viewers are free. You see the prorated charge and confirm it before a seat is added.',
             },
             {
-              title: 'κ + α calculator',
-              body: 'Calculate Cohen’s κ or Krippendorff’s α from coding attributed to multiple researchers.',
+              title: "Krippendorff's α",
+              body: "Calculate Krippendorff's α from coding attributed to multiple researchers.",
             },
             {
               title: 'Canvas collaboration',
@@ -186,12 +186,11 @@ export default function ForTeamsPage() {
                 'Yes. The verified-academic-email discount applies to eligible Team subscriptions. The per-seat structure supports methods courses, but instructors should confirm their participant count and data-governance requirements before purchase.',
             },
             {
-              question: 'How is intercoder κ calculated?',
+              question: 'How is intercoder α calculated?',
               answer: (
                 <>
-                  Run it on demand after multiple attributed coders have worked on the same material. Choose
-                  Cohen&apos;s κ or Krippendorff&apos;s α based on the agreement method you need. The method
-                  walk-through is at{' '}
+                  Run Krippendorff&apos;s α on demand after two or more attributed coders have worked on the same
+                  material. The method walk-through is at{' '}
                   <Link
                     className="underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white"
                     to="/methodology/intercoder-reliability"
