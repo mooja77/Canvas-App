@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import * as Sentry from '@sentry/react';
+import { readStoredConsent } from '../utils/sentryConsent';
 
 interface Props {
   children: ReactNode;
@@ -24,11 +24,20 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught:', error, errorInfo);
-    // Report React render errors to Sentry with the component stack as context.
-    // captureException is a safe no-op when Sentry isn't initialized.
-    Sentry.captureException(error, {
-      contexts: { react: { componentStack: errorInfo.componentStack } },
-    });
+    // Report React render errors to Sentry with the component stack as context
+    // only after analytics consent is granted, so public routes never load
+    // @sentry/react eagerly.
+    if (import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN && readStoredConsent() === 'accepted') {
+      void import('@sentry/react')
+        .then((Sentry) => {
+          Sentry.captureException(error, {
+            contexts: { react: { componentStack: errorInfo.componentStack } },
+          });
+        })
+        .catch(() => {
+          // Ignore chunk load failure inside error boundary.
+        });
+    }
     this.props.onError?.(error, errorInfo);
   }
 

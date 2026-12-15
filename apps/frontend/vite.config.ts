@@ -123,7 +123,7 @@ export default defineConfig({
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined;
           if (
-            /node_modules[\/](react|react-dom|react-router|react-router-dom|scheduler|cookie|set-cookie-parser)[\/]/.test(
+            /node_modules[\/](react|react-dom|react-router|react-router-dom|scheduler|use-sync-external-store|cookie|set-cookie-parser)[\/]/.test(
               id,
             )
           )
