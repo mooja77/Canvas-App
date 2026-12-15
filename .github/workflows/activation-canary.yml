@@ -48,7 +48,7 @@ jobs:
           export E2E_CHROMIUM=$(node -e "process.stdout.write(require('@playwright/test').chromium.executablePath())")
           node tests/new-customer/entry-check.mjs activation-report/public
       - name: Upload evidence
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
