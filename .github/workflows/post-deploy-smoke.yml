@@ -22,8 +22,8 @@ concurrency:
 jobs:
   smoke:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on: [self-hosted, linux, jms-ci]
-    timeout-minutes: 45
+    runs-on: [self-hosted, linux, X64, jms-ci, ci2]
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
