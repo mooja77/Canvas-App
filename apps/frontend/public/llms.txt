@@ -43,7 +43,7 @@
 - [For research teams](https://qualcanvas.com/for-teams): Shared canvases, seats and intercoder reliability.
 - [For institutions](https://qualcanvas.com/for-institutions): Security documentation and procurement information.
 - [Comparisons](https://qualcanvas.com/vs): Sourced comparisons with NVivo, ATLAS.ti and Dedoose.
-- [Training center](https://qualcanvas.com/training/): Focused product tutorials and complete workflows.
+- [Training centre](https://qualcanvas.com/training/): Focused product tutorials and complete workflows.
 - [User guide](https://qualcanvas.com/guide): Detailed feature guidance.
 - [Methodology library](https://qualcanvas.com/methodology/): Evidence-led qualitative methods chapters.
 - [Changelog](https://qualcanvas.com/changelog): What has shipped and when.
