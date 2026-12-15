@@ -28,7 +28,9 @@ export interface SentryLoaderOptions<TSdk extends SentrySdkLike> {
   loadSdk: () => Promise<TSdk>;
   initSdk: (sdk: TSdk) => void;
   target?: SentryEventTarget;
-  maxQueuedReports?: number;
+  retryDelayMs?: number;
+  maxRetryDelayMs?: number;
+  maxRetryAttempts?: number;
 }
 
 export interface SentryLoader {
@@ -37,26 +39,69 @@ export interface SentryLoader {
   captureError(error: unknown, context?: SentryCaptureContext): void;
 }
 
-const DEFAULT_MAX_QUEUED_REPORTS = 50;
+const DEFAULT_RETRY_DELAY_MS = 1000;
+const DEFAULT_MAX_RETRY_DELAY_MS = 30_000;
+const DEFAULT_MAX_RETRY_ATTEMPTS = 5;
 
 export function createSentryLoader<TSdk extends SentrySdkLike>({
   loadSdk,
   initSdk,
   target = typeof window !== 'undefined' ? window : undefined,
-  maxQueuedReports = DEFAULT_MAX_QUEUED_REPORTS,
+  retryDelayMs = DEFAULT_RETRY_DELAY_MS,
+  maxRetryDelayMs = DEFAULT_MAX_RETRY_DELAY_MS,
+  maxRetryAttempts = DEFAULT_MAX_RETRY_ATTEMPTS,
 }: SentryLoaderOptions<TSdk>): SentryLoader {
   let wanted = false;
   let initialized = false;
   let listenersAttached = false;
+  let reconnectListenerAttached = false;
   let sentryModule: TSdk | null = null;
   let loadPromise: Promise<void> | null = null;
+  let retryTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
+  let retryAttempt = 0;
   const queue: QueuedSentryReport[] = [];
 
   const enqueue = (error: unknown, context?: SentryCaptureContext) => {
-    if (queue.length >= maxQueuedReports) {
-      queue.shift();
-    }
     queue.push({ error, context });
+  };
+
+  const clearRetryTimer = () => {
+    if (retryTimer !== null) {
+      globalThis.clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  };
+
+  const onOnline: EventListener = () => {
+    if (!wanted || initialized) return;
+    clearRetryTimer();
+    retryAttempt = 0;
+    ensureLoaded();
+  };
+
+  const attachReconnectListener = () => {
+    if (reconnectListenerAttached || !target) return;
+    target.addEventListener('online', onOnline);
+    reconnectListenerAttached = true;
+  };
+
+  const detachReconnectListener = () => {
+    if (!reconnectListenerAttached || !target) return;
+    target.removeEventListener('online', onOnline);
+    reconnectListenerAttached = false;
+  };
+
+  const scheduleRetry = () => {
+    if (!wanted || initialized) return;
+    attachReconnectListener();
+    if (retryTimer !== null || retryAttempt >= maxRetryAttempts) return;
+    const delay = Math.min(retryDelayMs * 2 ** retryAttempt, maxRetryDelayMs);
+    retryAttempt += 1;
+    retryTimer = globalThis.setTimeout(() => {
+      retryTimer = null;
+      if (!wanted || initialized) return;
+      ensureLoaded();
+    }, delay);
   };
 
   const onGlobalError: EventListener = (event) => {
@@ -115,6 +160,9 @@ export function createSentryLoader<TSdk extends SentrySdkLike>({
       return;
     }
     initialized = true;
+    retryAttempt = 0;
+    clearRetryTimer();
+    detachReconnectListener();
     detachTemporaryListeners();
     drainQueue();
   };
@@ -126,6 +174,7 @@ export function createSentryLoader<TSdk extends SentrySdkLike>({
       return;
     }
     if (loadPromise) return;
+    clearRetryTimer();
     const currentLoad = loadSdk()
       .then((sdk) => {
         if (loadPromise === currentLoad) loadPromise = null;
@@ -135,13 +184,15 @@ export function createSentryLoader<TSdk extends SentrySdkLike>({
       .catch(() => {
         if (loadPromise === currentLoad) loadPromise = null;
         // Chunk load failed (e.g. offline); keep temporary listeners and queued
-        // reports while consented so a later consented report or start() retries.
+        // reports while consented and retry on reconnect or bounded backoff.
+        scheduleRetry();
       });
     loadPromise = currentLoad;
   };
 
   const start = () => {
     wanted = true;
+    retryAttempt = 0;
     if (!initialized) {
       attachTemporaryListeners();
     }
@@ -151,6 +202,9 @@ export function createSentryLoader<TSdk extends SentrySdkLike>({
   const stop = () => {
     wanted = false;
     initialized = false;
+    retryAttempt = 0;
+    clearRetryTimer();
+    detachReconnectListener();
     detachTemporaryListeners();
     queue.length = 0;
     void sentryModule?.getClient()?.close(0);
