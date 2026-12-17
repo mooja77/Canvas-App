@@ -11,7 +11,7 @@ export const MAX_TRIAL_ENDED_NOTICE_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 15 * 60 * 1000;
 const CLAIM_STALE_MS = 15 * 60 * 1000;
 
-const TERMINAL_STATUSES = new Set([
+export const TERMINAL_TRIAL_NOTICE_STATUSES = [
   'sent',
   'accepted',
   'delivered',
@@ -20,7 +20,9 @@ const TERMINAL_STATUSES = new Set([
   'bounced',
   'complained',
   'suppressed',
-]);
+] as const;
+
+const TERMINAL_STATUSES = new Set<string>(TERMINAL_TRIAL_NOTICE_STATUSES);
 
 export interface TrialEndedNoticeCandidate {
   id: string;
