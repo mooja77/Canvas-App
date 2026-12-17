@@ -2,16 +2,16 @@ import { expect, test } from '@playwright/test';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test('desktop hero puts the workspace beside the heading and links to support', async ({ page }) => {
+test('desktop hero showcases the live workspace below the heading and links to support', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
 
   const heading = page.getByRole('heading', { level: 1 });
   const hero = page.locator('section').filter({ has: heading });
-  const workspace = hero.getByRole('img', { name: /^The QualCanvas workspace:/ });
+  const workspace = hero
+    .locator('figure video[aria-label^="Real QualCanvas workspace"], figure img[alt^="Real QualCanvas workspace"]')
+    .first();
   await expect(workspace).toBeVisible();
-  await expect(workspace).toHaveAttribute('fetchpriority', 'high');
-  await workspace.evaluate((image: HTMLImageElement) => image.decode());
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
@@ -28,8 +28,10 @@ test('desktop hero puts the workspace beside the heading and links to support', 
 
   const headingBox = (await heading.boundingBox())!;
   const workspaceBox = (await workspace.boundingBox())!;
-  expect(workspaceBox.x).toBeGreaterThan(headingBox.x + headingBox.width);
-  expect(workspaceBox.y + workspaceBox.height).toBeLessThan(720);
+  expect(workspaceBox.width).toBeGreaterThan(600);
+  expect(workspaceBox.height).toBeGreaterThan(200);
+  expect(workspaceBox.y).toBeGreaterThan(headingBox.y + headingBox.height);
+  expect(workspaceBox.y).toBeLessThan(720);
 
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('link', { name: 'Start free', exact: true })).toHaveAttribute(
@@ -50,12 +52,16 @@ test('phone hero keeps Start free above the workspace without horizontal overflo
 
   const hero = page.locator('section').filter({ has: page.getByRole('heading', { level: 1 }) });
   const start = hero.getByRole('button', { name: 'Start free', exact: true });
-  const workspace = hero.getByRole('img', { name: /^The QualCanvas workspace:/ });
+  const workspace = hero
+    .locator('figure video[aria-label^="Real QualCanvas workspace"], figure img[alt^="Real QualCanvas workspace"]')
+    .first();
   await expect(start).toBeInViewport();
   await expect(workspace).toBeVisible();
 
   const startBox = (await start.boundingBox())!;
   const workspaceBox = (await workspace.boundingBox())!;
+  expect(workspaceBox.width).toBeGreaterThan(200);
+  expect(workspaceBox.height).toBeGreaterThan(100);
   expect(startBox.y + startBox.height).toBeLessThan(workspaceBox.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
