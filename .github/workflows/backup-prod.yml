@@ -38,7 +38,7 @@ concurrency:
 jobs:
   backup:
     name: Dump + upload to R2
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 30
     env:
       PG_DUMP_FILE: backup-${{ github.run_id }}.dump
