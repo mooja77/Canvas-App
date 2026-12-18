@@ -266,8 +266,8 @@ export default function EthicsInPracticeChapter() {
         </ul>
 
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-10">
-          This chapter is in draft and is not legal advice. It has not yet been peer-reviewed by an external
-          methodologist or by qualified legal counsel. Reviewer contact:{' '}
+          This chapter is a working draft and has not yet been peer-reviewed by an external methodologist. Reviewer
+          contact:{' '}
           <a href="mailto:methodology@qualcanvas.com" className="underline decoration-ochre-500 underline-offset-2">
             methodology@qualcanvas.com
           </a>
