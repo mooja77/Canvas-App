@@ -117,7 +117,9 @@ export default function CrossCanvasImportModal({ onClose }: Props) {
           {loading ? (
             <div className="py-8 text-center text-gray-400">Loading canvases...</div>
           ) : canvases.length === 0 ? (
-            <div className="py-8 text-center text-gray-400">No other canvases available. Create another canvas from the workspace list to import from it.</div>
+            <div className="py-8 text-center text-gray-400">
+              No other canvases available. Create another canvas from the workspace list to import from it.
+            </div>
           ) : (
             <>
               <div className="mb-4">

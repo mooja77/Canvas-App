@@ -527,7 +527,9 @@ export default function CrossCaseAnalysisModal({ onClose }: CrossCaseAnalysisMod
             /* Excerpts grouped by attribute value */
             <div className="space-y-4">
               {excerptGroups.length === 0 ? (
-                <p className="py-8 text-center text-xs text-gray-400 dark:text-gray-500">No excerpts found. Code passages in assigned transcripts or choose a different filter.</p>
+                <p className="py-8 text-center text-xs text-gray-400 dark:text-gray-500">
+                  No excerpts found. Code passages in assigned transcripts or choose a different filter.
+                </p>
               ) : (
                 excerptGroups.map((g) => (
                   <div key={g.attrVal}>
