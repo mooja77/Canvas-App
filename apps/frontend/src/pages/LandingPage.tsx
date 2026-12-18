@@ -81,7 +81,8 @@ export default function LandingPage() {
           </div>
           <p className="text-sm text-gray-600 dark:text-gray-400 mt-4">
             <span data-testid="hero-prices" className="block font-medium text-gray-800 dark:text-gray-200 mb-1">
-              Free, then Student ${PUBLISHED_PRICES_USD.student.monthly}, Pro ${PUBLISHED_PRICES_USD.pro.monthly} or Team ${PUBLISHED_PRICES_USD.team.monthly} a month.
+              Free, then Student ${PUBLISHED_PRICES_USD.student.monthly}, Pro ${PUBLISHED_PRICES_USD.pro.monthly} or
+              Team ${PUBLISHED_PRICES_USD.team.monthly} a month.
             </span>
             Free plan, no card needed. New accounts get 14 days of Pro features after email verification.
           </p>
