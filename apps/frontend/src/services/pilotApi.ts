@@ -26,6 +26,6 @@ export const pilotApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw new Error(`Pilot feedback request failed (${response.status})`);
+    if (!response.ok) throw new Error('Could not send your feedback. Please try again.');
   },
 };
