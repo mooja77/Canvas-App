@@ -377,9 +377,9 @@ const SECTIONS: GuideSection[] = [
     content: (
       <>
         <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-          QualCanvas connects to OpenAI, Anthropic, and Google AI to assist with coding and analysis. AI runs on your own
-          account with the provider, so you pay them directly and QualCanvas never charges for AI. Account → AI has a
-          step-by-step guide to creating and connecting a key.
+          QualCanvas connects to OpenAI, Anthropic, and Google AI to assist with coding and analysis. AI runs on your
+          own account with the provider, so you pay them directly and QualCanvas never charges for AI. Account → AI has
+          a step-by-step guide to creating and connecting a key.
         </p>
         <Screenshot
           src="/guide/13-ai-dropdown.png"
