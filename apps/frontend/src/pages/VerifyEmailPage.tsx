@@ -140,7 +140,10 @@ export default function VerifyEmailPage() {
       }
     } catch (err) {
       const hasResponse = Boolean((err as { response?: unknown })?.response);
-      const { message, code } = apiError(err, 'Could not verify your email right now. Your link still works; please try again.');
+      const { message, code } = apiError(
+        err,
+        'Could not verify your email right now. Your link still works; please try again.',
+      );
       if (code === 'PASSWORD_REQUIRED' || code === 'PASSWORD_INCORRECT') {
         setStep('password');
         setFormError(message);
