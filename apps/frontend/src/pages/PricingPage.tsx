@@ -248,7 +248,7 @@ export default function PricingPage() {
                 setPeriod('monthly');
                 trackEvent('pricing_toggle_changed', { new_value: 'monthly' });
               }}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-md transition-colors ${
                 period === 'monthly'
                   ? 'bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-white'
                   : 'text-gray-600 dark:text-gray-400'
@@ -263,7 +263,7 @@ export default function PricingPage() {
                 setPeriod('annual');
                 trackEvent('pricing_toggle_changed', { new_value: 'annual' });
               }}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-md transition-colors ${
                 period === 'annual'
                   ? 'bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-white'
                   : 'text-gray-600 dark:text-gray-400'
@@ -294,7 +294,7 @@ export default function PricingPage() {
               ) : (
                 <button
                   onClick={handleFreeSelect}
-                  className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2"
                 >
                   Start free
                 </button>
@@ -317,7 +317,7 @@ export default function PricingPage() {
                 <button
                   onClick={handleStudentSelect}
                   disabled={loading}
-                  className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 disabled:opacity-50"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 disabled:opacity-50"
                 >
                   {loading ? 'Loading…' : 'Start Student'}
                 </button>
@@ -347,7 +347,7 @@ export default function PricingPage() {
                   <button
                     onClick={() => handleUpgrade('solo')}
                     disabled={loading}
-                    className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 disabled:opacity-50"
+                    className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 disabled:opacity-50"
                   >
                     {loading ? 'Loading…' : 'Start Solo'}
                   </button>
@@ -386,7 +386,7 @@ export default function PricingPage() {
                     }
                   }}
                   disabled={loading}
-                  className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-ochre-500 hover:bg-ochre-600 text-ink-950 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 disabled:opacity-50"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-ochre-500 hover:bg-ochre-600 text-ink-950 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 disabled:opacity-50"
                 >
                   {loading ? 'Loading…' : 'Start Pro'}
                 </button>
@@ -415,7 +415,7 @@ export default function PricingPage() {
                 <button
                   onClick={() => handleUpgrade('team')}
                   disabled={loading}
-                  className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 disabled:opacity-50"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 disabled:opacity-50"
                 >
                   {loading ? 'Loading…' : 'Start Team'}
                 </button>
@@ -446,7 +446,7 @@ export default function PricingPage() {
                     target_route: 'research_desk',
                   })
                 }
-                className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2"
+                className="w-full min-h-[44px] inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2"
               >
                 Email the research desk
               </a>

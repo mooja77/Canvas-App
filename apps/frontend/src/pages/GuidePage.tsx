@@ -794,7 +794,7 @@ export default function GuidePage() {
           <div className="flex items-center gap-4">
             <Link
               to="/"
-              className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              className="inline-flex min-h-[44px] items-center text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
             >
               &larr; Home
             </Link>
@@ -803,11 +803,11 @@ export default function GuidePage() {
           <div className="flex items-center gap-3">
             <Link
               to="/pricing"
-              className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              className="inline-flex min-h-[44px] items-center text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
             >
               Pricing
             </Link>
-            <Link to="/login?mode=register" className="btn-primary px-4 py-1.5 text-sm">
+            <Link to="/login?mode=register" className="btn-primary inline-flex min-h-[44px] items-center px-4 py-1.5 text-sm">
               Get Started
             </Link>
             {/* Mobile sidebar toggle */}
@@ -818,7 +818,7 @@ export default function GuidePage() {
               aria-expanded={sidebarOpen}
               aria-controls="guide-contents"
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
