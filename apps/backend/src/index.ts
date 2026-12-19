@@ -115,6 +115,7 @@ import { buildReadinessPayload } from './lib/readiness.js';
 import { initSocketServer } from './lib/socket.js';
 import { startReportScheduler, stopReportScheduler } from './jobs/reportScheduler.js';
 import { startLifecycleEmailScheduler, stopLifecycleEmailScheduler } from './jobs/lifecycleEmailScheduler.js';
+import { startTrialExpiryNoticeScheduler, stopTrialExpiryNoticeScheduler } from './jobs/trialExpiryNoticeScheduler.js';
 import { startStripeReconciliationScheduler, stopStripeReconciliationScheduler } from './jobs/stripeReconciliation.js';
 import { startAuditRetentionScheduler, stopAuditRetentionScheduler } from './jobs/auditRetention.js';
 import { startCanvasTrashRetentionScheduler, stopCanvasTrashRetentionScheduler } from './jobs/canvasTrashRetention.js';
@@ -495,6 +496,7 @@ const server = httpServer.listen(PORT, () => {
     recoverTranscriptionJobs().catch((err) => console.error('[TranscriptionRecovery] Failed:', err));
     startReportScheduler();
     startLifecycleEmailScheduler();
+    startTrialExpiryNoticeScheduler();
     startStripeReconciliationScheduler();
     // Enforces the 90-day audit-log window published on /trust, /privacy and
     // in the DPA.
@@ -509,6 +511,7 @@ function shutdown(signal: string) {
   console.log(`${signal} received — shutting down gracefully`);
   stopReportScheduler();
   stopLifecycleEmailScheduler();
+  stopTrialExpiryNoticeScheduler();
   stopStripeReconciliationScheduler();
   stopAuditRetentionScheduler();
   stopCanvasTrashRetentionScheduler();

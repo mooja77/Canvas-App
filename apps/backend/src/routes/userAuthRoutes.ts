@@ -14,6 +14,8 @@ import { sha256 } from '../utils/hashing.js';
 import { nanoid } from 'nanoid';
 import { AppError } from '../middleware/errorHandler.js';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../lib/email.js';
+import { isEligibleForTrialEndedNotice, notifyExpiredTrialForUser } from '../lib/trialExpiryNotice.js';
+import { logError } from '../lib/logger.js';
 import { trackActivationEvent } from '../lib/jms-events.js';
 import { deleteStoredUploads } from '../utils/fileCleanup.js';
 import { claimUnverifiedAccount } from '../lib/accountClaim.js';
@@ -687,6 +689,17 @@ userAuthRoutes.get('/auth/me', auth, async (req, res, next) => {
         user.emailVerified && user.plan === 'free' && user.trialEndsAt && user.trialEndsAt.getTime() > Date.now();
       const effectivePlan = trialActive ? 'pro' : user.plan;
 
+      // Only expose trialEndsAt for accounts that have never held a Stripe
+      // subscription and are not grandfathered legacyPricing users, so a
+      // canceled-paid user is never mislabeled as an expired trial.
+      const exposedTrialEndsAt = user.subscription || user.legacyPricing ? null : user.trialEndsAt;
+
+      if (isEligibleForTrialEndedNotice(user)) {
+        void notifyExpiredTrialForUser(user.id).catch((err) => {
+          logError(err as Error, { action: 'trialExpiryNotice.onAuthMe', userId: user.id });
+        });
+      }
+
       return res.json({
         success: true,
         data: {
@@ -697,7 +710,7 @@ userAuthRoutes.get('/auth/me', auth, async (req, res, next) => {
             role: user.role,
             plan: user.plan,
             effectivePlan,
-            trialEndsAt: user.trialEndsAt,
+            trialEndsAt: exposedTrialEndsAt,
             emailVerified: user.emailVerified,
             createdAt: user.createdAt,
             hasPassword: Boolean(user.passwordHash),
