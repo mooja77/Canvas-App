@@ -1,6 +1,5 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import * as Sentry from '@sentry/react';
 import App from './App';
 import toast, { Toaster } from 'react-hot-toast';
 import { registerSW } from 'virtual:pwa-register';
@@ -9,45 +8,11 @@ import { useThemePreferenceStore, type ThemePreference } from './stores/themePre
 import { useFeatureFlagsStore, applyUrlFlagOverrides } from './stores/featureFlagsStore';
 import { trackEvent } from './utils/analytics';
 import { bindSentryConsent } from './utils/sentryConsent';
+import { startSentry, stopSentry } from './utils/sentryLoader';
 import { removeStalePrerender } from './utils/prerenderHandoff';
 import './i18n';
 import './index.css';
 import './brand-v2.css';
-
-// Initialize Sentry error tracking in production.
-// NOTE: Session Replay is intentionally NOT enabled. This app renders
-// participant transcript content, which can be special-category data under
-// GDPR; recording DOM sessions (even masked) is a consent decision we don't
-// make by default. Revisit behind explicit opt-in. We capture errors +
-// lightweight performance traces only, and never default PII.
-// It starts only after the visitor accepts optional analytics (stored choice on
-// this or a later visit, or the accept event from /cookie-consent.js).
-function startSentry() {
-  Sentry.init({
-    dsn: import.meta.env.VITE_SENTRY_DSN,
-    environment: 'production',
-    // Tag every event with the deployed commit so errors map to a release
-    // (passed from CI as github.sha). Falls back to undefined if unset.
-    release: import.meta.env.VITE_GIT_SHA || undefined,
-    sendDefaultPii: false,
-    integrations: [Sentry.browserTracingIntegration()],
-    // Sample performance traces lightly; all errors are still captured.
-    tracesSampleRate: 0.1,
-    // Filter out well-known benign browser noise so the issue stream stays
-    // signal-rich (these are not actionable application errors).
-    ignoreErrors: [
-      'ResizeObserver loop limit exceeded',
-      'ResizeObserver loop completed with undelivered notifications.',
-      'Non-Error promise rejection captured',
-    ],
-  });
-}
-
-// Reject or Withdraw while the page is open closes the client at once, for
-// signed-in and anonymous visitors alike; Accept starts it again.
-function stopSentry() {
-  void Sentry.getClient()?.close(0);
-}
 
 if (import.meta.env.PROD && import.meta.env.VITE_SENTRY_DSN) {
   bindSentryConsent({ start: startSentry, stop: stopSentry });

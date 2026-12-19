@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import * as Sentry from '@sentry/react';
+import { reportSentryError } from '../utils/sentryLoader';
 
 interface Props {
   children: ReactNode;
@@ -24,9 +24,10 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('ErrorBoundary caught:', error, errorInfo);
-    // Report React render errors to Sentry with the component stack as context.
-    // captureException is a safe no-op when Sentry isn't initialized.
-    Sentry.captureException(error, {
+    // Report React render errors through the shared consent-aware Sentry queue
+    // with the component stack as context so public routes never load
+    // @sentry/react eagerly and early errors are not dropped during startup.
+    reportSentryError(error, {
       contexts: { react: { componentStack: errorInfo.componentStack } },
     });
     this.props.onError?.(error, errorInfo);
