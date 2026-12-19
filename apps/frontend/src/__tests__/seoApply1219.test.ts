@@ -92,25 +92,24 @@ describe('SEO-APPLY-1219 public surfaces', () => {
     expect(JSON.stringify(webPage)).toContain(ORG_ID);
   });
 
-  it.each([
-    'free-qualitative-coding-software.html',
-    'nvivo-alternatives.html',
-    'qualitative-coding-guide.html',
-  ])('%s has valid JSON-LD with canonical org @id, BreadcrumbList, inLanguage and OG image dimensions', (filename) => {
-    const html = readFileSync(path.join(PUBLIC_DIR, filename), 'utf8');
-    expect(html).toContain('rel="canonical"');
-    expect(html).toContain('property="og:image:width" content="2400"');
-    expect(html).toContain('property="og:image:height" content="1260"');
-    expect(html).toContain('property="og:image:alt"');
-    expect(html).toContain('property="og:locale" content="en_US"');
+  it.each(['free-qualitative-coding-software.html', 'nvivo-alternatives.html', 'qualitative-coding-guide.html'])(
+    '%s has valid JSON-LD with canonical org @id, BreadcrumbList, inLanguage and OG image dimensions',
+    (filename) => {
+      const html = readFileSync(path.join(PUBLIC_DIR, filename), 'utf8');
+      expect(html).toContain('rel="canonical"');
+      expect(html).toContain('property="og:image:width" content="2400"');
+      expect(html).toContain('property="og:image:height" content="1260"');
+      expect(html).toContain('property="og:image:alt"');
+      expect(html).toContain('property="og:locale" content="en_US"');
 
-    const blocks = extractJsonLdBlocks(html) as Array<Record<string, unknown>>;
-    expect(blocks.some((b) => b['@type'] === 'BreadcrumbList')).toBe(true);
-    expect(blocks.some((b) => b['@type'] === 'FAQPage')).toBe(true);
-    const main = blocks.find((b) => b['@type'] === 'WebPage' || b['@type'] === 'TechArticle');
-    expect(main?.inLanguage).toBe('en');
-    expect(JSON.stringify(main)).toContain(ORG_ID);
-  });
+      const blocks = extractJsonLdBlocks(html) as Array<Record<string, unknown>>;
+      expect(blocks.some((b) => b['@type'] === 'BreadcrumbList')).toBe(true);
+      expect(blocks.some((b) => b['@type'] === 'FAQPage')).toBe(true);
+      const main = blocks.find((b) => b['@type'] === 'WebPage' || b['@type'] === 'TechArticle');
+      expect(main?.inLanguage).toBe('en');
+      expect(JSON.stringify(main)).toContain(ORG_ID);
+    },
+  );
 
   it('qualitative-coding-guide.html covers thematic analysis, grounded theory and interview coding without AI tells or disclaimers', () => {
     const html = readFileSync(path.join(PUBLIC_DIR, 'qualitative-coding-guide.html'), 'utf8');
@@ -119,7 +118,9 @@ describe('SEO-APPLY-1219 public surfaces', () => {
     expect(html).toContain('interview coding');
     expect(html).toContain('REFI-QDA (.qdpx)');
     expect(html).toContain('Boolean query builder');
-    expect(html).not.toMatch(/not an offer|subject to contract|for information only|still to be supplied|to be confirmed/i);
+    expect(html).not.toMatch(
+      /not an offer|subject to contract|for information only|still to be supplied|to be confirmed/i,
+    );
     expect(html).not.toMatch(/it's not .+?, it's /i);
     expect(html).not.toMatch(/—/);
   });

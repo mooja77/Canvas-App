@@ -159,8 +159,8 @@ export default function MethodologyIndexPage() {
               Qualitative coding method guide
             </h2>
             <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-              A single-page reference comparing thematic analysis, grounded theory and interview coding with step-by-step
-              QualCanvas workflows.
+              A single-page reference comparing thematic analysis, grounded theory and interview coding with
+              step-by-step QualCanvas workflows.
             </p>
             <a
               href="/qualitative-coding-guide"
