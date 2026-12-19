@@ -807,7 +807,10 @@ export default function GuidePage() {
             >
               Pricing
             </Link>
-            <Link to="/login?mode=register" className="btn-primary inline-flex min-h-[44px] items-center px-4 py-1.5 text-sm">
+            <Link
+              to="/login?mode=register"
+              className="btn-primary inline-flex min-h-[44px] items-center px-4 py-1.5 text-sm"
+            >
               Get Started
             </Link>
             {/* Mobile sidebar toggle */}
