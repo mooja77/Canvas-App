@@ -21,6 +21,8 @@ const RESEARCH_DESK = 'mailto:research@qualcanvas.com?subject=Institution%20plan
  * (house rule, 1 Nov 2026).
  */
 export default function ForInstitutionsPage() {
+  const plainUx = import.meta.env.VITE_FOR_INSTITUTIONS_FIRST_RUN_PLAIN_UX === 'true';
+
   usePageMeta(
     'For institutions — QualCanvas',
     'Security documentation, deployment details, audit trails and a dedicated research contact for institutional review.',
@@ -46,11 +48,14 @@ export default function ForInstitutionsPage() {
           <HairlineRule className="mb-6" />
           <Eyebrow className="mb-5">For institutions</Eyebrow>
           <DisplayHeading size="lg" className="mb-7">
-            Department-wide qualitative research, without forking your IT review.
+            {plainUx
+              ? 'Run qualitative research across your department with clear IT answers.'
+              : 'Department-wide qualitative research, without forking your IT review.'}
           </DisplayHeading>
           <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl leading-relaxed mb-8">
-            Clear deployment facts, security documentation, audit trails and a dedicated research-desk contact for teams
-            evaluating QualCanvas. We identify unavailable controls before procurement begins.
+            {plainUx
+              ? 'See where data is stored, how access works, and what is not built yet. Email our research desk when you are ready for a written review.'
+              : 'Clear deployment facts, security documentation, audit trails and a dedicated research-desk contact for teams evaluating QualCanvas. We identify unavailable controls before procurement begins.'}
           </p>
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
             <a
@@ -74,27 +79,41 @@ export default function ForInstitutionsPage() {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
         <div className="mb-12 max-w-3xl">
           <HairlineRule className="mb-4" />
-          <Eyebrow className="mb-3">What IRBs and procurement ask first</Eyebrow>
+          <Eyebrow className="mb-3">
+            {plainUx ? 'Start with these three checks' : 'What IRBs and procurement ask first'}
+          </Eyebrow>
           <DisplayHeading as="h2" size="md">
-            The three documents your committee will want.
+            {plainUx ? 'Key facts your review committee needs.' : 'The three documents your committee will want.'}
           </DisplayHeading>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <ConcernCard
-            heading="Data residency"
-            body="The application database currently runs in US East and uploads use Cloudflare R2. EU-resident deployment is not currently available."
+            heading={plainUx ? 'Where data lives' : 'Data residency'}
+            body={
+              plainUx
+                ? 'The app and database run in US East, and uploaded files are stored in Cloudflare R2. EU hosting is not available yet.'
+                : 'The application database currently runs in US East and uploads use Cloudflare R2. EU-resident deployment is not currently available.'
+            }
             ctaText="Read posture →"
             ctaHref="/trust"
           />
           <ConcernCard
-            heading="IRB compliance"
-            body="Audit trails, consent records, anonymization tools and retention-date recording support a documented workflow; they do not replace institutional review."
+            heading={plainUx ? 'Ethics and privacy review' : 'IRB compliance'}
+            body={
+              plainUx
+                ? 'Audit logs, consent records, anonymization tools, and retention dates help document your study. Your committee still approves the project.'
+                : 'Audit trails, consent records, anonymization tools and retention-date recording support a documented workflow; they do not replace institutional review.'
+            }
             ctaText="Review security details →"
             ctaHref="/trust"
           />
           <ConcernCard
-            heading="License administration"
-            body="Current access uses email/password, Google identity, team invitations and project roles. SAML/OIDC and SCIM are not currently available."
+            heading={plainUx ? 'Sign-in and team access' : 'License administration'}
+            body={
+              plainUx
+                ? 'Teams sign in with email and password or Google, with invites and project roles. Single sign-on (SAML/OIDC) and SCIM are not available yet.'
+                : 'Current access uses email/password, Google identity, team invitations and project roles. SAML/OIDC and SCIM are not currently available.'
+            }
             ctaText="Discuss requirements →"
             ctaHref={RESEARCH_DESK}
             external
@@ -114,9 +133,9 @@ export default function ForInstitutionsPage() {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
         <div className="mb-10 max-w-3xl">
           <HairlineRule className="mb-4" />
-          <Eyebrow className="mb-3">Institution features</Eyebrow>
+          <Eyebrow className="mb-3">{plainUx ? 'What is included' : 'Institution features'}</Eyebrow>
           <DisplayHeading as="h2" size="md">
-            Procurement reads this list.
+            {plainUx ? 'Check what works today before you buy.' : 'Procurement reads this list.'}
           </DisplayHeading>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
