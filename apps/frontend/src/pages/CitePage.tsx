@@ -46,12 +46,17 @@ ER  -`,
  * Static content, no backend. Copy-to-clipboard via the Clipboard API.
  * The "Copied." confirmation lives 1.5s then reverts.
  */
+export function isCitePlainUxEnabled(): boolean {
+  return import.meta.env?.VITE_CITE_PLAIN_UX === 'true';
+}
+
 export default function CitePage() {
+  const plainUx = isCitePlainUxEnabled();
   const [active, setActive] = useState<Format>('bibtex');
   const [copiedFormat, setCopiedFormat] = useState<Format | null>(null);
 
   usePageMeta(
-    'How to cite QualCanvas — Citation reference',
+    plainUx ? 'How to cite QualCanvas' : 'How to cite QualCanvas — Citation reference',
     'BibTeX, APA, Chicago, and RIS citation entries for QualCanvas. Send to your advisor before they ask.',
   );
 
@@ -82,8 +87,9 @@ export default function CitePage() {
           How to cite QualCanvas.
         </DisplayHeading>
         <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-10 max-w-2xl">
-          Pick a format. Copy. Paste into your manuscript. If QualCanvas is part of your method, please cite us — it
-          helps grad students and methodologists find each other through the literature.
+          {plainUx
+            ? 'Choose a citation format below, select Copy citation, and paste it into your manuscript or reference manager. Citing QualCanvas helps other researchers find the tool and check how your analysis was done.'
+            : 'Pick a format. Copy. Paste into your manuscript. If QualCanvas is part of your method, please cite us — it helps grad students and methodologists find each other through the literature.'}
         </p>
 
         {/* Tabs */}
@@ -138,7 +144,7 @@ export default function CitePage() {
                 rounded px-2 py-1
               "
             >
-              {copiedFormat === active ? 'Copied.' : 'Copy'}
+              {copiedFormat === active ? (plainUx ? 'Copied' : 'Copied.') : plainUx ? 'Copy citation' : 'Copy'}
             </button>
           </div>
           <pre className="px-4 py-4 text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap break-words overflow-x-auto">
@@ -146,24 +152,44 @@ export default function CitePage() {
           </pre>
         </div>
 
-        <p className="mt-8 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-          Citing a specific feature (e.g. the intercoder reliability calculator)? Reference the methodology chapter that
-          covers it at{' '}
-          <a
-            className="underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white"
-            href="/methodology"
-          >
-            qualcanvas.com/methodology
-          </a>
-          . Need to cite a version we shipped two months ago? Email{' '}
-          <a
-            className="underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white"
-            href="mailto:cite@qualcanvas.com"
-          >
-            cite@qualcanvas.com
-          </a>{' '}
-          and we'll send the right version string.
-        </p>
+        {plainUx ? (
+          <p className="mt-8 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+            To cite a specific method or calculation, link to the matching guide at{' '}
+            <a
+              className="underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white"
+              href="/methodology"
+            >
+              qualcanvas.com/methodology
+            </a>
+            . For an older release citation, email{' '}
+            <a
+              className="underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white"
+              href="mailto:cite@qualcanvas.com"
+            >
+              cite@qualcanvas.com
+            </a>{' '}
+            and we will send the exact version details.
+          </p>
+        ) : (
+          <p className="mt-8 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+            Citing a specific feature (e.g. the intercoder reliability calculator)? Reference the methodology chapter
+            that covers it at{' '}
+            <a
+              className="underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white"
+              href="/methodology"
+            >
+              qualcanvas.com/methodology
+            </a>
+            . Need to cite a version we shipped two months ago? Email{' '}
+            <a
+              className="underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white"
+              href="mailto:cite@qualcanvas.com"
+            >
+              cite@qualcanvas.com
+            </a>{' '}
+            and we'll send the right version string.
+          </p>
+        )}
       </div>
     </PageShell>
   );
