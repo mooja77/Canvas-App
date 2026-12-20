@@ -18,6 +18,7 @@ function readResetParams(searchParams: URLSearchParams): { token: string; email:
 
 export default function ResetPasswordPage() {
   usePageMeta('Reset Password — QualCanvas', 'Create a new password for your QualCanvas account.');
+  const mobile44px = import.meta.env.VITE_MOBILE_RESET_PASSWORD_44PX_ENABLED === 'true';
   const [searchParams] = useSearchParams();
   const { token, email } = readResetParams(searchParams);
   const navigate = useNavigate();
@@ -56,7 +57,14 @@ export default function ResetPasswordPage() {
         <div className="text-center">
           <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Invalid Reset Link</h1>
           <p className="text-gray-500 dark:text-gray-400 mb-4">This password reset link is invalid or has expired.</p>
-          <Link to="/forgot-password" className="text-brand-600 dark:text-brand-400 hover:underline font-medium">
+          <Link
+            to="/forgot-password"
+            className={
+              mobile44px
+                ? 'text-brand-600 dark:text-brand-400 hover:underline font-medium inline-flex items-center min-h-11'
+                : 'text-brand-600 dark:text-brand-400 hover:underline font-medium'
+            }
+          >
             Request a new reset link
           </Link>
         </div>
@@ -95,7 +103,11 @@ export default function ResetPasswordPage() {
               </p>
               <button
                 onClick={() => navigate('/login')}
-                className="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors"
+                className={
+                  mobile44px
+                    ? 'w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors min-h-11'
+                    : 'w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors'
+                }
               >
                 Go to Sign In
               </button>
@@ -122,7 +134,11 @@ export default function ResetPasswordPage() {
                   autoFocus
                   required
                   minLength={12}
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                  className={
+                    mobile44px
+                      ? 'w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent min-h-11 text-base sm:text-sm'
+                      : 'w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent'
+                  }
                 />
               </div>
               <div>
@@ -144,13 +160,21 @@ export default function ResetPasswordPage() {
                   autoComplete="new-password"
                   required
                   minLength={12}
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                  className={
+                    mobile44px
+                      ? 'w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent min-h-11 text-base sm:text-sm'
+                      : 'w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent'
+                  }
                 />
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50"
+                className={
+                  mobile44px
+                    ? 'w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 min-h-11'
+                    : 'w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50'
+                }
               >
                 {loading ? 'Resetting...' : 'Reset Password'}
               </button>
