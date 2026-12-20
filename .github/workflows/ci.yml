@@ -17,6 +17,116 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    name: Change Scope
+    if: github.event_name == 'pull_request'
+    runs-on: [self-hosted, linux, jms-ci]
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.detect.outputs.docs_only }}
+      schema: ${{ steps.detect.outputs.schema }}
+      deploy_image: ${{ steps.detect.outputs.deploy_image }}
+      e2e: ${{ steps.detect.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Classify changed files for pull requests
+        id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docs_only=false
+          schema=true
+          deploy_image=true
+          e2e=true
+
+          emit() {
+            {
+              echo "docs_only=$docs_only"
+              echo "schema=$schema"
+              echo "deploy_image=$deploy_image"
+              echo "e2e=$e2e"
+            } >> "$GITHUB_OUTPUT"
+          }
+
+          # Fail-safe: if GitHub's tested PR merge commit parents are unavailable
+          # or the diff fails, keep the full suite enabled.
+          if ! git rev-parse --verify --quiet HEAD^2 >/dev/null; then
+            echo "No merge parent (HEAD^2); keeping full suite."
+            emit
+            exit 0
+          fi
+
+          if ! diff_output=$(mktemp); then
+            echo "Unable to allocate temp file; keeping full suite."
+            emit
+            exit 0
+          fi
+          trap 'rm -f "$diff_output"' EXIT
+
+          if ! git diff --name-only --no-renames -z HEAD^1 HEAD > "$diff_output"; then
+            echo "git diff failed; keeping full suite."
+            emit
+            exit 0
+          fi
+
+          if [ ! -s "$diff_output" ]; then
+            echo "Empty diff; keeping full suite."
+            emit
+            exit 0
+          fi
+
+          all_docs=true
+          schema=false
+          deploy_image=false
+          e2e=false
+          saw_file=false
+
+          while IFS= read -r -d '' file; do
+            [ -z "$file" ] && continue
+            saw_file=true
+
+            case "$file" in
+              README.md|docs/*.md) ;;
+              *) all_docs=false ;;
+            esac
+
+            case "$file" in
+              apps/backend/prisma/*|prisma.config.*|apps/backend/package.json|package.json|package-lock.json|.github/workflows/*)
+                schema=true
+                ;;
+            esac
+
+            case "$file" in
+              Dockerfile|.dockerignore|railway.json|tsconfig.base.json|package.json|package-lock.json|shared/*|apps/frontend/*|apps/backend/prisma/*|apps/backend/src/*|apps/backend/tsconfig.json|apps/backend/package.json|.github/workflows/*)
+                deploy_image=true
+                ;;
+            esac
+
+            case "$file" in
+              apps/frontend/*|apps/backend/*|shared/*|e2e/*|playwright*.config.ts|tsconfig.base.json|package.json|package-lock.json|.github/workflows/*)
+                e2e=true
+                ;;
+            esac
+          done < "$diff_output"
+
+          if [ "$saw_file" = false ]; then
+            echo "No changed files parsed; keeping full suite."
+            docs_only=false
+            schema=true
+            deploy_image=true
+            e2e=true
+          elif [ "$all_docs" = true ]; then
+            docs_only=true
+            schema=false
+            deploy_image=false
+            e2e=false
+          fi
+
+          emit
+
   dependency-audit:
     # @prisma/config currently pins deepmerge-ts 7.1.5, which is affected by
     # GHSA-ggr8-5vv4-36mx. package.json overrides it to the compatible patched
@@ -82,6 +192,10 @@ jobs:
   build:
     name: Build
     runs-on: [self-hosted, linux, jms-ci]
+    needs: [scope]
+    if: >-
+      ${{ !cancelled() &&
+          needs.scope.outputs.docs_only != 'true' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -109,6 +223,11 @@ jobs:
     # would otherwise stop deploying without telling anyone.
     name: Deploy Image Builds
     runs-on: [self-hosted, linux, jms-ci]
+    needs: [scope]
+    if: >-
+      ${{ !cancelled() &&
+          needs.scope.outputs.docs_only != 'true' &&
+          needs.scope.outputs.deploy_image != 'false' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -127,7 +246,13 @@ jobs:
     name: Unit Tests
     runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
-    needs: [typecheck, lint, format]
+    needs: [scope, typecheck, lint, format]
+    if: >-
+      ${{ !cancelled() &&
+          needs.scope.outputs.docs_only != 'true' &&
+          needs.typecheck.result == 'success' &&
+          needs.lint.result == 'success' &&
+          needs.format.result == 'success' }}
     env:
       JWT_SECRET: test-secret-for-ci-pipeline-only
       ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
@@ -147,6 +272,11 @@ jobs:
     # the result with schema.prisma. This is a required release gate.
     name: Schema Drift Check
     runs-on: [self-hosted, linux, jms-ci]
+    needs: [scope]
+    if: >-
+      ${{ !cancelled() &&
+          needs.scope.outputs.docs_only != 'true' &&
+          needs.scope.outputs.schema != 'false' }}
     timeout-minutes: 45
     env:
       DATABASE_URL: postgresql://qualcanvas:qualcanvas@localhost:55432/qualcanvas_drift?schema=public
@@ -185,7 +315,13 @@ jobs:
   e2e-chromium:
     name: E2E Chromium
     runs-on: [self-hosted, linux, jms-ci]
-    needs: [build, unit-tests]
+    needs: [scope, build, unit-tests]
+    if: >-
+      ${{ !cancelled() &&
+          needs.scope.outputs.docs_only != 'true' &&
+          needs.scope.outputs.e2e != 'false' &&
+          needs.build.result == 'success' &&
+          needs.unit-tests.result == 'success' }}
     timeout-minutes: 45
     env:
       DATABASE_URL: postgresql://qualcanvas:qualcanvas@localhost:55432/qualcanvas_e2e?schema=public
@@ -235,7 +371,13 @@ jobs:
   e2e-cross-browser:
     name: E2E Cross-browser Critical Paths
     runs-on: [self-hosted, linux, jms-ci]
-    needs: [build, unit-tests]
+    needs: [scope, build, unit-tests]
+    if: >-
+      ${{ !cancelled() &&
+          needs.scope.outputs.docs_only != 'true' &&
+          needs.scope.outputs.e2e != 'false' &&
+          needs.build.result == 'success' &&
+          needs.unit-tests.result == 'success' }}
     timeout-minutes: 35
     env:
       DATABASE_URL: postgresql://qualcanvas:qualcanvas@localhost:55432/qualcanvas_e2e?schema=public
