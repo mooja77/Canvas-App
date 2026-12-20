@@ -47,6 +47,7 @@ const audienceRoutes = [
 ] as const;
 
 export function TrainingPage() {
+  const mobileTouchTargets = import.meta.env.VITE_MOBILE_TRAINING_44PX_ENABLED === 'true';
   const [query, setQuery] = useState('');
   const filteredVideos = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -87,7 +88,7 @@ export function TrainingPage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#learning-path"
-                className="rounded-lg bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-400"
+                className={`rounded-lg bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-400${mobileTouchTargets ? ' inline-flex min-h-[44px] items-center' : ''}`}
                 onClick={() =>
                   trackEvent('training_cta_clicked', {
                     action: 'open_learning_path',
@@ -99,7 +100,7 @@ export function TrainingPage() {
               </a>
               <a
                 href="#video-library"
-                className="rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400"
+                className={`rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400${mobileTouchTargets ? ' inline-flex min-h-[44px] items-center' : ''}`}
                 onClick={() =>
                   trackEvent('training_cta_clicked', {
                     action: 'browse_library',
@@ -111,7 +112,7 @@ export function TrainingPage() {
               </a>
               <Link
                 to="/course"
-                className="rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400"
+                className={`rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400${mobileTouchTargets ? ' inline-flex min-h-[44px] items-center' : ''}`}
                 onClick={() =>
                   trackEvent('training_cta_clicked', {
                     action: 'open_free_course',
@@ -297,7 +298,7 @@ export function TrainingPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Try: transcripts, QDPX, privacy, export…"
-            className="mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+            className={`mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 dark:border-gray-700 dark:bg-gray-900 dark:text-white${mobileTouchTargets ? ' min-h-[44px] text-base' : ''}`}
           />
           <p className="mt-2 text-sm text-gray-500 dark:text-gray-400" aria-live="polite">
             {filteredVideos.length} {filteredVideos.length === 1 ? 'lesson' : 'lessons'} found. Every lesson has
