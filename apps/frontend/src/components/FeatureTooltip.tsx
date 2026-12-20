@@ -61,6 +61,7 @@ export default function FeatureTooltip({
   autoDismissMs = 8000,
 }: Props) {
   const disabledForE2e = import.meta.env.VITE_E2E;
+  const mobile44px = import.meta.env.VITE_MOBILE_FEATURE_TOOLTIP_44PX_ENABLED === 'true';
   const seen = useUIStore((s) => s.featureDiscovery[feature]);
   const markSeen = useUIStore((s) => s.markFeatureSeen);
   const [visible, setVisible] = useState(false);
@@ -113,8 +114,13 @@ export default function FeatureTooltip({
           >
             <span className="pointer-events-none absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900 dark:bg-gray-100" />
             <button
+              type="button"
               onClick={dismiss}
-              className="absolute right-1 top-1 rounded p-0.5 text-gray-400 hover:bg-white/10 hover:text-white dark:hover:bg-black/10 dark:hover:text-gray-900"
+              className={
+                mobile44px
+                  ? 'absolute right-0 top-0 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded p-0.5 text-gray-400 hover:bg-white/10 hover:text-white dark:hover:bg-black/10 dark:hover:text-gray-900'
+                  : 'absolute right-1 top-1 rounded p-0.5 text-gray-400 hover:bg-white/10 hover:text-white dark:hover:bg-black/10 dark:hover:text-gray-900'
+              }
               title="Dismiss"
               aria-label="Dismiss tip"
             >
@@ -142,8 +148,13 @@ export default function FeatureTooltip({
           <div className="mt-1 text-xs text-gray-600 dark:text-gray-400">{body}</div>
         </div>
         <button
+          type="button"
           onClick={dismiss}
-          className="shrink-0 rounded p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+          className={
+            mobile44px
+              ? 'inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
+              : 'shrink-0 rounded p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700'
+          }
           title="Dismiss"
           aria-label="Dismiss tip"
         >
