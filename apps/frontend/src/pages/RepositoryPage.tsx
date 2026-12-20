@@ -27,6 +27,10 @@ interface Insight {
   createdAt: string;
 }
 
+export function isRepositoryPlainUxEnabled(): boolean {
+  return import.meta.env?.VITE_REPOSITORY_PLAIN_UX === 'true';
+}
+
 export default function RepositoryPage() {
   usePageMeta('Repository — QualCanvas', 'Manage your QualCanvas research repositories and insights.');
   const [repositories, setRepositories] = useState<Repository[]>([]);
@@ -208,14 +212,22 @@ export default function RepositoryPage() {
     }
   };
 
+  const plainUx = isRepositoryPlainUxEnabled();
+
   return (
     <main className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Research Repository</h1>
-            <p className="text-sm text-gray-500 mt-1">Collect and organize insights across your research projects.</p>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              {plainUx ? 'Research Library' : 'Research Repository'}
+            </h1>
+            <p className="text-sm text-gray-500 mt-1">
+              {plainUx
+                ? 'Save key findings from any canvas here so you can compare themes across studies.'
+                : 'Collect and organize insights across your research projects.'}
+            </p>
           </div>
           <div className="flex items-center gap-3">
             <NeedHelpLink className="inline-flex min-h-[44px] items-center text-sm text-blue-700 dark:text-blue-300 hover:underline" />
@@ -229,7 +241,7 @@ export default function RepositoryPage() {
               onClick={() => setShowNewRepo(true)}
               className="min-h-[44px] px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700"
             >
-              New Repository
+              {plainUx ? 'New Collection' : 'New Repository'}
             </button>
           </div>
         </div>
