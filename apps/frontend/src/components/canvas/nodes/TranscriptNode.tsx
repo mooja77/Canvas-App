@@ -20,6 +20,7 @@ import CodingDensityBar from '../CodingDensityBar';
 import TranscriptContextMenu from '../TranscriptContextMenu';
 import CrossCanvasRefBadge from '../CrossCanvasRefBadge';
 import ConfirmDialog from '../ConfirmDialog';
+import ParagraphCoding from './ParagraphCoding';
 import type { CanvasTextCoding, CanvasQuestion, CanvasCase } from '@qualcanvas/shared';
 import toast from 'react-hot-toast';
 
@@ -241,6 +242,10 @@ function TranscriptNode({ data, id, selected }: NodeProps) {
   const [codingPopover, setCodingPopover] = useState<{ codingIds: string[]; x: number; y: number } | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [keyboardCodingOpen, setKeyboardCodingOpen] = useState(false);
+  const [paragraphCodingOpen, setParagraphCodingOpen] = useState(false);
+  const paragraphTrigger = useRef<HTMLButtonElement | null>(null);
+  const paragraphDialog = useRef<HTMLDialogElement>(null);
+  const paragraphButton = useRef<HTMLButtonElement>(null);
   const [keyboardRange, setKeyboardRange] = useState<{ start: number; end: number }>({ start: 0, end: 0 });
   const keyboardTextareaRef = useRef<HTMLTextAreaElement>(null);
   const { collapsed, toggleCollapsed } = useNodeCollapsed(id, nodeData.collapsed);
@@ -284,6 +289,12 @@ function TranscriptNode({ data, id, selected }: NodeProps) {
   // duplicated into node.data — see buildNodes. Offsets are computed against
   // this same content, so using it keeps coding placement correct.
   const content = transcript?.content ?? '';
+  const canPickParagraph = import.meta.env.VITE_EASE_QUALCANVAS_01 === 'true' && !isViewer && Boolean(content.trim());
+  const pickingParagraph = paragraphCodingOpen && canPickParagraph;
+
+  useEffect(() => {
+    if (pickingParagraph) paragraphDialog.current?.showModal();
+  }, [pickingParagraph]);
 
   const caseName = useMemo(() => {
     const caseId = transcript?.caseId;
@@ -599,9 +610,9 @@ function TranscriptNode({ data, id, selected }: NodeProps) {
                       : '20px'
                     : undefined,
               }}
-              onMouseUp={handleMouseUp}
-              onKeyUp={handleTextKeyUp}
-              onContextMenu={handleContextMenu}
+              onMouseUp={pickingParagraph ? undefined : handleMouseUp}
+              onKeyUp={pickingParagraph ? undefined : handleTextKeyUp}
+              onContextMenu={pickingParagraph ? undefined : handleContextMenu}
             >
               {keyboardCodingOpen && !isViewer ? (
                 <div className="space-y-2" data-testid="keyboard-coding-panel">
@@ -677,11 +688,30 @@ function TranscriptNode({ data, id, selected }: NodeProps) {
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div
+              className={canPickParagraph ? 'flex flex-wrap items-center justify-end gap-2' : 'flex items-center gap-2'}
+            >
+              {canPickParagraph && (
+                <button
+                  ref={paragraphButton}
+                  type="button"
+                  aria-haspopup="dialog"
+                  className="nodrag min-h-11 rounded px-2 text-xs font-medium text-brand-700 hover:bg-brand-50 dark:text-brand-200 dark:hover:bg-brand-900/30"
+                  onClick={() => {
+                    setQuickCodePopover(null);
+                    paragraphTrigger.current = null;
+                    setKeyboardCodingOpen(false);
+                    setParagraphCodingOpen(true);
+                  }}
+                >
+                  Code by paragraph
+                </button>
+              )}
               {!isViewer && (
                 <button
                   type="button"
                   onClick={() => {
+                    setParagraphCodingOpen(false);
                     setKeyboardCodingOpen((v) => !v);
                     setTimeout(() => keyboardTextareaRef.current?.focus(), 0);
                   }}
@@ -709,6 +739,44 @@ function TranscriptNode({ data, id, selected }: NodeProps) {
       />
 
       {/* Quick Code Popover — appears on text selection */}
+      {pickingParagraph &&
+        createPortal(
+          <dialog
+            ref={paragraphDialog}
+            aria-label="Code by paragraph"
+            className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-xl backdrop:bg-black/40 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+            onClose={() => {
+              setParagraphCodingOpen(false);
+              paragraphButton.current?.focus();
+            }}
+          >
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="text-base font-semibold">Code by paragraph</h2>
+              <button
+                type="button"
+                className="min-h-11 rounded px-2 text-sm text-brand-700 dark:text-brand-200"
+                onClick={() => paragraphDialog.current?.close()}
+              >
+                Close
+              </button>
+            </div>
+            <ParagraphCoding
+              content={content}
+              onChoose={(start, end, trigger) => {
+                paragraphTrigger.current = trigger;
+                setPendingSelection({
+                  transcriptId: nodeData.transcriptId,
+                  startOffset: start,
+                  endOffset: end,
+                  codedText: content.slice(start, end),
+                });
+                setCodingPopover(null);
+                setQuickCodePopover({ x: 0, y: 0 });
+              }}
+            />
+          </dialog>,
+          document.body,
+        )}
       {quickCodePopover && hasSelection && pendingSelection && (
         <QuickCodePopover
           transcriptId={nodeData.transcriptId}
@@ -716,8 +784,11 @@ function TranscriptNode({ data, id, selected }: NodeProps) {
           endOffset={pendingSelection.endOffset}
           codedText={pendingSelection.codedText}
           anchorRect={quickCodePopover}
+          fromParagraph={pickingParagraph}
           onClose={() => {
             setQuickCodePopover(null);
+            paragraphTrigger.current?.focus();
+            paragraphTrigger.current = null;
           }}
           onAiSuggest={nodeData.onAiSuggest}
         />

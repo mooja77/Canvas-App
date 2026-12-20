@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback, useRef } from 'react';
+import { useMemo, useState, useCallback, useRef, useEffect } from 'react';
 import { useCanvasStore, useCanvasQuestions, useCanvasCodings } from '../../../stores/canvasStore';
 import type { CanvasQuestion, CanvasTextCoding } from '@qualcanvas/shared';
 import toast from 'react-hot-toast';
@@ -24,9 +24,74 @@ export default function HierarchyPanel({ onClose }: HierarchyPanelProps) {
   const questions = useCanvasQuestions();
   const codings = useCanvasCodings();
   const updateQuestion = useCanvasStore((s) => s.updateQuestion);
+  const isViewer = useCanvasStore((s) => s.activeCanvas?.myRole === 'viewer');
+  const easyMove = import.meta.env.VITE_EASE_QUALCANVAS_07 === 'true';
+  const [moveCodeId, setMoveCodeId] = useState<string | null>(null);
+  const [destination, setDestination] = useState<string | null>(null);
+  const [moveError, setMoveError] = useState('');
+  const [savingMove, setSavingMove] = useState(false);
+  const savingMoveRef = useRef(false);
+  const moveSelect = useRef<HTMLSelectElement>(null);
+  const moveTrigger = useRef<HTMLButtonElement | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set(questions.map((q) => q.id)));
+
+  useEffect(() => {
+    if (moveCodeId) moveSelect.current?.focus();
+    else moveTrigger.current?.focus();
+  }, [moveCodeId]);
+
+  const questionsById = useMemo(() => new Map(questions.map((q) => [q.id, q])), [questions]);
+  const canMoveUnder = useCallback(
+    (codeId: string, parentId: string) => {
+      const seen = new Set([codeId]);
+      let id: string | null = parentId;
+      while (id) {
+        const code = questionsById.get(id);
+        if (!code || seen.has(id)) return false;
+        seen.add(id);
+        id = code.parentQuestionId ?? null;
+      }
+      return true;
+    },
+    [questionsById],
+  );
+
+  const moveCode = useCallback(
+    async (id: string, parentId: string | null) => {
+      if (easyMove && (isViewer || savingMoveRef.current)) return false;
+      savingMoveRef.current = true;
+      setSavingMove(true);
+      try {
+        await updateQuestion(id, { parentQuestionId: parentId });
+        if (parentId) {
+          const ancestors = new Set([parentId]);
+          let next = easyMove ? questionsById.get(parentId)?.parentQuestionId : null;
+          while (next && !ancestors.has(next)) {
+            ancestors.add(next);
+            next = questionsById.get(next)?.parentQuestionId;
+          }
+          setExpandedIds((prev) => new Set([...prev, ...ancestors]));
+        }
+        toast.success(parentId ? 'Code moved' : 'Moved to top level');
+        return true;
+      } catch {
+        const message = easyMove
+          ? 'Could not move this code. Try again.'
+          : parentId
+            ? 'Failed to move code'
+            : 'Failed to move';
+        if (easyMove && moveCodeId === id) setMoveError(message);
+        else toast.error(message);
+        return false;
+      } finally {
+        savingMoveRef.current = false;
+        setSavingMove(false);
+      }
+    },
+    [easyMove, isViewer, moveCodeId, questionsById, updateQuestion],
+  );
 
   // Coding counts per question
   const codingCounts = useMemo(() => {
@@ -123,44 +188,15 @@ export default function HierarchyPanel({ onClose }: HierarchyPanelProps) {
         return;
       }
 
-      // Don't allow making a parent a child of its own descendant
-      const isDescendant = (parentId: string, childId: string): boolean => {
-        const q = questions.find((x) => x.id === childId);
-        if (!q?.parentQuestionId) return false;
-        if (q.parentQuestionId === parentId) return true;
-        return isDescendant(parentId, q.parentQuestionId);
-      };
-
-      if (isDescendant(dragId, targetId)) {
-        toast.error('Cannot make a parent a child of its own descendant');
-        setDragId(null);
-        setDragOverId(null);
-        return;
-      }
-
-      try {
-        await updateQuestion(dragId, { parentQuestionId: targetId });
-        toast.success('Code moved');
-        setExpandedIds((prev) => new Set([...prev, targetId]));
-      } catch {
-        toast.error('Failed to move code');
-      }
+      if (canMoveUnder(dragId, targetId)) await moveCode(dragId, targetId);
+      else
+        toast.error(
+          easyMove ? 'Choose a code outside this group.' : 'Cannot make a parent a child of its own descendant',
+        );
       setDragId(null);
       setDragOverId(null);
     },
-    [dragId, questions, updateQuestion],
-  );
-
-  const handleMoveToRoot = useCallback(
-    async (id: string) => {
-      try {
-        await updateQuestion(id, { parentQuestionId: null });
-        toast.success('Moved to top level');
-      } catch {
-        toast.error('Failed to move');
-      }
-    },
-    [updateQuestion],
+    [dragId, canMoveUnder, easyMove, moveCode],
   );
 
   const totalCodingCount = codings.length;
@@ -177,17 +213,29 @@ export default function HierarchyPanel({ onClose }: HierarchyPanelProps) {
         <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-4 py-3">
           <div>
             <h3 id="hierarchy-title" className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-              Code Hierarchy
+              {easyMove ? 'Group related codes' : 'Code Hierarchy'}
             </h3>
-            <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
-              Drag codes to reorganize &middot; {questions.length} code{questions.length !== 1 ? 's' : ''} &middot;{' '}
-              {totalCodingCount} coding{totalCodingCount !== 1 ? 's' : ''}
+            <p
+              className={
+                easyMove
+                  ? 'mt-1 text-sm text-gray-600 dark:text-gray-300'
+                  : 'text-[10px] text-gray-400 dark:text-gray-500 mt-0.5'
+              }
+            >
+              {!easyMove && 'Drag codes to reorganize · '}
+              {questions.length} code{questions.length !== 1 ? 's' : ''} &middot; {totalCodingCount} coding
+              {totalCodingCount !== 1 ? 's' : ''}
             </p>
+            {easyMove && !isViewer && questions.length > 1 && (
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                Choose Move beside a code to put it in a different group.
+              </p>
+            )}
           </div>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 transition-colors"
+            className={`rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 transition-colors ${easyMove ? 'grid min-h-11 min-w-11 place-items-center' : ''}`}
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
@@ -225,77 +273,167 @@ export default function HierarchyPanel({ onClose }: HierarchyPanelProps) {
           ) : (
             <div className="space-y-0.5">
               {flatList.map((item) => {
+                const code = item.question;
+                const moving = easyMove && !isViewer && code.id === moveCodeId;
+                const destinations = moving
+                  ? questions.filter(
+                      (candidate) => candidate.id !== code.parentQuestionId && canMoveUnder(code.id, candidate.id),
+                    )
+                  : [];
                 const hasChildren = item.children.length > 0;
                 const isExpanded = expandedIds.has(item.question.id);
                 const isDragOver = dragOverId === item.question.id;
                 const isDragging = dragId === item.question.id;
 
                 return (
-                  <div
-                    key={item.question.id}
-                    draggable
-                    onDragStart={() => handleDragStart(item.question.id)}
-                    onDragOver={(e) => handleDragOver(e, item.question.id)}
-                    onDragLeave={() => setDragOverId(null)}
-                    onDrop={() => handleDrop(item.question.id)}
-                    onDragEnd={() => {
-                      setDragId(null);
-                      setDragOverId(null);
-                    }}
-                    className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-all duration-100 cursor-grab active:cursor-grabbing ${
-                      isDragOver
-                        ? 'bg-brand-50 dark:bg-brand-900/30 ring-1 ring-brand-300 dark:ring-brand-700'
-                        : isDragging
-                          ? 'opacity-40'
-                          : 'hover:bg-gray-50 dark:hover:bg-gray-750'
-                    }`}
-                    style={{ paddingLeft: `${8 + item.depth * 20}px` }}
-                  >
-                    {/* Expand/collapse */}
-                    {hasChildren ? (
-                      <button
-                        onClick={() => toggleExpanded(item.question.id)}
-                        className="shrink-0 rounded p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                      >
-                        <svg
-                          className={`h-3 w-3 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          strokeWidth={2}
-                          stroke="currentColor"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-                        </svg>
-                      </button>
-                    ) : (
-                      <span className="w-4" />
-                    )}
-
-                    {/* Color dot */}
+                  <div key={code.id}>
                     <div
-                      className="h-3 w-3 rounded-full shrink-0 ring-1 ring-black/10"
-                      style={{ backgroundColor: item.question.color }}
-                    />
+                      draggable={!easyMove || (!isViewer && !savingMove && !moving)}
+                      onDragStart={() => handleDragStart(item.question.id)}
+                      onDragOver={(e) => handleDragOver(e, item.question.id)}
+                      onDragLeave={() => setDragOverId(null)}
+                      onDrop={() => handleDrop(item.question.id)}
+                      onDragEnd={() => {
+                        setDragId(null);
+                        setDragOverId(null);
+                      }}
+                      className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-all duration-100 cursor-grab active:cursor-grabbing ${
+                        isDragOver
+                          ? 'bg-brand-50 dark:bg-brand-900/30 ring-1 ring-brand-300 dark:ring-brand-700'
+                          : isDragging
+                            ? 'opacity-40'
+                            : 'hover:bg-gray-50 dark:hover:bg-gray-750'
+                      }`}
+                      style={{ paddingLeft: `${8 + item.depth * 20}px` }}
+                    >
+                      {/* Expand/collapse */}
+                      {hasChildren ? (
+                        <button
+                          onClick={() => toggleExpanded(item.question.id)}
+                          aria-label={easyMove ? `${isExpanded ? 'Hide' : 'Show'} codes under ${code.text}` : undefined}
+                          aria-expanded={easyMove ? isExpanded : undefined}
+                          className={`shrink-0 rounded p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 ${easyMove ? 'grid min-h-11 min-w-11 place-items-center' : ''}`}
+                        >
+                          <svg
+                            className={`h-3 w-3 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth={2}
+                            stroke="currentColor"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                          </svg>
+                        </button>
+                      ) : (
+                        <span className="w-4" />
+                      )}
 
-                    {/* Label */}
-                    <span className="text-xs text-gray-800 dark:text-gray-200 flex-1 truncate">
-                      {item.question.text}
-                    </span>
+                      {/* Color dot */}
+                      <div
+                        className="h-3 w-3 rounded-full shrink-0 ring-1 ring-black/10"
+                        style={{ backgroundColor: item.question.color }}
+                      />
 
-                    {/* Coding count */}
-                    <span className="shrink-0 text-[10px] tabular-nums text-gray-400">{item.codingCount}</span>
+                      {/* Label */}
+                      <span className="text-xs text-gray-800 dark:text-gray-200 flex-1 truncate">
+                        {item.question.text}
+                      </span>
 
-                    {/* Move to root */}
-                    {item.depth > 0 && (
-                      <button
-                        onClick={() => handleMoveToRoot(item.question.id)}
-                        className="shrink-0 rounded p-0.5 text-gray-300 hover:text-gray-600 dark:hover:text-gray-400 transition-colors"
-                        title="Move to top level"
+                      {/* Coding count */}
+                      <span className="shrink-0 text-[10px] tabular-nums text-gray-400">{item.codingCount}</span>
+
+                      {/* Move to root */}
+                      {!easyMove && item.depth > 0 && (
+                        <button
+                          onClick={() => void moveCode(item.question.id, null)}
+                          className="shrink-0 rounded p-0.5 text-gray-300 hover:text-gray-600 dark:hover:text-gray-400 transition-colors"
+                          title="Move to top level"
+                        >
+                          <svg
+                            className="h-3 w-3"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth={2}
+                            stroke="currentColor"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                          </svg>
+                        </button>
+                      )}
+                      {easyMove && !isViewer && questions.length > 1 && (
+                        <button
+                          type="button"
+                          aria-label={`Move ${code.text}`}
+                          aria-expanded={moving}
+                          disabled={savingMove}
+                          className="min-h-11 min-w-11 shrink-0 rounded-md px-2 text-sm font-medium text-brand-700 hover:bg-brand-50 dark:text-brand-200 dark:hover:bg-brand-900/30"
+                          onClick={(event) => {
+                            moveTrigger.current = event.currentTarget;
+                            setMoveCodeId(moving ? null : code.id);
+                            setDestination(null);
+                            setMoveError('');
+                          }}
+                        >
+                          Move
+                        </button>
+                      )}
+                    </div>
+                    {moving && (
+                      <form
+                        className="mx-2 mb-2 space-y-2 rounded-lg border border-gray-200 p-3 dark:border-gray-700"
+                        onSubmit={async (event) => {
+                          event.preventDefault();
+                          const parent = destination ? destinations.find(({ id }) => id === destination) : undefined;
+                          if (!parent && (destination !== '' || !code.parentQuestionId)) return;
+                          if (await moveCode(code.id, parent?.id ?? null)) setMoveCodeId(null);
+                        }}
                       >
-                        <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
-                        </svg>
-                      </button>
+                        <label className="block break-words text-sm font-medium text-gray-900 dark:text-gray-100">
+                          Move {code.text} under
+                          <select
+                            ref={moveSelect}
+                            value={destination ?? 'choose'}
+                            disabled={savingMove}
+                            onChange={(event) => {
+                              setDestination(event.target.value);
+                              setMoveError('');
+                            }}
+                            className="mt-1 block min-h-11 w-full rounded-md border border-gray-300 bg-white px-2 text-base text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
+                          >
+                            <option value="choose" disabled>
+                              Choose where to move it
+                            </option>
+                            {code.parentQuestionId && <option value="">Top level</option>}
+                            {destinations.map((candidate) => (
+                              <option key={candidate.id} value={candidate.id}>
+                                {candidate.text}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        {moveError && (
+                          <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+                            {moveError}
+                          </p>
+                        )}
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="submit"
+                            disabled={savingMove || destination === null}
+                            className="btn-primary min-h-11 px-3 text-sm disabled:opacity-50"
+                          >
+                            {savingMove ? 'Moving…' : 'Move code'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingMove}
+                            className="min-h-11 px-2 text-sm text-gray-700 dark:text-gray-200"
+                            onClick={() => setMoveCodeId(null)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </form>
                     )}
                   </div>
                 );
@@ -312,7 +450,7 @@ export default function HierarchyPanel({ onClose }: HierarchyPanelProps) {
               e.preventDefault();
             }}
             onDrop={() => {
-              handleMoveToRoot(dragId);
+              void moveCode(dragId, null);
               setDragId(null);
               setDragOverId(null);
             }}

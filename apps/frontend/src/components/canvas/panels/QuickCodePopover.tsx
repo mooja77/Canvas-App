@@ -11,6 +11,7 @@ interface QuickCodePopoverProps {
   codedText: string;
   anchorRect: { x: number; y: number };
   onClose: () => void;
+  fromParagraph?: boolean;
   onAiSuggest?: (
     transcriptId: string,
     codedText: string,
@@ -27,9 +28,11 @@ export default function QuickCodePopover({
   codedText,
   anchorRect,
   onClose,
+  fromParagraph = false,
   onAiSuggest,
 }: QuickCodePopoverProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const questions = useCanvasQuestions();
   const codings = useCanvasCodings();
@@ -39,6 +42,10 @@ export default function QuickCodePopover({
   const addQuestion = useCanvasStore((s) => s.addQuestion);
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState(false);
+  const closeChooser = useCallback(() => {
+    dialogRef.current?.close();
+    onClose();
+  }, [onClose]);
 
   // Recently coded questions (based on existing codings in this transcript)
   const recentQuestionIds = useMemo(() => {
@@ -91,15 +98,16 @@ export default function QuickCodePopover({
         await createCoding(transcriptId, questionId, startOffset, endOffset, codedText);
         window.getSelection()?.removeAllRanges();
         toast.success(`Coded to "${questionText.slice(0, 30)}${questionText.length > 30 ? '...' : ''}"`);
-        onClose();
+        closeChooser();
       } catch {
         toast.error('Failed to code text');
       }
     },
-    [createCoding, transcriptId, startOffset, endOffset, codedText, onClose],
+    [createCoding, transcriptId, startOffset, endOffset, codedText, closeChooser],
   );
 
   useEffect(() => {
+    if (fromParagraph) return;
     const handler = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as HTMLElement)) onClose();
     };
@@ -125,21 +133,26 @@ export default function QuickCodePopover({
       document.removeEventListener('mousedown', handler);
       document.removeEventListener('keydown', keyHandler);
     };
-  }, [onClose, filteredQuestions, handleCodeToQuestion]);
+  }, [fromParagraph, onClose, filteredQuestions, handleCodeToQuestion]);
 
   // Focus search on open if there are questions
   useEffect(() => {
-    if (questions.length > 3) {
-      setTimeout(() => searchRef.current?.focus(), 100);
+    if (!fromParagraph && questions.length > 3) {
+      const timeout = setTimeout(() => searchRef.current?.focus(), 100);
+      return () => clearTimeout(timeout);
     }
-  }, [questions.length]);
+  }, [fromParagraph, questions.length]);
+
+  useEffect(() => {
+    if (fromParagraph) dialogRef.current?.showModal();
+  }, [fromParagraph]);
 
   const handleCodeInVivo = async () => {
     try {
       await codeInVivo(transcriptId, startOffset, endOffset, codedText);
       window.getSelection()?.removeAllRanges();
       toast.success('In-vivo code created');
-      onClose();
+      closeChooser();
     } catch {
       toast.error('Failed to create in-vivo code');
     }
@@ -164,7 +177,7 @@ export default function QuickCodePopover({
       await createCoding(transcriptId, q.id, startOffset, endOffset, codedText);
       window.getSelection()?.removeAllRanges();
       toast.success(`New code "${search.trim().slice(0, 30)}" created`);
-      onClose();
+      closeChooser();
     } catch {
       toast.error('Failed to create code');
     } finally {
@@ -181,14 +194,38 @@ export default function QuickCodePopover({
     zIndex: 9999,
   };
 
-  return createPortal(
-    <div ref={ref} className="context-menu-enter" style={popoverStyle}>
-      <div className="w-[280px] rounded-xl border border-gray-200/60 bg-white/98 shadow-2xl backdrop-blur-xl dark:border-gray-700 dark:bg-gray-800/98 overflow-hidden">
+  const content = (
+    <div
+      ref={ref}
+      className={fromParagraph ? undefined : 'context-menu-enter'}
+      style={fromParagraph ? undefined : popoverStyle}
+    >
+      <div
+        className={`w-[280px] rounded-xl border border-gray-200/60 bg-white/98 shadow-2xl backdrop-blur-xl dark:border-gray-700 dark:bg-gray-800/98 ${fromParagraph ? 'max-h-[70dvh] overflow-y-auto' : 'overflow-hidden'}`}
+      >
+        {fromParagraph && (
+          <div className="flex items-center justify-between gap-2 px-3 pt-2">
+            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Choose a code</h2>
+            <button
+              type="button"
+              className="min-h-11 rounded px-2 text-sm text-brand-700 dark:text-brand-200"
+              onClick={closeChooser}
+            >
+              Back
+            </button>
+          </div>
+        )}
         {/* Selected text preview */}
         <div className="px-3 pt-2.5 pb-1.5">
-          <p className="text-[10px] text-gray-400 dark:text-gray-500 truncate italic">
-            &ldquo;{codedText.slice(0, 60)}
-            {codedText.length > 60 ? '...' : ''}&rdquo;
+          <p
+            className={
+              fromParagraph
+                ? 'line-clamp-3 break-words text-sm text-gray-700 dark:text-gray-200'
+                : 'text-[10px] text-gray-400 dark:text-gray-500 truncate italic'
+            }
+          >
+            &ldquo;{fromParagraph ? codedText : codedText.slice(0, 60)}
+            {!fromParagraph && codedText.length > 60 ? '...' : ''}&rdquo;
           </p>
         </div>
 
@@ -212,7 +249,8 @@ export default function QuickCodePopover({
             <input
               ref={searchRef}
               type="text"
-              className="w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 pl-7 pr-2 py-1 text-[11px] text-gray-700 dark:text-gray-300 placeholder:text-gray-400 focus:border-brand-400 focus:ring-1 focus:ring-brand-400 outline-none transition-colors"
+              aria-label={fromParagraph ? 'Search or name a code' : undefined}
+              className={`w-full rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 pl-7 pr-2 py-1 text-gray-700 dark:text-gray-300 placeholder:text-gray-400 focus:border-brand-400 focus:ring-1 focus:ring-brand-400 outline-none transition-colors ${fromParagraph ? 'min-h-11 text-base' : 'text-[11px]'}`}
               placeholder={
                 questions.length === 0 ? 'Type a name and press Enter to create' : 'Search or create code...'
               }
@@ -238,7 +276,7 @@ export default function QuickCodePopover({
                   <button
                     key={q.id}
                     onClick={() => handleCodeToQuestion(q.id, q.text)}
-                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-all duration-75 group ${
+                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-all duration-75 group ${fromParagraph ? 'min-h-11' : ''} ${
                       isRecent
                         ? 'bg-gray-50/80 dark:bg-gray-700/30 hover:bg-gray-100 dark:hover:bg-gray-700/60'
                         : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
@@ -281,7 +319,7 @@ export default function QuickCodePopover({
             <button
               onClick={handleCreateNewCode}
               disabled={creating}
-              className="flex w-full items-center gap-2 rounded-lg bg-brand-50 dark:bg-brand-900/20 px-2.5 py-2 text-left transition-colors hover:bg-brand-100 dark:hover:bg-brand-900/30 disabled:opacity-50"
+              className={`flex w-full items-center gap-2 rounded-lg bg-brand-50 dark:bg-brand-900/20 px-2.5 py-2 text-left transition-colors hover:bg-brand-100 dark:hover:bg-brand-900/30 disabled:opacity-50 ${fromParagraph ? 'min-h-11' : ''}`}
             >
               <svg
                 className="h-3.5 w-3.5 text-brand-500"
@@ -301,66 +339,83 @@ export default function QuickCodePopover({
           </div>
         )}
 
-        {/* Divider */}
-        <div className="border-t border-gray-100 dark:border-gray-700" />
-
-        {/* Action buttons */}
-        <div className="p-1.5 flex gap-1">
-          <button
-            onClick={handleCodeInVivo}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30 transition-colors"
-            title="Create a new code from the selected text"
-          >
-            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
-              />
-            </svg>
-            In Vivo
-          </button>
-          <button
-            onClick={handleSpreadToParagraph}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-purple-600 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-900/30 transition-colors"
-            title="Expand to full paragraph"
-          >
-            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-            </svg>
-            Paragraph
-          </button>
-          {onAiSuggest && (
+        {!fromParagraph && (
+          <div className="border-t border-gray-100 dark:border-gray-700 p-1.5 flex gap-1">
             <button
-              onClick={() => {
-                onAiSuggest(transcriptId, codedText, startOffset, endOffset, anchorRect);
-                onClose();
-              }}
-              className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-900/30 transition-colors"
-              title="AI suggest codes"
+              onClick={handleCodeInVivo}
+              className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-900/30 transition-colors"
+              title="Create a new code from the selected text"
             >
               <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"
+                  d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"
                 />
               </svg>
-              AI
+              In Vivo
             </button>
-          )}
-        </div>
+            <button
+              onClick={handleSpreadToParagraph}
+              className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-purple-600 hover:bg-purple-50 dark:text-purple-400 dark:hover:bg-purple-900/30 transition-colors"
+              title="Expand to full paragraph"
+            >
+              <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+              </svg>
+              Paragraph
+            </button>
+            {onAiSuggest && (
+              <button
+                onClick={() => {
+                  onAiSuggest(transcriptId, codedText, startOffset, endOffset, anchorRect);
+                  closeChooser();
+                }}
+                className="flex-1 flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-900/30 transition-colors"
+                title="AI suggest codes"
+              >
+                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"
+                  />
+                </svg>
+                AI
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Empty state */}
         {questions.length === 0 && !search.trim() && (
           <div className="px-3 py-3 text-center">
             <p className="text-[11px] text-gray-400 dark:text-gray-500">
-              No codes yet. Use &quot;In Vivo&quot; to create your first code, or type above to create one.
+              {fromParagraph
+                ? 'Name the idea in this passage, then create your first code.'
+                : 'No codes yet. Use "In Vivo" to create your first code, or type above to create one.'}
             </p>
           </div>
         )}
       </div>
-    </div>,
+    </div>
+  );
+  return createPortal(
+    fromParagraph ? (
+      <dialog
+        ref={dialogRef}
+        aria-label="Choose a code"
+        className="m-auto overflow-visible rounded-xl bg-transparent p-0 backdrop:bg-black/40"
+        onCancel={(event) => {
+          event.preventDefault();
+          closeChooser();
+        }}
+      >
+        {content}
+      </dialog>
+    ) : (
+      content
+    ),
     document.body,
   );
 }
