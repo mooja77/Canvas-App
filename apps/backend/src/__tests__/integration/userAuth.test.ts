@@ -1164,6 +1164,70 @@ describe('User auth integration tests', () => {
         legacyCanvasCount: expect.any(Number),
       });
     });
+
+    it('hides trialEndsAt for a canceled-paid user so they are not mislabeled as an expired trial', async () => {
+      const jwt = signUserToken('user-canceled-1', 'researcher', 'free');
+      const expiredAt = new Date(Date.now() - 2 * 60 * 60 * 1000);
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: 'user-canceled-1',
+        email: 'canceled@example.com',
+        name: 'Canceled Paid',
+        role: 'researcher',
+        plan: 'free',
+        emailVerified: true,
+        trialEndsAt: expiredAt,
+        legacyPricing: false,
+        createdAt: new Date(),
+        passwordHash: 'x',
+        subscription: {
+          status: 'canceled',
+          currentPeriodEnd: new Date(Date.now() - 24 * 60 * 60 * 1000),
+          cancelAtPeriodEnd: true,
+        },
+        dashboardAccess: null,
+      });
+      mockPrisma.codingCanvas.count.mockResolvedValue(0);
+      mockPrisma.canvasTranscript.count.mockResolvedValue(0);
+      mockPrisma.canvasQuestion.count.mockResolvedValue(0);
+      mockPrisma.canvasShare.count.mockResolvedValue(0);
+
+      const res = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${jwt}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.user.plan).toBe('free');
+      expect(res.body.data.user.effectivePlan).toBe('free');
+      expect(res.body.data.user.trialEndsAt).toBeNull();
+    });
+
+    it('drops an expired unpaid trial cleanly to Free and preserves trialEndsAt for the in-app notice', async () => {
+      const jwt = signUserToken('user-expired-trial-1', 'researcher', 'free');
+      const expiredAt = new Date(Date.now() - 2 * 60 * 60 * 1000);
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: 'user-expired-trial-1',
+        email: 'trial@example.com',
+        name: 'Trial User',
+        role: 'researcher',
+        plan: 'free',
+        emailVerified: true,
+        trialEndsAt: expiredAt,
+        legacyPricing: false,
+        createdAt: new Date(),
+        passwordHash: 'x',
+        subscription: null,
+        dashboardAccess: null,
+      });
+      mockPrisma.codingCanvas.count.mockResolvedValue(2);
+      mockPrisma.canvasTranscript.count.mockResolvedValue(5);
+      mockPrisma.canvasQuestion.count.mockResolvedValue(10);
+      mockPrisma.canvasShare.count.mockResolvedValue(0);
+
+      const res = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${jwt}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.user.plan).toBe('free');
+      expect(res.body.data.user.effectivePlan).toBe('free');
+      expect(res.body.data.user.trialEndsAt).toBe(expiredAt.toISOString());
+    });
   });
 
   // ─── GET /auth/export ───────────────────────────────────────────────
