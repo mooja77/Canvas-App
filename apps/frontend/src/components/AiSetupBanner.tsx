@@ -8,7 +8,15 @@ import { useEscapeToClose } from '../hooks/useEscapeToClose';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import AiCodingSample from './ai/AiCodingSample';
 
-function AiCodingSampleModal({ onClose, onConnectKey }: { onClose: () => void; onConnectKey: () => void }) {
+function AiCodingSampleModal({
+  onClose,
+  onConnectKey,
+  mobileTouchTargets,
+}: {
+  onClose: () => void;
+  onConnectKey: () => void;
+  mobileTouchTargets: boolean;
+}) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef);
   useEscapeToClose(onClose);
@@ -34,7 +42,9 @@ function AiCodingSampleModal({ onClose, onConnectKey }: { onClose: () => void; o
             type="button"
             onClick={onClose}
             aria-label="Close worked sample"
-            className="rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+            className={`rounded p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200${
+              mobileTouchTargets ? ' inline-flex min-h-11 min-w-11 items-center justify-center' : ''
+            }`}
           >
             <svg
               className="h-5 w-5"
@@ -61,6 +71,7 @@ function AiCodingSampleModal({ onClose, onConnectKey }: { onClose: () => void; o
 // them to the AI setup flow once; dismissal is per-session (we don't want to
 // permanently hide it in case they revisit the setup later).
 export default function AiSetupBanner() {
+  const mobileTouchTargets = import.meta.env.VITE_MOBILE_AI_SETUP_BANNER_44PX_ENABLED === 'true';
   const authType = useAuthStore((s) => s.authType);
   const seen = useUIStore((s) => s.featureDiscovery.aiPromptSeen);
   const markSeen = useUIStore((s) => s.markFeatureSeen);
@@ -119,14 +130,22 @@ export default function AiSetupBanner() {
             />
           </svg>
           <span className="truncate">
-            <button type="button" onClick={() => openWizard()} className="font-medium underline hover:no-underline">
+            <button
+              type="button"
+              onClick={() => openWizard()}
+              className={`font-medium underline hover:no-underline${
+                mobileTouchTargets ? ' inline-flex min-h-11 items-center' : ''
+              }`}
+            >
               Connect your AI account
             </button>{' '}
             to use transcription, AI code suggestions, auto-coding &amp; summaries (you pay your provider directly).{' '}
             <button
               type="button"
               onClick={() => setSampleOpen(true)}
-              className="font-medium underline hover:no-underline"
+              className={`font-medium underline hover:no-underline${
+                mobileTouchTargets ? ' inline-flex min-h-11 items-center' : ''
+              }`}
             >
               See worked sample (no key)
             </button>
@@ -134,7 +153,9 @@ export default function AiSetupBanner() {
         </div>
         <button
           onClick={handleDismiss}
-          className="rounded p-0.5 text-indigo-600 hover:bg-indigo-100 dark:text-indigo-400 dark:hover:bg-indigo-800/50"
+          className={`rounded p-0.5 text-indigo-600 hover:bg-indigo-100 dark:text-indigo-400 dark:hover:bg-indigo-800/50${
+            mobileTouchTargets ? ' inline-flex min-h-11 min-w-11 items-center justify-center' : ''
+          }`}
           title="Dismiss"
           aria-label="Dismiss AI setup banner"
         >
@@ -145,6 +166,7 @@ export default function AiSetupBanner() {
       </div>
       {sampleOpen && (
         <AiCodingSampleModal
+          mobileTouchTargets={mobileTouchTargets}
           onClose={() => setSampleOpen(false)}
           onConnectKey={() => {
             setSampleOpen(false);
