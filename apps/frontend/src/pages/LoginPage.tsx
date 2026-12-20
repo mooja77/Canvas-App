@@ -338,7 +338,7 @@ export default function LoginPage() {
               tabIndex={mode === 'login' ? 0 : -1}
               onClick={() => selectAuthMode('login')}
               onKeyDown={handleTabKeyDown}
-              className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`flex-1 min-h-11 py-2 text-sm font-medium rounded-md transition-colors ${
                 mode === 'login'
                   ? 'bg-white dark:bg-gray-600 shadow text-brand-600 dark:text-brand-200'
                   : 'text-gray-600 dark:text-gray-300'
@@ -355,7 +355,7 @@ export default function LoginPage() {
               tabIndex={mode === 'register' ? 0 : -1}
               onClick={() => selectAuthMode('register')}
               onKeyDown={handleTabKeyDown}
-              className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`flex-1 min-h-11 py-2 text-sm font-medium rounded-md transition-colors ${
                 mode === 'register'
                   ? 'bg-white dark:bg-gray-600 shadow text-brand-600 dark:text-brand-200'
                   : 'text-gray-600 dark:text-gray-300'
@@ -443,7 +443,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-gray-400 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:text-gray-300"
+                    className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-gray-400 dark:hover:text-gray-200"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (
@@ -489,7 +489,10 @@ export default function LoginPage() {
                 )}
               </button>
               <div className="text-center">
-                <Link to="/forgot-password" className="text-sm text-brand-600 dark:text-brand-400 hover:underline">
+                <Link
+                  to="/forgot-password"
+                  className="inline-flex min-h-11 items-center px-2 text-sm text-brand-600 dark:text-brand-400 hover:underline"
+                >
                   {t('auth.forgotPassword')}
                 </Link>
               </div>
@@ -571,7 +574,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-gray-400 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:text-gray-300"
+                    className="absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:text-gray-400 dark:hover:text-gray-200"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (
@@ -611,12 +614,12 @@ export default function LoginPage() {
                   </div>
                 )}
               </div>
-              <label className="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300">
+              <label className="flex min-h-11 items-start gap-3 text-sm text-gray-600 dark:text-gray-300">
                 <input
                   type="checkbox"
                   checked={marketingConsent}
                   onChange={(event) => setMarketingConsent(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                  className="mt-0.5 h-5 w-5 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                 />
                 <span>
                   Send me optional onboarding tips, training guidance, and product updates. I can unsubscribe at any
@@ -732,12 +735,12 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <p className="text-center text-xs text-gray-600 dark:text-gray-400 mt-6">
-          <Link to="/pricing" className="hover:underline">
+        <p className="flex items-center justify-center gap-1 text-center text-sm text-gray-600 dark:text-gray-400 mt-4">
+          <Link to="/pricing" className="inline-flex min-h-11 items-center px-2 hover:underline">
             View pricing
           </Link>
-          {' · '}
-          <Link to="/" className="hover:underline">
+          <span aria-hidden="true">·</span>
+          <Link to="/" className="inline-flex min-h-11 items-center px-2 hover:underline">
             Home
           </Link>
         </p>
