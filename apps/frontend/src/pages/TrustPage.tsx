@@ -12,10 +12,18 @@ import { trackEvent } from '../utils/analytics';
  * audit before going live for serious institutional sales. The scaffolding
  * is shippable as-is for self-service buyers.
  */
+export function isTrustPlainUxEnabled(): boolean {
+  return import.meta.env.VITE_TRUST_PLAIN_UX === 'true';
+}
+
 export default function TrustPage() {
+  const plainUx = isTrustPlainUxEnabled();
+
   usePageMeta(
-    'Trust & Security — QualCanvas',
-    'How QualCanvas handles your research data: hosting, encryption, sub-processors, audit logging, and compliance roadmap.',
+    plainUx ? 'Security and data safety | QualCanvas' : 'Trust & Security — QualCanvas',
+    plainUx
+      ? 'Plain guide to where QualCanvas stores your research files, how they are protected, and who helps run the service.'
+      : 'How QualCanvas handles your research data: hosting, encryption, sub-processors, audit logging, and compliance roadmap.',
   );
 
   useEffect(() => {
@@ -44,25 +52,46 @@ export default function TrustPage() {
       </header>
 
       <main className="max-w-3xl mx-auto px-6 py-10 prose prose-sm dark:prose-invert [&_a]:underline [&_a]:underline-offset-2">
-        <h1 className="text-3xl font-semibold mt-0">Trust &amp; Security</h1>
+        <h1 className="text-3xl font-semibold mt-0">{plainUx ? 'Security and data safety' : 'Trust & Security'}</h1>
         <p className="text-gray-500 dark:text-gray-400">
-          QualCanvas is built for qualitative researchers handling interview transcripts, fieldnotes, and other
-          potentially-sensitive primary data. This page documents how we handle that data — what we host where, who we
-          share it with, what we log, and what we&apos;re building toward.
+          {plainUx
+            ? 'QualCanvas stores interview transcripts, field notes, and coding work. Here is where that data lives, how we protect it, which outside services help run the app, and how to export or delete your work.'
+            : "QualCanvas is built for qualitative researchers handling interview transcripts, fieldnotes, and other potentially-sensitive primary data. This page documents how we handle that data — what we host where, who we share it with, what we log, and what we're building toward."}
         </p>
+
+        {plainUx && (
+          <section className="not-prose my-6 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-base font-semibold text-gray-900 dark:text-white">Ready to try QualCanvas?</h2>
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                Start with a blank project or your own notes. You can export or delete your work at any time.
+              </p>
+            </div>
+            <Link
+              to="/login?mode=register"
+              className="inline-flex items-center rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 no-underline transition-colors"
+            >
+              Start a free account
+            </Link>
+          </section>
+        )}
 
         <h2>At a glance</h2>
         <table className="w-full text-sm">
           <tbody>
             <tr>
-              <td className="font-medium w-48">Live service check</td>
+              <td className="font-medium w-48">{plainUx ? 'Service status' : 'Live service check'}</td>
               <td>
-                <a href="https://api.qualcanvas.com/health">API health endpoint</a>
+                <a href="https://api.qualcanvas.com/health">{plainUx ? 'Check live status' : 'API health endpoint'}</a>
               </td>
             </tr>
             <tr>
-              <td className="font-medium">Incident history</td>
-              <td>A dedicated public incident-history page is not currently available</td>
+              <td className="font-medium">{plainUx ? 'Past outages' : 'Incident history'}</td>
+              <td>
+                {plainUx
+                  ? 'No public outage log yet'
+                  : 'A dedicated public incident-history page is not currently available'}
+              </td>
             </tr>
             <tr>
               <td className="font-medium">Security contact</td>
@@ -73,13 +102,13 @@ export default function TrustPage() {
               </td>
             </tr>
             <tr>
-              <td className="font-medium">Compliance roadmap</td>
-              <td>SOC 2 certification is not currently available</td>
+              <td className="font-medium">{plainUx ? 'Independent audit' : 'Compliance roadmap'}</td>
+              <td>{plainUx ? 'No SOC 2 report yet' : 'SOC 2 certification is not currently available'}</td>
             </tr>
           </tbody>
         </table>
 
-        <h2>Hosting &amp; data residency</h2>
+        <h2>{plainUx ? 'Where your data lives' : 'Hosting & data residency'}</h2>
         <ul>
           <li>
             <strong>Application + database:</strong> Railway, US East region. All transcripts, codings, memos, and user
@@ -93,12 +122,14 @@ export default function TrustPage() {
             <strong>File uploads:</strong> Cloudflare R2 (S3-compatible), same Cloudflare account.
           </li>
           <li>
-            <strong>EU region:</strong> an EU-resident application database is not currently available. Institutions
-            with residency requirements should confirm suitability before uploading research data.
+            <strong>EU region:</strong>{' '}
+            {plainUx
+              ? 'We do not offer an EU-only database yet. Check whether US East hosting fits your ethics approval before uploading research data.'
+              : 'an EU-resident application database is not currently available. Institutions with residency requirements should confirm suitability before uploading research data.'}
           </li>
         </ul>
 
-        <h2>Encryption</h2>
+        <h2>{plainUx ? 'How we protect it' : 'Encryption'}</h2>
         <ul>
           <li>
             <strong>In transit:</strong> TLS 1.3 everywhere, HSTS enabled, HTTPS-only.
@@ -117,10 +148,14 @@ export default function TrustPage() {
           </li>
         </ul>
 
-        <h2>Authentication</h2>
+        <h2>{plainUx ? 'Sign-in and access' : 'Authentication'}</h2>
         <ul>
           <li>Email + password (bcrypt, 12 rounds) with email verification</li>
-          <li>Google OAuth 2.0 (no data sharing — identity only)</li>
+          <li>
+            {plainUx
+              ? 'Google sign-in (we only read your sign-in identity)'
+              : 'Google OAuth 2.0 (no data sharing — identity only)'}
+          </li>
           <li>Legacy access-code sign-in for grandfathered users</li>
           <li>Session JWTs stored in httpOnly+SameSite cookies, rotated on password change</li>
           <li>
@@ -128,7 +163,7 @@ export default function TrustPage() {
           </li>
         </ul>
 
-        <h2 id="sub-processors">Sub-processors</h2>
+        <h2 id="sub-processors">{plainUx ? 'Who helps run QualCanvas' : 'Sub-processors'}</h2>
         <p>
           We share data with these providers only as needed to deliver the service. New sub-processors are added here
           with at least 30 days&apos; notice for institutional customers (see DPA).
@@ -148,13 +183,13 @@ export default function TrustPage() {
                 <td className="py-2 font-medium">{sp.vendor}</td>
                 <td className="py-2">{sp.purpose}</td>
                 <td className="py-2 text-gray-500">{sp.location}</td>
-                <td className="py-2 text-gray-500">{sp.dpa}</td>
+                <td className="py-2 text-gray-500">{plainUx && sp.vendor === 'Google' ? 'Sign-in only' : sp.dpa}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        <h2>Audit logging</h2>
+        <h2>{plainUx ? 'Activity logs' : 'Audit logging'}</h2>
         <p>
           Every authenticated request to a canvas resource is recorded in our internal <code>AuditLog</code> table with
           the action (read / write / update / delete / export), timestamp, hashed IP, and response status. Audit events
@@ -166,7 +201,7 @@ export default function TrustPage() {
           in the canvas UI).
         </p>
 
-        <h2>Data subject rights (GDPR)</h2>
+        <h2>{plainUx ? 'Your data rights (GDPR)' : 'Data subject rights (GDPR)'}</h2>
         <p>
           EU / UK customers can request access, rectification, erasure, portability, or restriction of their data via{' '}
           <a href="mailto:privacy@qualcanvas.com" className="text-brand-600 hover:underline">
@@ -207,8 +242,9 @@ export default function TrustPage() {
         </p>
 
         <p className="mt-12 text-xs text-gray-600 dark:text-gray-400">
-          Last updated: 2026-07-18. This page is informational and does not constitute a contract. For binding
-          commitments, see the DPA + Subscription Agreement.
+          {plainUx
+            ? 'Last updated: 2026-07-18. Contract terms are in our DPA and Subscription Agreement.'
+            : 'Last updated: 2026-07-18. This page is informational and does not constitute a contract. For binding commitments, see the DPA + Subscription Agreement.'}
         </p>
       </main>
     </div>
