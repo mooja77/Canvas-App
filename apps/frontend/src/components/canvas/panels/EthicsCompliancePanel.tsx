@@ -66,6 +66,8 @@ const toJournalEntry = (row: any): JournalEntry => ({
   category: row.category ?? 'general',
 });
 
+const easierStudyTools = import.meta.env.VITE_EASE_QUALCANVAS_STUDY_TOOLS === 'true';
+
 export default function EthicsCompliancePanel({ onClose }: EthicsCompliancePanelProps) {
   // Keep Tab inside the dialog and give focus back to the trigger on close.
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -484,11 +486,11 @@ export default function EthicsCompliancePanel({ onClose }: EthicsCompliancePanel
 
   // ─── Tab definitions ───
   const tabs: { key: Tab; label: string }[] = [
-    { key: 'settings', label: 'Ethics Settings' },
-    { key: 'consent', label: 'Consent Registry' },
-    { key: 'anonymize', label: 'Anonymization' },
-    { key: 'audit', label: 'Audit Trail' },
-    { key: 'journal', label: 'Reflexivity Journal' },
+    { key: 'settings', label: easierStudyTools ? 'Study approval' : 'Ethics Settings' },
+    { key: 'consent', label: easierStudyTools ? 'Participant consent' : 'Consent Registry' },
+    { key: 'anonymize', label: easierStudyTools ? 'Remove names' : 'Anonymization' },
+    { key: 'audit', label: easierStudyTools ? 'Change history' : 'Audit Trail' },
+    { key: 'journal', label: easierStudyTools ? 'Research journal' : 'Reflexivity Journal' },
   ];
   const readLabels: Record<ReadTab, string> = {
     settings: 'ethics settings',
@@ -535,7 +537,7 @@ export default function EthicsCompliancePanel({ onClose }: EthicsCompliancePanel
                 />
               </svg>
               <h2 id="ethics-compliance-title" className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                Ethics & Compliance
+                {easierStudyTools ? 'Consent and privacy' : 'Ethics & Compliance'}
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-1">
@@ -543,6 +545,8 @@ export default function EthicsCompliancePanel({ onClose }: EthicsCompliancePanel
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
+                  aria-pressed={easierStudyTools ? tab === t.key : undefined}
+                  style={easierStudyTools ? { minHeight: 44 } : undefined}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     tab === t.key
                       ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400'
@@ -567,6 +571,11 @@ export default function EthicsCompliancePanel({ onClose }: EthicsCompliancePanel
 
         {/* ─── Content ─── */}
         <div className="flex-1 overflow-auto p-4">
+          {easierStudyTools && canvasId && tab === 'anonymize' && (
+            <p className="mb-4 text-sm text-gray-700 dark:text-gray-300">
+              Choose a transcript, enter the name or detail to remove, and check the preview before saving.
+            </p>
+          )}
           {!canvasId ? (
             <p role="alert" className="mb-4 text-sm text-gray-700 dark:text-gray-300">
               Open a study before viewing its ethics records.

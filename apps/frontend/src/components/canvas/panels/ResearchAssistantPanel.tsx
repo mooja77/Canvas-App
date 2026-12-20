@@ -6,6 +6,8 @@ interface ResearchAssistantPanelProps {
   onClose: () => void;
 }
 
+const easierStudyTools = import.meta.env.VITE_EASE_QUALCANVAS_STUDY_TOOLS === 'true';
+
 export default function ResearchAssistantPanel({ onClose }: ResearchAssistantPanelProps) {
   const activeCanvas = useActiveCanvas();
   const { messages, loading, indexing, indexed, error, loadHistory, sendMessage, indexCanvas, clearMessages } =
@@ -64,6 +66,7 @@ export default function ResearchAssistantPanel({ onClose }: ResearchAssistantPan
         </div>
         <button
           onClick={onClose}
+          aria-label={easierStudyTools ? 'Close research assistant' : undefined}
           className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300 transition-colors"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
@@ -77,6 +80,7 @@ export default function ResearchAssistantPanel({ onClose }: ResearchAssistantPan
         <button
           onClick={handleIndex}
           disabled={indexing}
+          style={easierStudyTools ? { minHeight: 44 } : undefined}
           className={`flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
             indexed
               ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400'
@@ -89,14 +93,14 @@ export default function ResearchAssistantPanel({ onClose }: ResearchAssistantPan
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
               </svg>
-              Indexing canvas data...
+              {easierStudyTools ? 'Preparing this study…' : 'Indexing canvas data...'}
             </>
           ) : indexed ? (
             <>
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
               </svg>
-              Data indexed — ready to chat
+              {easierStudyTools ? 'Refresh study sources' : 'Data indexed — ready to chat'}
             </>
           ) : (
             <>
@@ -107,12 +111,20 @@ export default function ResearchAssistantPanel({ onClose }: ResearchAssistantPan
                   d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375"
                 />
               </svg>
-              Index Canvas Data
+              {easierStudyTools ? 'Prepare this study' : 'Index Canvas Data'}
             </>
           )}
         </button>
-        <p className="mt-1 text-[10px] text-gray-400 dark:text-gray-500 text-center">
-          Index your transcripts, codes, and memos to enable AI-powered search
+        <p
+          className={
+            easierStudyTools
+              ? 'mt-2 text-sm text-gray-600 dark:text-gray-300'
+              : 'mt-1 text-[10px] text-gray-400 dark:text-gray-500 text-center'
+          }
+        >
+          {easierStudyTools
+            ? 'Prepare the transcripts, coded passages and notes in this canvas so the AI can search them. Refresh after adding or editing sources.'
+            : 'Index your transcripts, codes, and memos to enable AI-powered search'}
         </p>
       </div>
 
@@ -136,8 +148,9 @@ export default function ResearchAssistantPanel({ onClose }: ResearchAssistantPan
               </svg>
             </div>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Ask questions about your research data. The AI will search through your transcripts, codes, and memos to
-              provide relevant answers.
+              {easierStudyTools
+                ? 'Try a question below, or type your own.'
+                : 'Ask questions about your research data. The AI will search through your transcripts, codes, and memos to provide relevant answers.'}
             </p>
             <div className="mt-3 space-y-1">
               {[
@@ -226,8 +239,9 @@ export default function ResearchAssistantPanel({ onClose }: ResearchAssistantPan
           <input
             ref={inputRef}
             type="text"
-            className="input flex-1 h-9 text-xs"
-            placeholder="Ask about your research data..."
+            className={easierStudyTools ? 'input min-w-0 flex-1 min-h-11 text-base' : 'input flex-1 h-9 text-xs'}
+            aria-label={easierStudyTools ? 'Question about this study' : undefined}
+            placeholder={easierStudyTools ? 'Ask about this study' : 'Ask about your research data...'}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
@@ -240,8 +254,13 @@ export default function ResearchAssistantPanel({ onClose }: ResearchAssistantPan
           />
           <button
             onClick={handleSend}
+            aria-label={easierStudyTools ? 'Send question' : undefined}
             disabled={!input.trim() || loading}
-            className="btn-primary h-9 px-3 text-xs disabled:opacity-50"
+            className={
+              easierStudyTools
+                ? 'btn-primary min-h-11 min-w-11 px-3 disabled:opacity-50'
+                : 'btn-primary h-9 px-3 text-xs disabled:opacity-50'
+            }
           >
             <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
               <path
