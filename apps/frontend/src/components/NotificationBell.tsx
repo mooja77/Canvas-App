@@ -33,6 +33,7 @@ function currentReadScope() {
 }
 
 export default function NotificationBell({ className = '' }: { className?: string } = {}) {
+  const mobile44px = import.meta.env.VITE_MOBILE_NOTIFICATION_BELL_44PX_ENABLED === 'true';
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -177,6 +178,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
     <div className={`relative ${className}`} ref={dropdownRef}>
       {/* Bell button */}
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="relative min-h-11 min-w-11 p-1.5 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors"
         title="Notifications"
@@ -199,15 +201,22 @@ export default function NotificationBell({ className = '' }: { className?: strin
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 bottom-full mb-2 w-64 sm:w-80 max-h-96 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl z-50 overflow-hidden flex flex-col">
+        <div
+          className={`absolute right-0 bottom-full mb-2 w-64 ${mobile44px ? 'max-w-[calc(100vw-2rem)] ' : ''}sm:w-80 max-h-96 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl z-50 overflow-hidden flex flex-col`}
+        >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Notifications</h3>
             {ready && unreadCount > 0 && (
               <button
+                type="button"
                 onClick={handleMarkAllAsRead}
                 disabled={loading}
-                className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium disabled:opacity-50"
+                className={
+                  mobile44px
+                    ? 'inline-flex min-h-[44px] items-center px-2 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium disabled:opacity-50'
+                    : 'text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium disabled:opacity-50'
+                }
               >
                 Mark all as read
               </button>
@@ -243,7 +252,7 @@ export default function NotificationBell({ className = '' }: { className?: strin
               notifications.map((n) => (
                 <div
                   key={n.id}
-                  className={`flex items-start gap-3 px-4 py-3 border-b border-gray-50 dark:border-gray-750 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors cursor-pointer ${
+                  className={`flex items-start gap-3 px-4 py-3 ${mobile44px ? 'min-h-[44px] ' : ''}border-b border-gray-50 dark:border-gray-750 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors cursor-pointer ${
                     !n.read ? 'bg-blue-50/50 dark:bg-blue-900/10' : ''
                   }`}
                   onClick={() => !n.read && handleMarkAsRead(n.id)}
