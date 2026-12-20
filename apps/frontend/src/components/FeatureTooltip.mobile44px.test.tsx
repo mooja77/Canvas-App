@@ -25,7 +25,7 @@ describe('FeatureTooltip VITE_MOBILE_FEATURE_TOOLTIP_44PX_ENABLED', () => {
   it('keeps original dismiss button classes when switch is OFF (default)', () => {
     vi.stubEnv('VITE_E2E', '');
     vi.stubEnv('VITE_MOBILE_FEATURE_TOOLTIP_44PX_ENABLED', '');
-    render(<FeatureTooltip feature="tools" title="Tools" body="Pick a tool" />);
+    render(<FeatureTooltip feature="exportSeen" title="Tools" body="Pick a tool" />);
     act(() => {
       vi.advanceTimersByTime(350);
     });
@@ -38,7 +38,7 @@ describe('FeatureTooltip VITE_MOBILE_FEATURE_TOOLTIP_44PX_ENABLED', () => {
   it('applies 44x44px touch target to dismiss button when switch is ON', () => {
     vi.stubEnv('VITE_E2E', '');
     vi.stubEnv('VITE_MOBILE_FEATURE_TOOLTIP_44PX_ENABLED', 'true');
-    render(<FeatureTooltip feature="tools" title="Tools" body="Pick a tool" />);
+    render(<FeatureTooltip feature="exportSeen" title="Tools" body="Pick a tool" />);
     act(() => {
       vi.advanceTimersByTime(350);
     });
