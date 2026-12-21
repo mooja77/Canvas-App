@@ -132,6 +132,53 @@
     grantAnalyticsConsent();
   }
 
+  function isCompactCookieBannerEnabled() {
+    if (window.__QC_COMPACT_COOKIE_BANNER__ === true) return true;
+    var root = document.documentElement;
+    return Boolean(root && root.getAttribute('data-compact-cookie-banner') === 'true');
+  }
+
+  function injectCompactBarStyles() {
+    if (document.getElementById('cc-compact-bar-style')) return;
+    var style = document.createElement('style');
+    style.id = 'cc-compact-bar-style';
+    style.textContent =
+      '@media (max-width: 640px) {' +
+      '#cookie-consent-banner.cc-compact-bar {' +
+      'padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));' +
+      '}' +
+      '#cookie-consent-banner.cc-compact-bar .cc-inner {' +
+      'flex-direction: row;' +
+      'flex-wrap: nowrap;' +
+      'align-items: center;' +
+      'gap: 8px;' +
+      '}' +
+      '#cookie-consent-banner.cc-compact-bar p {' +
+      'font-size: 12px;' +
+      'line-height: 1.25;' +
+      'min-width: 0;' +
+      'flex: 1 1 auto;' +
+      '}' +
+      '#cookie-consent-banner.cc-compact-bar .cc-buttons {' +
+      'flex-shrink: 0;' +
+      'justify-content: flex-end;' +
+      'gap: 6px;' +
+      '}' +
+      '#cookie-consent-banner.cc-compact-bar .cc-btn {' +
+      'flex: 0 0 auto;' +
+      'min-height: 44px;' +
+      'min-width: 64px;' +
+      'padding: 0 12px;' +
+      'font-size: 13px;' +
+      'white-space: nowrap;' +
+      '}' +
+      'body.cookie-consent-visible.cookie-consent-compact-bar {' +
+      'padding-bottom: calc(var(--cookie-consent-height, 56px) + env(safe-area-inset-bottom, 0px));' +
+      '}' +
+      '}';
+    document.head.appendChild(style);
+  }
+
   // Create and show banner after DOM is ready
   function showBanner() {
     var existingBanner = document.getElementById('cookie-consent-banner');
@@ -142,21 +189,34 @@
     }
 
     var currentConsent = readConsent();
+    var isCanvas = window.location.pathname.indexOf('/canvas') === 0;
+    var compactBar = !isCanvas && isCompactCookieBannerEnabled();
     var banner = document.createElement('div');
     banner.id = 'cookie-consent-banner';
     banner.setAttribute('role', 'region');
     banner.setAttribute('aria-label', 'Cookie consent');
     // In the canvas workspace the full-width bar covered the status bar (which
     // holds the coding stats). Use a compact floating card there instead;
-    // marketing pages keep the standard full-width banner.
-    if (window.location.pathname.indexOf('/canvas') === 0) {
+    // marketing pages keep the standard full-width banner unless the opt-in
+    // compact bottom bar switch is enabled.
+    if (isCanvas) {
       banner.className = 'cc-compact';
       document.body.classList.add('cookie-consent-compact');
+    } else if (compactBar) {
+      injectCompactBarStyles();
+      banner.className = 'cc-compact-bar';
+      banner.setAttribute('data-compact-bar', 'true');
+      document.body.classList.add('cookie-consent-visible', 'cookie-consent-compact-bar');
     } else {
       document.body.classList.add('cookie-consent-visible');
     }
-    var preferenceSummary =
-      currentConsent === 'accepted'
+    var preferenceSummary = compactBar
+      ? currentConsent === 'accepted'
+        ? 'Optional analytics on. '
+        : currentConsent === 'rejected'
+          ? 'Optional analytics off. '
+          : 'Optional analytics only if accepted. '
+      : currentConsent === 'accepted'
         ? 'Optional analytics and error reporting are currently on. '
         : currentConsent === 'rejected'
           ? 'Optional analytics and error reporting are currently off. '
@@ -188,7 +248,7 @@
 
     function dismissBanner() {
       if (resizeObserver) resizeObserver.disconnect();
-      document.body.classList.remove('cookie-consent-visible', 'cookie-consent-compact');
+      document.body.classList.remove('cookie-consent-visible', 'cookie-consent-compact', 'cookie-consent-compact-bar');
       document.documentElement.style.removeProperty('--cookie-consent-height');
       banner.remove();
     }
