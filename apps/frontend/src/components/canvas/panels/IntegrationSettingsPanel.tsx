@@ -168,7 +168,7 @@ export default function IntegrationSettingsPanel() {
       {confirmDeleteId && (
         <ConfirmDialog
           title="Delete stored credential"
-          message="This permanently deletes the stored credential. It cannot be undone, and there is no way to create a new one — provider connections have been retired."
+          message="This permanently deletes the stored credential. It cannot be undone, and there is no way to create a new one because provider connections have been retired."
           confirmLabel="Delete permanently"
           onConfirm={handleConfirmedDelete}
           onCancel={() => setConfirmDeleteId(null)}

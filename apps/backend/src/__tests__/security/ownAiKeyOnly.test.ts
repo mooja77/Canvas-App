@@ -113,7 +113,7 @@ describe('no server AI key is ever used', () => {
     expect(llm.warnIfServerAiKeyPresent(log)).toBe(false);
   });
 
-  it('no server code reads process.env.OPENAI_API_KEY', () => {
+  it('no server code reads process.env.OPENAI_API_KEY or built-in transcription fallback env vars', () => {
     const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
     const offenders: string[] = [];
     const walk = (dir: string) => {
@@ -123,7 +123,13 @@ describe('no server AI key is ever used', () => {
           if (name !== '__tests__' && name !== 'node_modules') walk(full);
         } else if (/\.ts$/.test(name) && !/\.test\.ts$/.test(name)) {
           const text = readFileSync(full, 'utf8');
-          if (/process\.env\.(OPENAI_API_KEY|HOSTED_AI_ENABLED|AI_PROVIDER)\b/.test(text)) offenders.push(full);
+          if (
+            /(?:process\.env\.(OPENAI_API_KEY|HOSTED_AI_ENABLED|AI_PROVIDER)|BUILT_IN_TRANSCRIPTION_OPENAI_API_KEY|BUILT_IN_TRANSCRIPTION_MINUTES_ENABLED)\b/.test(
+              text,
+            )
+          ) {
+            offenders.push(full);
+          }
         }
       }
     };

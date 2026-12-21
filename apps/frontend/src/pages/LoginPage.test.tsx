@@ -176,7 +176,7 @@ describe('LoginPage', () => {
     render(<LoginPage />);
     const toggle = screen.getByRole('button', { name: 'Show password' });
     expect(toggle).toHaveProperty('tabIndex', 0);
-    expect(toggle).toHaveClass('h-10', 'w-10');
+    expect(toggle).toHaveClass('h-11', 'w-11');
   });
 
   it('Sign Up tab shows name field marked as required', () => {

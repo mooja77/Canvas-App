@@ -45,6 +45,7 @@
     "ethics": "Ethics"
   },
   "pricing": {
+    "navLabel": "Pricing",
     "title": "Choose your plan",
     "pageTitle": "Simple, transparent pricing",
     "pageSubtitle": "Start free. Upgrade when your dissertation does.",

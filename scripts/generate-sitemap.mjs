@@ -80,6 +80,7 @@ const ROUTES = [
   { loc: '/nvivo-alternatives', files: ['apps/frontend/public/nvivo-alternatives.html'], changefreq: 'monthly', priority: '0.8' },
   { loc: '/free-qualitative-coding-software', files: ['apps/frontend/public/free-qualitative-coding-software.html'], changefreq: 'monthly', priority: '0.8' },
   { loc: '/intercoder-reliability-software', files: ['apps/frontend/public/intercoder-reliability-software.html'], changefreq: 'monthly', priority: '0.8' },
+  { loc: '/integrations', files: ['apps/frontend/public/integrations.html'], changefreq: 'monthly', priority: '0.8' },
   { loc: '/guide', files: [`${src}/pages/GuidePage.tsx`], changefreq: 'monthly', priority: '0.8' },
   { loc: '/training/', files: [`${src}/pages/TrainingPage.tsx`], changefreq: 'monthly', priority: '0.9' },
   {

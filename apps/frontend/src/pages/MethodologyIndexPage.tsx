@@ -78,6 +78,8 @@ const CHAPTERS: Chapter[] = [
 ];
 
 export default function MethodologyIndexPage() {
+  const showCodingGuide = import.meta.env.VITE_ENABLE_CODING_GUIDE === 'true';
+
   usePageMeta(
     'Doing qualitative research with QualCanvas — A short field guide',
     'Six chapters covering thematic analysis, grounded theory, IPA, intercoder reliability, and ethics in practice. Free, citeable, updated monthly.',
@@ -146,6 +148,28 @@ export default function MethodologyIndexPage() {
             </li>
           ))}
         </ol>
+
+        {/* Optional static coding method guide link (default-OFF until VITE_ENABLE_CODING_GUIDE=true) */}
+        {showCodingGuide && (
+          <div className="mt-14 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50 p-6">
+            <p className="text-xs font-medium uppercase tracking-wider text-ochre-700 dark:text-ochre-400">
+              Quick reference
+            </p>
+            <h2 className="mt-1 text-lg font-semibold text-gray-900 dark:text-white">
+              Qualitative coding method guide
+            </h2>
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+              A single-page reference comparing thematic analysis, grounded theory and interview coding with
+              step-by-step QualCanvas workflows.
+            </p>
+            <a
+              href="/qualitative-coding-guide"
+              className="mt-3 inline-flex items-center text-sm font-medium text-ochre-700 dark:text-ochre-400 underline underline-offset-2 hover:text-gray-900 dark:hover:text-white"
+            >
+              Read the coding method guide
+            </a>
+          </div>
+        )}
 
         {/* Subscribe CTA */}
         <div className="mt-20 pt-10 border-t border-gray-200 dark:border-gray-800">

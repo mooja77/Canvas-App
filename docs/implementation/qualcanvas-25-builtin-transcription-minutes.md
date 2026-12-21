@@ -1,5 +1,12 @@
 # QualCanvas Built-In Transcription Minutes (`qualcanvas-25`)
 
+> **Retired (PR #324 / B156 #4):** The server-key Whisper transcription fallback was removed.
+> `BUILT_IN_TRANSCRIPTION_MINUTES_ENABLED`, `BUILT_IN_TRANSCRIPTION_OPENAI_API_KEY`,
+> `BUILT_IN_TRANSCRIPTION_MINUTES_JSON`, `source: "built-in"`, `feature = "transcribe-builtin"`,
+> and `409 BUILT_IN_TRANSCRIPTION_EXHAUSTED` no longer exist in the codebase. All transcription
+> runs on the customer's own OpenAI key (`apps/backend/src/utils/aiKeys.ts`). The notes below
+> are kept as historical context only.
+
 ## Feature flag (default OFF)
 
 Built-in transcription minutes stay completely off until both environment variables are set on the backend:

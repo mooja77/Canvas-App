@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   canary:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 30
     services:
       postgres:
