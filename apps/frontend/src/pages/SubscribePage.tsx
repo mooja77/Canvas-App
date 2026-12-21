@@ -65,9 +65,8 @@ export default function SubscribePage() {
           One chapter a month.
         </DisplayHeading>
         <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-10">
-          Six chapters in the field guide so far — covering thematic analysis, grounded theory, IPA, intercoder
-          reliability, and ethics in practice. Chapters are clearly labelled working drafts until external review is
-          complete. Free, citeable, plain English.
+          Six chapters in the field guide so far, covering thematic analysis, grounded theory, IPA, intercoder
+          reliability, and ethics in practice. Free, citeable, plain English.
         </p>
 
         <section className="rounded-2xl p-6 sm:p-8 bg-white dark:bg-gray-800/60 ring-1 ring-gray-200 dark:ring-gray-700">

@@ -125,11 +125,6 @@ export default function MethodologyIndexPage() {
                   <span className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">{ch.readMin} min</span>
                 </div>
                 <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">{ch.summary}</p>
-                {ch.status === 'available' && (
-                  <span className="mt-3 inline-flex items-center text-xs font-medium uppercase tracking-wider text-gray-600 dark:text-gray-300">
-                    Working draft · not externally peer-reviewed
-                  </span>
-                )}
                 {ch.status === 'draft' && (
                   <span className="inline-flex items-center mt-3 text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     <span aria-hidden="true" className="mr-2 w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-gray-500" />
