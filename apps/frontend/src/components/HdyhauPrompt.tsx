@@ -19,6 +19,7 @@ const OTHER_MAX = 500;
  * must not block the canvas. Any network failure simply hides it.
  */
 export default function HdyhauPrompt() {
+  const mobileTouchTargets = import.meta.env.VITE_MOBILE_HDYHAU_PROMPT_44PX_ENABLED === 'true';
   const [visible, setVisible] = useState(false);
   const [showOther, setShowOther] = useState(false);
   const [otherText, setOtherText] = useState('');
@@ -65,7 +66,7 @@ export default function HdyhauPrompt() {
         <button
           type="button"
           onClick={skip}
-          className="rounded p-1 text-xs text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800"
+          className={`rounded p-1 text-xs text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800${mobileTouchTargets ? ' inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center' : ''}`}
           aria-label="Skip this question"
         >
           Skip
@@ -79,7 +80,7 @@ export default function HdyhauPrompt() {
               key={o.key}
               type="button"
               onClick={() => (o.key === 'other' ? setShowOther(true) : answer(o.key))}
-              className="rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-brand-600 hover:text-white dark:bg-gray-800 dark:text-gray-200"
+              className={`rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-brand-600 hover:text-white dark:bg-gray-800 dark:text-gray-200${mobileTouchTargets ? ' inline-flex min-h-11 items-center' : ''}`}
             >
               {o.label}
             </button>
@@ -102,12 +103,14 @@ export default function HdyhauPrompt() {
             maxLength={OTHER_MAX}
             value={otherText}
             onChange={(e) => setOtherText(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            className={`w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 ${
+              mobileTouchTargets ? 'min-h-11 text-base sm:text-sm' : 'text-sm'
+            } text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white`}
           />
           <div className="mt-2 flex justify-end">
             <button
               type="submit"
-              className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700"
+              className={`rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700${mobileTouchTargets ? ' inline-flex min-h-11 items-center justify-center' : ''}`}
             >
               Submit
             </button>
