@@ -89,7 +89,7 @@ export default function Screen1_Personalization({
           <label htmlFor="onboarding-paste" className="block text-sm font-semibold text-gray-900 dark:text-white mb-1">
             Have a transcript ready? Paste it and start coding
           </label>
-          <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
+          <p className="mb-2 text-sm text-gray-600 dark:text-gray-300">
             No template, method or AI key needed. Highlight a sentence next and choose a code.
           </p>
           <textarea
@@ -98,7 +98,7 @@ export default function Screen1_Personalization({
             value={pasted}
             onChange={(e) => setPasted(e.target.value)}
             placeholder="Paste your interview, focus group or field-note text here"
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-base sm:text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           {fileError && (
             <p role="alert" className="mt-2 text-xs text-red-700 dark:text-red-300">
@@ -109,7 +109,7 @@ export default function Screen1_Personalization({
             <div className="flex flex-wrap items-center gap-2">
               <label
                 htmlFor="onboarding-file"
-                className={`inline-flex min-h-[36px] cursor-pointer items-center rounded-lg border border-brand-300 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 focus-within:ring-2 focus-within:ring-brand-500 dark:border-brand-700 dark:bg-gray-800 dark:text-brand-200 ${
+                className={`inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-brand-300 bg-white px-4 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 focus-within:ring-2 focus-within:ring-brand-500 dark:border-brand-700 dark:bg-gray-800 dark:text-brand-200 ${
                   pasting ? 'pointer-events-none opacity-50' : ''
                 }`}
               >
@@ -128,7 +128,7 @@ export default function Screen1_Personalization({
                   }}
                 />
               </label>
-              <span className="text-xs text-gray-500 dark:text-gray-400">
+              <span className="text-sm text-gray-600 dark:text-gray-300">
                 Word, PDF, text or caption file. You can also drop it here.
               </span>
             </div>
@@ -143,7 +143,7 @@ export default function Screen1_Personalization({
                   setPasting(false);
                 }
               }}
-              className="btn-primary px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn-primary min-h-11 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {pasting ? 'Opening…' : 'Start coding this transcript'}
             </button>
@@ -166,7 +166,7 @@ export default function Screen1_Personalization({
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="e.g. patient experience with telehealth"
-            className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="min-h-11 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-base sm:text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
 
@@ -178,7 +178,7 @@ export default function Screen1_Personalization({
             id="onboarding-method-label"
             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
           >
-            Method?
+            How did you collect your data?
           </span>
           <div role="group" aria-labelledby="onboarding-method-label" className="flex flex-wrap gap-2">
             {METHODS.map((m) => (
@@ -186,7 +186,7 @@ export default function Screen1_Personalization({
                 key={m.id}
                 type="button"
                 onClick={() => setMethod(m.id)}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                   method === m.id
                     ? 'bg-brand-600 text-white'
                     : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600'
@@ -206,7 +206,7 @@ export default function Screen1_Personalization({
             trackEvent('onboarding_skipped', { at_step: 1 });
             onSkip();
           }}
-          className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+          className="inline-flex min-h-11 items-center text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
         >
           Skip — I'll set up later
         </button>
@@ -214,7 +214,7 @@ export default function Screen1_Personalization({
           type="button"
           disabled={!canContinue}
           onClick={() => onContinue({ researchTopic: topic.trim(), method })}
-          className="btn-primary px-5 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          className="btn-primary min-h-11 px-5 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Continue
         </button>

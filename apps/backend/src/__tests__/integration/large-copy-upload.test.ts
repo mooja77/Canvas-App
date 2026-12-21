@@ -263,23 +263,33 @@ describe('qualcanvas-17: large canvas clone batching and streaming uploads', () 
   });
 
   it('removes the temp file when magic-byte validation rejects a spoofed upload', async () => {
-    const before = new Set((await fsPromises.readdir(os.tmpdir())).filter((f) => f.startsWith('qualcanvas-upload-')));
+    const openSpy = vi.spyOn(fsPromises, 'open');
+    const unlinkSpy = vi.spyOn(fsPromises, 'unlink');
+    try {
+      const res = await request(app)
+        .post(`/api/canvas/${canvasId}/upload/direct`)
+        .set('Authorization', `Bearer ${jwt}`)
+        .attach('file', Buffer.from('<html>not audio</html>'), {
+          filename: 'fake.wav',
+          contentType: 'audio/wav',
+        });
 
-    const res = await request(app)
-      .post(`/api/canvas/${canvasId}/upload/direct`)
-      .set('Authorization', `Bearer ${jwt}`)
-      .attach('file', Buffer.from('<html>not audio</html>'), {
-        filename: 'fake.wav',
-        contentType: 'audio/wav',
-      });
+      expect(res.status).toBe(400);
+      expect(mockStorageUpload).not.toHaveBeenCalled();
 
-    expect(res.status).toBe(400);
-    expect(mockStorageUpload).not.toHaveBeenCalled();
-
-    const after = (await fsPromises.readdir(os.tmpdir())).filter(
-      (f) => f.startsWith('qualcanvas-upload-') && !before.has(f),
-    );
-    expect(after).toEqual([]);
+      // Track the temp file opened for this request instead of scanning the
+      // shared os.tmpdir(), which other test files write to in parallel.
+      const openedPaths = openSpy.mock.calls
+        .map(([target]) => String(target))
+        .filter((p) => p.startsWith(os.tmpdir()) && p.includes('qualcanvas-upload-'));
+      expect(openedPaths).toHaveLength(1);
+      const [tempFilePath] = openedPaths;
+      expect(unlinkSpy).toHaveBeenCalledWith(tempFilePath);
+      await expect(fsPromises.access(tempFilePath)).rejects.toThrow();
+    } finally {
+      openSpy.mockRestore();
+      unlinkSpy.mockRestore();
+    }
   });
 
   it('closes and unlinks the temp file without unhandled errors when storage.upload does not consume the stream', async () => {

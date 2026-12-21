@@ -60,11 +60,28 @@ describe('TrialBanner', () => {
     }
   });
 
-  it('still warns a Free user whose trial expired', () => {
+  it('still warns a Free user whose trial expired with plain Free plan limits and upgrade link', () => {
     authState.plan = 'free';
     authState.trialEndsAt = daysFromNow(-1);
     render(<TrialBanner />);
-    expect(screen.getByText(EXPIRED_COPY)).toBeInTheDocument();
+    const banner = screen.getByRole('status');
+    expect(banner).toHaveTextContent(EXPIRED_COPY);
+    expect(banner).toHaveTextContent(/Free plan/);
+    expect(banner).toHaveTextContent(/existing work is safe/);
+    expect(banner).toHaveTextContent(/2 canvases/);
+    expect(banner).toHaveTextContent(/5 transcripts per canvas/);
+    expect(banner).toHaveTextContent(/10 codes/);
+    expect(banner).toHaveTextContent(/4 basic analyses/);
+    expect(banner).toHaveTextContent(/upgrade anytime/i);
+    expect(banner.textContent).not.toContain('—');
+    expect(screen.getByRole('link', { name: /Upgrade/i })).toHaveAttribute('href', '/pricing');
+  });
+
+  it('stays silent when trialEndsAt is null (e.g. canceled-paid or legacy user)', () => {
+    authState.plan = 'free';
+    authState.trialEndsAt = null;
+    render(<TrialBanner />);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('still counts down for a Free user mid-trial', () => {

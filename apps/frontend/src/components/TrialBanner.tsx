@@ -72,10 +72,10 @@ const COPY: Record<
     cta: 'Add card now',
   },
   expired: {
-    tone: 'border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-900/30 dark:text-rose-200',
+    tone: 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-200',
     message: () =>
-      'Your Pro trial ended. Your data is safe, but new canvases, codes, and analyses are now limited to the Free tier.',
-    cta: 'Upgrade to Pro',
+      'Your Pro trial ended and your account is now on the Free plan. All your existing work is safe. Free includes up to 2 canvases, 5 transcripts per canvas, 10 codes, and 4 basic analyses. You can upgrade anytime.',
+    cta: 'Upgrade',
   },
 };
 
