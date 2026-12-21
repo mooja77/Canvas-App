@@ -49,6 +49,7 @@ const LABELS: Record<ThemePreference, string> = {
 export default function ThemeToggle() {
   const preference = useThemePreferenceStore((s) => s.preference);
   const setPreference = useThemePreferenceStore((s) => s.setPreference);
+  const tapTarget44Enabled = import.meta.env.VITE_FOOTER_THEME_44PX_ENABLED === 'true';
 
   const handleClick = () => {
     const currentIndex = ORDER.indexOf(preference);
@@ -63,7 +64,10 @@ export default function ThemeToggle() {
       onClick={handleClick}
       aria-label={`Theme: ${LABELS[preference]}. Click to cycle.`}
       title={LABELS[preference]}
-      className="
+      className={
+        tapTarget44Enabled
+          ? 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-500 rounded px-2.5 py-2 transition-colors duration-150'
+          : `
         inline-flex items-center gap-1.5
         text-xs font-medium
         text-gray-500 dark:text-gray-400
@@ -73,7 +77,8 @@ export default function ThemeToggle() {
         rounded
         px-2 py-1
         transition-colors duration-150
-      "
+      `
+      }
     >
       {ICONS[preference]}
       <span className="hidden sm:inline">{LABELS[preference].replace(' theme', '')}</span>
