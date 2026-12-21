@@ -89,7 +89,7 @@ export default function RichExportModal({ onClose }: RichExportModalProps) {
       URL.revokeObjectURL(url);
       toast.success(format === 'docx' ? 'Word report downloaded' : `Report downloaded as ${ext.toUpperCase()}`);
     } catch {
-      toast.error('Export failed — please try again');
+      toast.error('Export failed. Please try again');
     } finally {
       setExporting(false);
     }
