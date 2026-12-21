@@ -80,6 +80,7 @@ const COPY: Record<
 };
 
 export default function TrialBanner() {
+  const mobileTouchTargets = import.meta.env.VITE_MOBILE_TRIAL_BANNER_44PX_ENABLED === 'true';
   const trialEndsAt = useAuthStore((s) => s.trialEndsAt);
   const plan = useAuthStore((s) => s.plan);
   const authType = useAuthStore((s) => s.authType);
@@ -127,13 +128,13 @@ export default function TrialBanner() {
         <div className="flex items-center gap-2 flex-shrink-0">
           <Link
             to="/pricing"
-            className="rounded-md px-3 py-1 text-xs font-semibold ring-1 ring-current/20 hover:bg-current/10 transition-colors"
+            className={`rounded-md px-3 py-1 text-xs font-semibold ring-1 ring-current/20 hover:bg-current/10 transition-colors${mobileTouchTargets ? ' inline-flex min-h-11 items-center' : ''}`}
           >
             {cta}
           </Link>
           <button
             onClick={dismissToday}
-            className="rounded p-0.5 hover:bg-current/10 transition-colors"
+            className={`rounded p-0.5 hover:bg-current/10 transition-colors${mobileTouchTargets ? ' inline-flex min-h-11 min-w-11 items-center justify-center' : ''}`}
             title="Dismiss for today"
             aria-label="Dismiss trial banner for today"
           >

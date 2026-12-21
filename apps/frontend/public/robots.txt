@@ -8,17 +8,7 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /verify-email
 
-# AI bots — block training-only crawlers, allow citation/AI-search
-# crawlers (ClaudeBot, Google-Extended, Applebot-Extended) so JMS
-# content can appear in Claude search, Gemini, AI Overviews, and
-# Apple Intelligence with proper attribution.
-
-# GPTBot (OpenAI): allowed — it is the TRAINING crawler. Allowing it lets
-# ChatGPT learn this app exists, which matters because ~82% of ChatGPT
-# conversations never trigger a web search. Citation crawlers (OAI-SearchBot,
-# ClaudeBot, PerplexityBot) are allowed separately; bulk-scrape/training-only
-# crawlers (CCBot, Bytespider, Amazonbot, meta-externalagent) stay blocked.
-# Estate-wide policy set 2026-07-14 — matches staffhubapp.com.
+# AI search and citation crawlers (RFC 9309: repeat Disallow lines inside each group).
 User-agent: GPTBot
 Allow: /
 Disallow: /canvas
@@ -29,6 +19,87 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /verify-email
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /canvas
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /canvas
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /canvas
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /canvas
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /canvas
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /canvas
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /canvas
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /canvas
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+
+# Bulk-scrape and training-only crawlers stay blocked.
 User-agent: CCBot
 Disallow: /
 

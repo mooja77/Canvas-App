@@ -188,7 +188,7 @@ export default function CanvasWorkspace() {
     if (!activeCanvas) return;
     try {
       if (localStorage.getItem('qualcanvas_mobile_coding_hint_seen') === '1') return;
-      toast('Best on a larger screen for coding — phone is great for reviewing.', { icon: '📱', duration: 6000 });
+      toast('Best on a larger screen for coding; phone is great for reviewing.', { icon: '📱', duration: 6000 });
       localStorage.setItem('qualcanvas_mobile_coding_hint_seen', '1');
     } catch {
       // localStorage may throw in private/restricted modes — ignore silently.
@@ -2272,7 +2272,7 @@ export default function CanvasWorkspace() {
       link.click();
       toast.success('Canvas exported as PNG (with embedded data)', { id: 'export' });
     } catch {
-      toast.error('Export failed — try zooming to fit first', { id: 'export' });
+      toast.error('Export failed. Try zooming to fit first', { id: 'export' });
     }
   }, [activeCanvas]);
 
@@ -2501,7 +2501,7 @@ export default function CanvasWorkspace() {
       setIsDraggingFile(false);
 
       if (isViewer) {
-        toast.error('You have view-only access to this canvas — ask the owner for coder access to add data.');
+        toast.error('You have view-only access to this canvas. Ask the owner for coder access to add data.');
         return;
       }
 

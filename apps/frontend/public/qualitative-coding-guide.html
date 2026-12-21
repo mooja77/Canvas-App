@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Qualitative coding method guide: thematic analysis, grounded theory and interview coding | QualCanvas</title>
+<meta name="description" content="Practical guide to thematic analysis, grounded theory and interview coding using transcripts, codes, memos, Boolean queries and REFI-QDA exports in QualCanvas." />
+<link rel="canonical" href="https://qualcanvas.com/qualitative-coding-guide" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://qualcanvas.com/qualitative-coding-guide" />
+<meta property="og:title" content="Qualitative coding method guide | QualCanvas" />
+<meta property="og:description" content="Practical guide to thematic analysis, grounded theory and interview coding using transcripts, codes, memos, Boolean queries and REFI-QDA exports in QualCanvas." />
+<meta property="og:site_name" content="QualCanvas" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:image" content="https://qualcanvas.com/og-image.png" />
+<meta property="og:image:width" content="2400" />
+<meta property="og:image:height" content="1260" />
+<meta property="og:image:alt" content="QualCanvas qualitative coding workspace" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Qualitative coding method guide | QualCanvas" />
+<meta name="twitter:description" content="Practical guide to thematic analysis, grounded theory and interview coding using transcripts, codes, memos, Boolean queries and REFI-QDA exports in QualCanvas." />
+<meta name="twitter:image" content="https://qualcanvas.com/og-image.png" />
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Qualitative coding method guide: thematic analysis, grounded theory and interview coding", "description": "Practical guide to thematic analysis, grounded theory and interview coding using transcripts, codes, memos, Boolean queries and REFI-QDA exports in QualCanvas.", "url": "https://qualcanvas.com/qualitative-coding-guide", "inLanguage": "en", "dateModified": "2026-12-19", "isPartOf": {"@type": "WebSite", "name": "QualCanvas", "url": "https://qualcanvas.com/"}, "publisher": {"@type": "Organization", "@id": "https://jmsdevlab.com/#organization", "name": "JMS DEV LAB LIMITED", "url": "https://jmsdevlab.com"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QualCanvas", "item": "https://qualcanvas.com/"}, {"@type": "ListItem", "position": 2, "name": "Methodology", "item": "https://qualcanvas.com/methodology/"}, {"@type": "ListItem", "position": 3, "name": "Qualitative coding method guide", "item": "https://qualcanvas.com/qualitative-coding-guide"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the difference between thematic analysis and grounded theory?", "acceptedAnswer": {"@type": "Answer", "text": "Thematic analysis organises patterns of meaning across a dataset into named themes. Grounded theory builds an explanatory theory from the data through iterative initial, focused and theoretical coding, memo-writing and constant comparison."}}, {"@type": "Question", "name": "Can I import interview transcripts directly into QualCanvas?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. QualCanvas imports .docx, .txt, .csv, .xlsx, .pdf text layers and .vtt or .srt caption files from Zoom, Otter, Teams and YouTube, as well as REFI-QDA (.qdpx) projects from NVivo and ATLAS.ti."}}, {"@type": "Question", "name": "How do memos and queries work during coding?", "acceptedAnswer": {"@type": "Answer", "text": "You can attach annotations and memos directly on the visual canvas while coding. For checking patterns, paid plans include all 13 analyses, including Boolean query, coding query, co-occurrence, word cloud, framework matrix, cluster and sentiment."}}, {"@type": "Question", "name": "Does QualCanvas force AI coding?", "acceptedAnswer": {"@type": "Answer", "text": "No. Manual highlight-and-tag coding and rule-based keyword or regex auto-coding run without any AI key. Optional AI auto-code suggestions on paid plans use your own OpenAI, Anthropic or Google API key and apply nothing until you accept each suggestion."}}]}]</script>
+<style>body{margin:0;background:#f9fafb;color:#111827;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 24px 80px}nav{font-size:15px;margin-bottom:24px}nav a{margin-right:16px;color:#4c1d95}
+h1{font-size:36px;line-height:1.15;margin:8px 0 16px}h2{font-size:23px;margin:36px 0 10px}h3{font-size:18px;margin:22px 0 6px}
+.short{background:#ede9fe;border-left:4px solid #7c3aed;padding:14px 18px;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}th,td{border:1px solid #d1d5db;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f3f4f6}
+a{color:#4c1d95}.note{font-size:14px;color:#4b5563}</style>
+</head>
+<body>
+<main>
+<nav><a href="/">QualCanvas</a><a href="/methodology/">Methodology</a><a href="/guide">Guide</a><a href="/integrations">Integrations</a><a href="/pricing">Pricing</a></nav>
+<h1>Qualitative coding method guide</h1>
+<div class="short"><strong>Short answer.</strong> Choose thematic analysis when you want structured themes across interviews, grounded theory when you want to build an explanatory model from the data, and a consistent interview coding workflow regardless of method. In QualCanvas, every workflow runs in the browser using highlight-and-tag coding, nested code hierarchies, memos, visual theme grouping and query tools.</div>
+
+<h2>Compare the three approaches</h2>
+<table>
+<tr><th>Approach</th><th>Primary goal</th><th>Core coding unit</th><th>Key QualCanvas features</th></tr>
+<tr><td><strong>Thematic analysis</strong></td><td>Identify, refine and name patterns of meaning across a dataset.</td><td>Descriptive or interpretive codes grouped into candidate themes.</td><td>Highlight-and-tag coding, nested code hierarchy, coding stripes, visual canvas grouping, excerpt browser, codebook export.</td></tr>
+<tr><td><strong>Grounded theory</strong></td><td>Construct an explanatory theory grounded in iterative data comparison.</td><td>Active gerund initial codes, focused codes and theoretical links.</td><td>Code nesting, node connections on the canvas, annotations and memos, constant comparison via coding query and cross-case analysis.</td></tr>
+<tr><td><strong>Interview coding workflow</strong></td><td>Take raw transcripts from import to exportable evidence cleanly.</td><td>Speaker turns, incidents and participant cases.</td><td>Transcript import (.docx, .txt, .csv, .xlsx, .pdf, .vtt/.srt), keyword and regex auto-code, Boolean query builder, framework matrix, REFI-QDA (.qdpx) export.</td></tr>
+</table>
+
+<h2>1. Thematic analysis (Braun &amp; Clarke's six phases)</h2>
+<p>Thematic analysis works best when you decide up front whether you are doing reflexive, codebook or coding reliability thematic analysis, and whether your codes are inductive (built from the transcripts) or deductive (started from a framework).</p>
+<ol>
+<li><strong>Familiarisation.</strong> Import your transcripts and read each one in full before assigning codes. Jot initial observations as annotations or memos.</li>
+<li><strong>Initial coding.</strong> Select a passage that carries one clear idea and tag it with a short code label. Use the quick-code popover to apply existing codes or add new ones without leaving the transcript.</li>
+<li><strong>Searching for themes.</strong> Place related codes together on the visual canvas and nest sub-codes in the hierarchy panel so the difference between a code and a theme stays visible.</li>
+<li><strong>Reviewing themes.</strong> Open the excerpt browser to inspect every passage under a candidate theme, and run a coding query or co-occurrence check to test whether the theme holds across the whole set of transcripts.</li>
+<li><strong>Defining and naming themes.</strong> Write a short definition for each code and theme so your codebook export records exactly what belongs inside each label and what sits outside it.</li>
+<li><strong>Writing up.</strong> Export coded excerpts to CSV on every plan, or to Word (.docx), Excel (.xlsx), HTML, Markdown or PNG on paid plans.</li>
+</ol>
+<p>For the full academic chapter, read <a href="/methodology/thematic-analysis">Thematic analysis</a>.</p>
+
+<h2>2. Grounded theory (Glaser, Strauss-Corbin and Charmaz)</h2>
+<p>Classical (Glaser), Strauss-Corbin and constructivist (Charmaz) grounded theory share iterative coding, memo-writing and constant comparison, but differ on how prior theory enters the project. Name the tradition you are following before you start coding.</p>
+<ul>
+<li><strong>Initial coding.</strong> Code line by line or incident by incident. Using active gerund labels (for example, "negotiating deadlines" rather than "deadlines") keeps attention on process and action.</li>
+<li><strong>Focused coding.</strong> Promote the most analytically useful initial codes in the hierarchy panel and apply them across later transcripts. Use rule-based keyword or regex auto-coding only to surface candidate passages you still read yourself.</li>
+<li><strong>Memo-writing as analysis.</strong> Record comparisons, hunches and turning points in memos and annotations while the excerpt is open. Memos document how a focused code becomes a theoretical category.</li>
+<li><strong>Theoretical coding.</strong> Draw links between nodes on the visual canvas to capture conditions, sequences and contrasts across cases.</li>
+<li><strong>Checking across cases.</strong> Assign transcripts to cases in the case manager and run cross-case analysis or a framework matrix to spot gaps and negative cases.</li>
+</ul>
+<p>For the full academic chapter, read <a href="/methodology/grounded-theory">Grounded theory</a>.</p>
+
+<h2>3. Practical interview coding workflow</h2>
+<p>Use this repeatable sequence for semi-structured interviews, focus groups or open-ended survey responses:</p>
+<ol>
+<li><strong>Import clean transcripts.</strong> Upload .docx, .txt, .csv, .xlsx, .pdf text layers or .vtt/.srt captions from Zoom, Otter, Teams or YouTube. Voice tags in .vtt files become speaker labels and repeated rolling-caption lines are collapsed. Optional transcript dates (UTC) and broad coordinates can be added for timeline or location plots.</li>
+<li><strong>Keep the codebook compact early on.</strong> Code two or three transcripts first, then open the codebook to merge near-duplicates and sharpen definitions before coding the rest.</li>
+<li><strong>Run rule-based checks.</strong> Use keyword and regex auto-coding to locate terms you want to verify across every interview. On paid plans, optional AI auto-coding uses your own OpenAI, Anthropic or Google API key and holds every suggestion for manual review.</li>
+<li><strong>Query before concluding.</strong> Use the Boolean query builder, co-occurrence matrix and coding query to inspect where codes overlap and where they never appear together.</li>
+<li><strong>Work with a second coder when needed.</strong> On the Team plan, invite colleagues as Viewer or Coder on a shared canvas and run intercoder reliability using Cohen's kappa or Krippendorff's alpha.</li>
+<li><strong>Export your audit trail.</strong> Back up and transfer projects with REFI-QDA (.qdpx), tested against NVivo 12 (Windows) and ATLAS.ti 8 (macOS) exports. Export codebooks and coded segments to CSV (all plans) or Word, Excel, HTML, Markdown and PNG (paid plans).</li>
+</ol>
+<p>Full format details live on the <a href="/integrations">Integrations</a> page.</p>
+
+<h2>Plans that match your project size</h2>
+<ul>
+<li><strong>Free ($0, no time limit):</strong> 2 canvases, 5 transcripts per canvas, 10 codes, 10,000 words per transcript, 4 analysis tools and CSV export. Good for learning the workflow and coding a small pilot.</li>
+<li><strong>14-day trial:</strong> New accounts receive Pro features for 14 days after verifying their email, with no card needed.</li>
+<li><strong>Student ($5/month or $48/year):</strong> Verified academic email. 5 canvases, all 13 analyses and optional AI auto-code suggestions.</li>
+<li><strong>Pro ($15/month or $144/year):</strong> One researcher, read-only viewers free.</li>
+<li><strong>Team ($39/seat/month or $384/seat/year):</strong> Shared canvases and intercoder reliability (Cohen's kappa and Krippendorff's alpha).</li>
+</ul>
+<p>See full plan details on <a href="/pricing">Pricing</a>, or compare options in <a href="/free-qualitative-coding-software">Free qualitative coding software for students</a> and <a href="/nvivo-alternatives">NVivo alternatives compared</a>.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>What is the difference between thematic analysis and grounded theory?</h3>
+<p>Thematic analysis organises patterns of meaning across a dataset into named themes. Grounded theory builds an explanatory theory from the data through iterative initial, focused and theoretical coding, memo-writing and constant comparison.</p>
+<h3>Can I import interview transcripts directly into QualCanvas?</h3>
+<p>Yes. QualCanvas imports .docx, .txt, .csv, .xlsx, .pdf text layers and .vtt or .srt caption files from Zoom, Otter, Teams and YouTube, as well as REFI-QDA (.qdpx) projects from NVivo and ATLAS.ti.</p>
+<h3>How do memos and queries work during coding?</h3>
+<p>You can attach annotations and memos directly on the visual canvas while coding. For checking patterns, paid plans include all 13 analyses, including Boolean query, coding query, co-occurrence, word cloud, framework matrix, cluster and sentiment.</p>
+<h3>Does QualCanvas force AI coding?</h3>
+<p>No. Manual highlight-and-tag coding and rule-based keyword or regex auto-coding run without any AI key. Optional AI auto-code suggestions on paid plans use your own OpenAI, Anthropic or Google API key and apply nothing until you accept each suggestion.</p>
+<p class="note">Published by JMS DEV LAB LIMITED, maker of QualCanvas. Last updated 19 December 2026.</p>
+</main>
+</body>
+</html>

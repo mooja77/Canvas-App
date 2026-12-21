@@ -183,7 +183,7 @@ export default function CoderTrainingModal({ onClose }: { onClose: () => void })
                     </p>
                   ) : questions.length === 0 ? (
                     <p className="mt-3 text-gray-700 dark:text-gray-200">
-                      Create at least one code first — trainees code with your codebook.
+                      Create at least one code first. Trainees code with your codebook.
                     </p>
                   ) : (
                     <>
