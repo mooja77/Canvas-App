@@ -22,6 +22,14 @@ import ThemeToggle from './marketing/ThemeToggle';
 export default function SiteFooter() {
   const { t } = useTranslation();
   const authenticated = useAuthStore((s) => s.authenticated);
+  const tapTarget44Enabled = import.meta.env.VITE_FOOTER_THEME_44PX_ENABLED === 'true';
+  const listClass = tapTarget44Enabled ? 'space-y-0 text-sm' : 'space-y-2 text-sm';
+  const linkClass = tapTarget44Enabled
+    ? 'inline-flex min-h-[44px] min-w-[44px] items-center text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white';
+  const newsletterLinkClass = tapTarget44Enabled
+    ? 'inline-flex min-h-[44px] items-center text-xs text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+    : 'text-xs text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white';
 
   return (
     <footer className="max-w-6xl mx-auto px-4 py-10 border-t border-gray-200 dark:border-gray-800">
@@ -30,75 +38,54 @@ export default function SiteFooter() {
           <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-3">
             Product
           </h3>
-          <ul className="space-y-2 text-sm">
+          <ul className={listClass}>
             <li>
-              <Link
-                to="/training"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/training" className={linkClass}>
                 Training centre
               </Link>
             </li>
             <li>
-              <Link to="/guide" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+              <Link to="/guide" className={linkClass}>
                 Guide
               </Link>
             </li>
             <li>
-              <Link
-                to="/pricing"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/pricing" className={linkClass}>
                 {t('pricing.navLabel')}
               </Link>
             </li>
             <li>
-              <Link
-                to="/methodology"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/methodology" className={linkClass}>
                 Methodology
               </Link>
             </li>
             <li>
-              <Link to="/vs" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+              <Link to="/vs" className={linkClass}>
                 Comparisons
               </Link>
             </li>
             <li>
-              <a
-                href="/nvivo-alternatives"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <a href="/nvivo-alternatives" className={linkClass}>
                 NVivo alternatives
               </a>
             </li>
             <li>
-              <a
-                href="/free-qualitative-coding-software"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <a href="/free-qualitative-coding-software" className={linkClass}>
                 Free coding software
               </a>
             </li>
             <li>
-              <a
-                href="/intercoder-reliability-software"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <a href="/intercoder-reliability-software" className={linkClass}>
                 Intercoder reliability
               </a>
             </li>
             <li>
-              <Link
-                to="/changelog"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/changelog" className={linkClass}>
                 Changelog
               </Link>
             </li>
             <li>
-              <Link to="/pilot" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+              <Link to="/pilot" className={linkClass}>
                 Join the research pilot
               </Link>
             </li>
@@ -109,41 +96,29 @@ export default function SiteFooter() {
           <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-3">
             Account
           </h3>
-          <ul className="space-y-2 text-sm">
+          <ul className={listClass}>
             {authenticated ? (
               <li>
-                <Link
-                  to="/canvas"
-                  className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                >
+                <Link to="/canvas" className={linkClass}>
                   Go to Canvas
                 </Link>
               </li>
             ) : (
               <>
                 <li>
-                  <Link
-                    to="/login"
-                    className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                  >
+                  <Link to="/login" className={linkClass}>
                     {t('auth.signIn')}
                   </Link>
                 </li>
                 <li>
-                  <Link
-                    to="/login?mode=register"
-                    className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-                  >
+                  <Link to="/login?mode=register" className={linkClass}>
                     {t('pricing.getStarted')}
                   </Link>
                 </li>
               </>
             )}
             <li>
-              <Link
-                to="/account"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/account" className={linkClass}>
                 Account settings
               </Link>
             </li>
@@ -154,47 +129,38 @@ export default function SiteFooter() {
           <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-3">
             Legal
           </h3>
-          <ul className="space-y-2 text-sm">
+          <ul className={listClass}>
             <li>
-              <Link to="/terms" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+              <Link to="/terms" className={linkClass}>
                 Terms of Service
               </Link>
             </li>
             <li>
-              <Link
-                to="/privacy"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/privacy" className={linkClass}>
                 Privacy Policy
               </Link>
             </li>
             <li>
-              <Link to="/trust" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+              <Link to="/trust" className={linkClass}>
                 Trust &amp; Security
               </Link>
             </li>
             <li>
-              <Link
-                to="/cookies"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/cookies" className={linkClass}>
                 Cookie Policy
               </Link>
             </li>
             <li>
               <button
                 type="button"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                className={linkClass}
                 onClick={() => window.dispatchEvent(new Event('qualcanvas:open-cookie-preferences'))}
               >
                 Cookie settings
               </button>
             </li>
             <li>
-              <Link
-                to="/accessibility-statement"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/accessibility-statement" className={linkClass}>
                 Accessibility
               </Link>
             </li>
@@ -205,41 +171,29 @@ export default function SiteFooter() {
           <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-3">
             Company
           </h3>
-          <ul className="space-y-2 text-sm">
+          <ul className={listClass}>
             <li>
-              <Link to="/cite" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
+              <Link to="/cite" className={linkClass}>
                 How to cite
               </Link>
             </li>
             <li>
-              <Link
-                to="/customers"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/customers" className={linkClass}>
                 Customers
               </Link>
             </li>
             <li>
-              <Link
-                to="/for-teams"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/for-teams" className={linkClass}>
                 For teams
               </Link>
             </li>
             <li>
-              <Link
-                to="/colophon"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <Link to="/colophon" className={linkClass}>
                 Colophon
               </Link>
             </li>
             <li>
-              <a
-                href="mailto:support@qualcanvas.com?subject=QualCanvas%20question"
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-              >
+              <a href="mailto:support@qualcanvas.com?subject=QualCanvas%20question" className={linkClass}>
                 Contact
               </a>
             </li>
@@ -261,10 +215,7 @@ export default function SiteFooter() {
           <StatusIndicator />
         </div>
         <div className="flex items-center gap-3">
-          <a
-            href="/subscribe"
-            className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
-          >
+          <a href="/subscribe" className={newsletterLinkClass}>
             Get the methodology field guide by email — one chapter a month
           </a>
           <ThemeToggle />

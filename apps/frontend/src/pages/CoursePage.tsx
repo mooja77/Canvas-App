@@ -22,6 +22,7 @@ function loadCompletedModules(): string[] {
 }
 
 export default function CoursePage() {
+  const mobile44px = import.meta.env.VITE_MOBILE_COURSE_44PX_ENABLED === 'true';
   const [activeModuleId, setActiveModuleId] = useState(COURSE_MODULES[0].id);
   const [completedIds, setCompletedIds] = useState<string[]>(() => loadCompletedModules());
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -93,19 +94,31 @@ export default function CoursePage() {
             <div className="mt-7 flex flex-wrap gap-3">
               <a
                 href="#course-workspace"
-                className="rounded-lg bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-400"
+                className={
+                  mobile44px
+                    ? 'inline-flex min-h-11 items-center rounded-lg bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-400'
+                    : 'rounded-lg bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-400'
+                }
               >
                 Start Module 1
               </a>
               <Link
                 to="/training"
-                className="rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400"
+                className={
+                  mobile44px
+                    ? 'inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400'
+                    : 'rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400'
+                }
               >
                 Browse all 18 videos
               </Link>
               <Link
                 to="/login?mode=register"
-                className="rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400"
+                className={
+                  mobile44px
+                    ? 'inline-flex min-h-11 items-center rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400'
+                    : 'rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400'
+                }
               >
                 Open free practice workspace
               </Link>
@@ -150,7 +163,11 @@ export default function CoursePage() {
               <button
                 type="button"
                 onClick={resetProgress}
-                className="mt-4 w-full rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white"
+                className={
+                  mobile44px
+                    ? 'mt-4 min-h-11 w-full rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white'
+                    : 'mt-4 w-full rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white'
+                }
               >
                 Reset course progress
               </button>
@@ -185,6 +202,8 @@ export default function CoursePage() {
                   onClick={() => setActiveModuleId(mod.id)}
                   aria-current={selected ? 'step' : undefined}
                   className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-colors ${
+                    mobile44px ? 'min-h-11 ' : ''
+                  }${
                     selected
                       ? 'border-brand-600 bg-brand-50/70 text-gray-950 dark:border-brand-400 dark:bg-brand-950/40 dark:text-white'
                       : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800/80'
@@ -292,6 +311,8 @@ export default function CoursePage() {
                             <label
                               key={option}
                               className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                                mobile44px ? 'min-h-11 ' : ''
+                              }${
                                 selected
                                   ? 'border-brand-600 bg-brand-50/60 text-gray-950 dark:border-brand-400 dark:bg-brand-950/30 dark:text-white'
                                   : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800/60'
@@ -333,6 +354,8 @@ export default function CoursePage() {
                 type="button"
                 onClick={() => toggleComplete(activeModule.id)}
                 className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+                  mobile44px ? 'min-h-11 ' : ''
+                }${
                   isCompleted
                     ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                     : 'bg-brand-600 text-white hover:bg-brand-700'
@@ -346,7 +369,11 @@ export default function CoursePage() {
                   <button
                     type="button"
                     onClick={() => setActiveModuleId(COURSE_MODULES[activeIndex - 1].id)}
-                    className="rounded-lg border border-gray-300 px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                    className={
+                      mobile44px
+                        ? 'min-h-11 rounded-lg border border-gray-300 px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800'
+                        : 'rounded-lg border border-gray-300 px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800'
+                    }
                   >
                     Previous module
                   </button>
@@ -355,7 +382,11 @@ export default function CoursePage() {
                   <button
                     type="button"
                     onClick={() => setActiveModuleId(COURSE_MODULES[activeIndex + 1].id)}
-                    className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-gray-200"
+                    className={
+                      mobile44px
+                        ? 'min-h-11 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-gray-200'
+                        : 'rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-gray-200'
+                    }
                   >
                     Next module
                   </button>

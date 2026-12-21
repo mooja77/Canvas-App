@@ -9,6 +9,7 @@ import { publicEmailApi } from '../services/api';
 
 /** /subscribe — double-opt-in methodology field-guide newsletter landing. */
 export default function SubscribePage() {
+  const mobile44px = import.meta.env.VITE_MOBILE_SUBSCRIBE_44PX_ENABLED === 'true';
   const [copied, setCopied] = useState(false);
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
@@ -84,10 +85,20 @@ export default function SubscribePage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 autoComplete="email"
-                className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                className={
+                  mobile44px
+                    ? 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white min-h-11 text-base sm:text-sm'
+                    : 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'
+                }
               />
             </label>
-            <label className="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300">
+            <label
+              className={
+                mobile44px
+                  ? 'flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300 min-h-11'
+                  : 'flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300'
+              }
+            >
               <input
                 type="checkbox"
                 required
@@ -100,7 +111,11 @@ export default function SubscribePage() {
             <button
               type="submit"
               disabled={submitting || !consent}
-              className="inline-flex items-center justify-center rounded-lg bg-ochre-500 px-6 py-2.5 font-semibold text-ink-950 transition-colors hover:bg-ochre-600 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2"
+              className={
+                mobile44px
+                  ? 'inline-flex items-center justify-center rounded-lg bg-ochre-500 px-6 py-2.5 font-semibold text-ink-950 transition-colors hover:bg-ochre-600 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 min-h-11'
+                  : 'inline-flex items-center justify-center rounded-lg bg-ochre-500 px-6 py-2.5 font-semibold text-ink-950 transition-colors hover:bg-ochre-600 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2'
+              }
             >
               {submitting ? 'Sending confirmation…' : 'Subscribe'}
             </button>
@@ -124,13 +139,11 @@ export default function SubscribePage() {
             </code>
             <button
               onClick={handleRssCopy}
-              className="
-                inline-flex items-center justify-center
-                text-sm font-medium text-ochre-700 dark:text-ochre-400
-                hover:underline decoration-ochre-500 underline-offset-4
-                px-3 py-2 rounded
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2
-              "
+              className={
+                mobile44px
+                  ? 'inline-flex items-center justify-center text-sm font-medium text-ochre-700 dark:text-ochre-400 hover:underline decoration-ochre-500 underline-offset-4 px-3 py-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 min-h-11'
+                  : 'inline-flex items-center justify-center text-sm font-medium text-ochre-700 dark:text-ochre-400 hover:underline decoration-ochre-500 underline-offset-4 px-3 py-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2'
+              }
             >
               {copied ? 'Copied.' : 'Copy'}
             </button>

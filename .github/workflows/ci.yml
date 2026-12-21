@@ -14,7 +14,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   dependency-audit:
@@ -65,8 +65,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # Share the dependency install on PRs. Main still runs Format Check separately.
+      - name: Format check on pull requests
+        if: github.event_name == 'pull_request'
+        run: npm run format:check
 
   format:
+    if: github.event_name != 'pull_request'
     name: Format Check
     runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
@@ -83,8 +88,24 @@ jobs:
     name: Build
     runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
+    outputs:
+      narrow: ${{ steps.scope.outputs.narrow }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Check whether this PR needs the full suite
+        id: scope
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          # Use both tracked trees of GitHub's tested PR merge, including deleted paths.
+          # An unavailable merge base or an unknown path keeps the full suite enabled.
+          if git rev-parse --verify --quiet HEAD^2 >/dev/null &&
+             git diff --quiet --no-renames HEAD^1 HEAD -- . \
+               ':(exclude,glob)README.md' ':(exclude,glob)docs/**/*.md'; then
+            echo "narrow=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v5
         with:
           node-version: 22.23.4
@@ -116,7 +137,7 @@ jobs:
       - name: Build the production image
         uses: docker/build-push-action@v6
         env:
-          DOCKER_BUILD_RECORD_RETENTION_DAYS: 7
+          DOCKER_BUILD_RECORD_RETENTION_DAYS: 1
         with:
           context: .
           push: false
@@ -128,6 +149,10 @@ jobs:
     runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
     needs: [typecheck, lint, format]
+    if: >-
+      ${{ !cancelled() && needs.typecheck.result == 'success' && needs.lint.result == 'success' &&
+          (needs.format.result == 'success' ||
+           (github.event_name == 'pull_request' && needs.format.result == 'skipped')) }}
     env:
       JWT_SECRET: test-secret-for-ci-pipeline-only
       ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef
@@ -236,6 +261,7 @@ jobs:
     name: E2E Cross-browser Critical Paths
     runs-on: [self-hosted, linux, jms-ci]
     needs: [build, unit-tests]
+    if: needs.build.outputs.narrow != 'true'
     timeout-minutes: 35
     env:
       DATABASE_URL: postgresql://qualcanvas:qualcanvas@localhost:55432/qualcanvas_e2e?schema=public

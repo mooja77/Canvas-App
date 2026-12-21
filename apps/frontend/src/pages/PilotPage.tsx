@@ -45,6 +45,7 @@ const initialOutcomes = Object.fromEntries(tasks.map((task) => [task.id, 'not-at
 >;
 
 export default function PilotPage() {
+  const mobile44px = import.meta.env.VITE_MOBILE_PILOT_44PX_ENABLED === 'true';
   const [participantRole, setParticipantRole] = useState('');
   const [sector, setSector] = useState('');
   const [productExperience, setProductExperience] = useState('');
@@ -120,13 +121,21 @@ export default function PilotPage() {
           <div className="flex flex-col sm:flex-row justify-center gap-3">
             <Link
               to="/training"
-              className="rounded-lg bg-ochre-500 px-6 py-3 font-semibold text-ink-950 hover:bg-ochre-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400"
+              className={
+                mobile44px
+                  ? 'rounded-lg bg-ochre-500 px-6 py-3 font-semibold text-ink-950 hover:bg-ochre-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 inline-flex items-center justify-center min-h-11'
+                  : 'rounded-lg bg-ochre-500 px-6 py-3 font-semibold text-ink-950 hover:bg-ochre-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400'
+              }
             >
               Continue with training
             </Link>
             <Link
               to="/"
-              className="rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-800 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800"
+              className={
+                mobile44px
+                  ? 'rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-800 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800 inline-flex items-center justify-center min-h-11'
+                  : 'rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-800 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800'
+              }
             >
               Return home
             </Link>
@@ -199,7 +208,11 @@ export default function PilotPage() {
                 required
                 value={participantRole}
                 onChange={(event) => setParticipantRole(event.target.value)}
-                className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                className={
+                  mobile44px
+                    ? 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white min-h-11 text-base sm:text-sm'
+                    : 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'
+                }
               >
                 <option value="">Choose a role</option>
                 <option value="postgraduate-researcher">Postgraduate researcher</option>
@@ -216,7 +229,11 @@ export default function PilotPage() {
                 onChange={(event) => setSector(event.target.value)}
                 maxLength={120}
                 placeholder="For example: health research"
-                className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                className={
+                  mobile44px
+                    ? 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white min-h-11 text-base sm:text-sm'
+                    : 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'
+                }
               />
             </label>
             <label className="block text-sm font-medium text-gray-800 dark:text-gray-200 sm:col-span-2">
@@ -225,7 +242,11 @@ export default function PilotPage() {
                 required
                 value={productExperience}
                 onChange={(event) => setProductExperience(event.target.value)}
-                className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                className={
+                  mobile44px
+                    ? 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white min-h-11 text-base sm:text-sm'
+                    : 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'
+                }
               >
                 <option value="">Choose your experience</option>
                 <option value="first-time">This was my first use</option>
@@ -250,7 +271,11 @@ export default function PilotPage() {
                     onChange={(event) =>
                       setTaskOutcomes((current) => ({ ...current, [task.id]: event.target.value as TaskOutcome }))
                     }
-                    className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                    className={
+                      mobile44px
+                        ? 'rounded-lg border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white min-h-11'
+                        : 'rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'
+                    }
                   >
                     <option value="easy">Completed easily</option>
                     <option value="difficult">Completed with difficulty</option>
@@ -267,16 +292,19 @@ export default function PilotPage() {
               label="Where did you hesitate, become stuck, or make a mistake?"
               value={hardestStep}
               onChange={setHardestStep}
+              mobile44px={mobile44px}
             />
             <FeedbackTextArea
               label="What did you expect to find but could not?"
               value={missingFeature}
               onChange={setMissingFeature}
+              mobile44px={mobile44px}
             />
             <FeedbackTextArea
               label="What, if anything, would stop you using QualCanvas for real work?"
               value={adoptionBlocker}
               onChange={setAdoptionBlocker}
+              mobile44px={mobile44px}
             />
           </div>
 
@@ -299,7 +327,13 @@ export default function PilotPage() {
                     onChange={() => setRecommendationScore(score)}
                     className="peer sr-only"
                   />
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-sm font-medium text-gray-700 peer-checked:border-ochre-600 peer-checked:bg-ochre-500 peer-checked:text-ink-950 peer-focus-visible:ring-2 peer-focus-visible:ring-ochre-400 dark:border-gray-600 dark:text-gray-200">
+                  <span
+                    className={
+                      mobile44px
+                        ? 'flex h-11 w-11 min-h-11 items-center justify-center rounded-lg border border-gray-300 text-sm font-medium text-gray-700 peer-checked:border-ochre-600 peer-checked:bg-ochre-500 peer-checked:text-ink-950 peer-focus-visible:ring-2 peer-focus-visible:ring-ochre-400 dark:border-gray-600 dark:text-gray-200'
+                        : 'flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-sm font-medium text-gray-700 peer-checked:border-ochre-600 peer-checked:bg-ochre-500 peer-checked:text-ink-950 peer-focus-visible:ring-2 peer-focus-visible:ring-ochre-400 dark:border-gray-600 dark:text-gray-200'
+                    }
+                  >
                     {score}
                   </span>
                 </label>
@@ -319,10 +353,20 @@ export default function PilotPage() {
                 onChange={(event) => setContactEmail(event.target.value)}
                 autoComplete="email"
                 maxLength={254}
-                className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                className={
+                  mobile44px
+                    ? 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white min-h-11 text-base sm:text-sm'
+                    : 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'
+                }
               />
             </label>
-            <label className="mt-4 flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300">
+            <label
+              className={
+                mobile44px
+                  ? 'mt-4 flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300 min-h-11'
+                  : 'mt-4 flex items-start gap-3 text-sm text-gray-600 dark:text-gray-300'
+              }
+            >
               <input
                 type="checkbox"
                 checked={consentToContact}
@@ -356,7 +400,11 @@ export default function PilotPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center rounded-lg bg-ochre-500 px-7 py-3.5 font-semibold text-ink-950 transition-colors hover:bg-ochre-600 disabled:opacity-50 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2"
+              className={
+                mobile44px
+                  ? 'inline-flex w-full items-center justify-center rounded-lg bg-ochre-500 px-7 py-3.5 font-semibold text-ink-950 transition-colors hover:bg-ochre-600 disabled:opacity-50 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 min-h-11'
+                  : 'inline-flex w-full items-center justify-center rounded-lg bg-ochre-500 px-7 py-3.5 font-semibold text-ink-950 transition-colors hover:bg-ochre-600 disabled:opacity-50 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2'
+              }
             >
               {submitting ? 'Submitting feedback…' : 'Submit pilot feedback'}
             </button>
@@ -378,10 +426,12 @@ function FeedbackTextArea({
   label,
   value,
   onChange,
+  mobile44px,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  mobile44px: boolean;
 }) {
   return (
     <label className="block text-sm font-medium text-gray-800 dark:text-gray-200">
@@ -391,7 +441,11 @@ function FeedbackTextArea({
         onChange={(event) => onChange(event.target.value)}
         maxLength={2000}
         rows={4}
-        className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+        className={
+          mobile44px
+            ? 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white min-h-11 text-base sm:text-sm'
+            : 'mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 focus:border-ochre-500 focus:outline-none focus:ring-2 focus:ring-ochre-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'
+        }
       />
     </label>
   );
