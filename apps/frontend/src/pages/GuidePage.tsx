@@ -843,7 +843,7 @@ export default function GuidePage() {
               <li key={s.id}>
                 <button
                   onClick={() => scrollTo(s.id)}
-                  className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                  className={`w-full min-h-[44px] flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                     activeSection === s.id
                       ? 'bg-brand-50 text-brand-700 font-medium dark:bg-brand-900/30 dark:text-brand-300'
                       : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200'
@@ -874,13 +874,45 @@ export default function GuidePage() {
         {/* Main Content */}
         <main id="guide-main" tabIndex={-1} className="min-w-0 flex-1 px-6 py-10 lg:px-12 max-w-4xl">
           {/* Hero */}
-          <div className="mb-12">
+          <div className="mb-10">
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-3">Complete Guide to QualCanvas</h2>
             <p className="text-lg text-gray-500 dark:text-gray-400 leading-relaxed max-w-2xl">
               Start with one short practice paragraph. Then use the sections below when you need them; you do not have
               to learn every tool before you begin.
             </p>
           </div>
+
+          {import.meta.env.VITE_GUIDE_QUICK_JUMP_ENABLED === 'true' && (
+            <details
+              data-testid="guide-quick-jump"
+              className="mb-10 rounded-xl border border-gray-200 bg-gray-50/80 p-4 dark:border-gray-700 dark:bg-gray-800/60"
+            >
+              <summary className="min-h-[44px] flex cursor-pointer items-center justify-between text-base font-semibold text-gray-900 dark:text-white">
+                <span>Jump to a section ({SECTIONS.length} topics)</span>
+                <span aria-hidden="true" className="text-sm font-normal text-gray-500 dark:text-gray-400">
+                  Show / hide
+                </span>
+              </summary>
+              <nav aria-label="Quick-jump sections" className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {SECTIONS.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => scrollTo(s.id)}
+                    className="min-h-[44px] flex items-center gap-2.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-left text-sm font-medium text-gray-800 hover:border-brand-400 hover:text-brand-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-brand-500"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-brand-100 text-xs font-bold text-brand-700 dark:bg-brand-900/40 dark:text-brand-300"
+                    >
+                      {s.icon}
+                    </span>
+                    <span>{s.title}</span>
+                  </button>
+                ))}
+              </nav>
+            </details>
+          )}
 
           {/* Sections */}
           {SECTIONS.map((section) => (
@@ -913,7 +945,7 @@ export default function GuidePage() {
             </p>
             <a
               href="mailto:support@qualcanvas.com?subject=QualCanvas%20setup%20help"
-              className="mt-3 inline-block text-sm font-semibold text-brand-700 underline dark:text-brand-300"
+              className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 underline dark:text-brand-300"
             >
               Email us for setup help
             </a>
@@ -925,7 +957,10 @@ export default function GuidePage() {
             <p className="text-gray-600 dark:text-gray-300 mb-5">
               Create your free account and begin analyzing qualitative data in minutes.
             </p>
-            <Link to="/login?mode=register" className="btn-primary px-6 py-2.5 text-sm inline-block">
+            <Link
+              to="/login?mode=register"
+              className="btn-primary inline-flex min-h-[44px] items-center justify-center px-6 py-2.5 text-sm"
+            >
               Create Free Account
             </Link>
           </div>
