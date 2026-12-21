@@ -90,7 +90,7 @@ export default function MethodsStatementModal({ onClose }: Props) {
       trackEvent('methods_statement_copied', { canvas_id: canvasId ?? null });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Could not copy — select the text and Ctrl+C instead');
+      toast.error('Could not copy. Select the text and Ctrl+C instead');
     }
   }, [canvasId, paragraph]);
 

@@ -72,7 +72,7 @@ describe('WCAG AA contrast of corrected text pairs', () => {
     expect(css).toContain('text-[10px] text-gray-500 backdrop-blur-md');
     const login = src('pages/LoginPage.tsx');
     expect(login).not.toContain('dark:text-brand-300');
-    expect(login).toContain('text-xs text-gray-600 dark:text-gray-400 mt-6');
+    expect(login).toContain('text-sm text-gray-600 dark:text-gray-400 mt-4');
     expect(src('pages/PrivacyPage.tsx')).not.toMatch(/className="text-brand-600 hover:underline"/);
     expect(src('pages/VsIndexPage.tsx')).toContain('<em className="text-gray-500 dark:text-gray-400">');
     const v2 = src('brand-v2.css');

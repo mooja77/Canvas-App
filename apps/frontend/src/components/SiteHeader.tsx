@@ -63,7 +63,7 @@ export default function SiteHeader({ hideAuthCtas = false }: SiteHeaderProps) {
             to="/pricing"
             className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
           >
-            {t('pricing.title')}
+            {t('pricing.navLabel')}
           </Link>
           {!hideAuthCtas &&
             (authenticated ? (
@@ -136,7 +136,7 @@ export default function SiteHeader({ hideAuthCtas = false }: SiteHeaderProps) {
             className="block py-2 text-sm text-gray-600 dark:text-gray-400"
             onClick={() => setMobileMenuOpen(false)}
           >
-            {t('pricing.title')}
+            {t('pricing.navLabel')}
           </Link>
           {!hideAuthCtas &&
             (authenticated ? (

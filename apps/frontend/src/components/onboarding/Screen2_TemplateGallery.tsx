@@ -82,13 +82,13 @@ export default function Screen2_TemplateGallery({ preferredMethod, onSelect, onS
       </div>
 
       <div className="flex items-center justify-center mb-4">
-        <label className="inline-flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300 cursor-pointer">
+        <label className="inline-flex min-h-11 items-center gap-3 px-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer">
           <input
             type="checkbox"
             checked={includeSample}
             disabled={selectedId !== null}
             onChange={(e) => setIncludeSample(e.target.checked)}
-            className="rounded text-brand-600 focus:ring-brand-500"
+            className="h-5 w-5 rounded text-brand-600 focus:ring-brand-500"
           />
           Include sample data
         </label>
@@ -125,21 +125,21 @@ export default function Screen2_TemplateGallery({ preferredMethod, onSelect, onS
                   : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-brand-300'
               }`}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{tmpl.name}</h3>
                 {tmpl.method && (
-                  <span className="rounded-full bg-gray-100 dark:bg-gray-700 px-2 py-0.5 text-[10px] text-gray-500 dark:text-gray-400">
+                  <span className="rounded-full bg-gray-100 dark:bg-gray-700 px-2.5 py-0.5 text-xs text-gray-600 dark:text-gray-300">
                     {tmpl.method.replace(/_/g, ' ')}
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 line-clamp-2">{tmpl.description}</p>
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-300 line-clamp-2">{tmpl.description}</p>
               {tmpl.sampleQuestions.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-1">
+                <div className="mt-3 flex flex-wrap gap-1.5">
                   {tmpl.sampleQuestions.slice(0, 5).map((q) => (
                     <span
                       key={q.text}
-                      className="inline-flex items-center gap-1 rounded-full bg-gray-50 dark:bg-gray-700/50 px-2 py-0.5 text-[10px] text-gray-600 dark:text-gray-300"
+                      className="inline-flex items-center gap-1 rounded-full bg-gray-50 dark:bg-gray-700/50 px-2 py-0.5 text-xs text-gray-700 dark:text-gray-200"
                     >
                       <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: q.color }} />
                       {q.text}
@@ -153,12 +153,12 @@ export default function Screen2_TemplateGallery({ preferredMethod, onSelect, onS
       )}
 
       <div className="flex items-center justify-between mt-6">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onBack}
             disabled={selectedId !== null}
-            className="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            className="inline-flex min-h-11 items-center px-3 text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
           >
             Back
           </button>
@@ -169,12 +169,12 @@ export default function Screen2_TemplateGallery({ preferredMethod, onSelect, onS
               trackEvent('onboarding_skipped', { at_step: 2 });
               onSkip();
             }}
-            className="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+            className="inline-flex min-h-11 items-center px-3 text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
           >
             Skip for now
           </button>
         </div>
-        <div className="text-xs text-gray-400">2 of 2</div>
+        <div className="text-sm text-gray-500 dark:text-gray-400">2 of 2</div>
       </div>
     </div>
   );

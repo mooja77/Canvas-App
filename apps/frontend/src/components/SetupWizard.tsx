@@ -76,7 +76,7 @@ const ACADEMIC_METHODOLOGIES = [
   {
     id: 'blank',
     name: 'Blank Canvas',
-    description: 'Start from scratch with an empty workspace — add your own codes as you go.',
+    description: 'Start from scratch with an empty workspace and add your own codes as you go.',
     color: 'gray',
     codes: [],
   },
@@ -85,11 +85,11 @@ const ACADEMIC_METHODOLOGIES = [
 const STUDENT_METHODOLOGIES = [
   {
     ...ACADEMIC_METHODOLOGIES[0],
-    description: 'Most popular for coursework — tag themes and patterns in your interview data.',
+    description: 'Most popular for coursework. Tag themes and patterns in your interview data.',
   },
   {
     ...ACADEMIC_METHODOLOGIES[4],
-    description: 'Simple category-based coding — great for your first qualitative project.',
+    description: 'Simple category-based coding. Great for your first qualitative project.',
   },
   { ...ACADEMIC_METHODOLOGIES[5], description: 'Start empty and create codes as you read through transcripts.' },
 ] as const;
@@ -98,14 +98,14 @@ const UX_METHODOLOGIES = [
   {
     id: 'ux-interview',
     name: 'User Interview Analysis',
-    description: 'Tag insights from user interviews — pain points, delight moments, and opportunities.',
+    description: 'Tag insights from user interviews: pain points, delight moments, and opportunities.',
     color: 'blue',
     codes: ['Pain Point', 'Delight Moment', 'Feature Request', 'Confusion', 'Workaround'],
   },
   {
     id: 'ux-usability',
     name: 'Usability Study',
-    description: 'Code usability test sessions — task outcomes, hesitations, and errors.',
+    description: 'Code usability test sessions: task outcomes, hesitations, and errors.',
     color: 'emerald',
     codes: ['Task Success', 'Task Failure', 'Hesitation', 'Error Recovery', 'Satisfaction'],
   },
@@ -119,7 +119,7 @@ const UX_METHODOLOGIES = [
   {
     id: 'blank',
     name: 'Blank Canvas',
-    description: 'Start from scratch — create your own tags as you go.',
+    description: 'Start from scratch and create your own tags as you go.',
     color: 'gray',
     codes: [],
   },
@@ -340,10 +340,10 @@ export default function SetupWizard({ onComplete }: SetupWizardProps) {
               <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Welcome to QualCanvas!</h2>
               <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed max-w-sm mx-auto">
                 {selectedProfile === 'student'
-                  ? 'Your workspace for coding interview transcripts. Import your data, tag themes, and build your analysis — all visually.'
+                  ? 'Your workspace for coding interview transcripts. Import your data, tag themes, and build your analysis visually.'
                   : selectedProfile === 'ux'
                     ? 'Your workspace for making sense of user research. Import interviews, tag insights, and discover patterns across your data.'
-                    : 'Your visual workspace for qualitative research. Import transcripts, create codes, tag your data, and discover patterns — all on an interactive canvas.'}
+                    : 'Your visual workspace for qualitative research. Import transcripts, create codes, tag your data, and discover patterns on an interactive canvas.'}
               </p>
               <div className="mt-6 grid grid-cols-3 gap-3 text-center">
                 <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-900/20">

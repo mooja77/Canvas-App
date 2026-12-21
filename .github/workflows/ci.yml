@@ -23,7 +23,7 @@ jobs:
     # major. Remove the override once Prisma ships @prisma/config with
     # deepmerge-ts >=8, but keep this audit as a permanent release gate.
     name: Dependency Audit
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
     env:
       DATABASE_URL: postgresql://audit:audit@localhost:5432/audit?schema=public
@@ -41,7 +41,7 @@ jobs:
 
   typecheck:
     name: Type Check
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -55,7 +55,7 @@ jobs:
 
   lint:
     name: Lint
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -68,7 +68,7 @@ jobs:
 
   format:
     name: Format Check
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -81,7 +81,7 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -108,7 +108,7 @@ jobs:
     # That is what this job is for: it fails on the PR, before the merge that
     # would otherwise stop deploying without telling anyone.
     name: Deploy Image Builds
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -125,7 +125,7 @@ jobs:
 
   unit-tests:
     name: Unit Tests
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
     needs: [typecheck, lint, format]
     env:
@@ -146,7 +146,7 @@ jobs:
     # Replays the complete migration history on clean PostgreSQL and compares
     # the result with schema.prisma. This is a required release gate.
     name: Schema Drift Check
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, jms-ci]
     timeout-minutes: 45
     env:
       DATABASE_URL: postgresql://qualcanvas:qualcanvas@localhost:55432/qualcanvas_drift?schema=public
@@ -184,7 +184,7 @@ jobs:
 
   e2e-chromium:
     name: E2E Chromium
-    runs-on: ubuntu-24.04 # Playwright 1.58 cannot install browsers on ubuntu-latest (26.04)
+    runs-on: [self-hosted, linux, jms-ci]
     needs: [build, unit-tests]
     timeout-minutes: 45
     env:
@@ -234,7 +234,7 @@ jobs:
 
   e2e-cross-browser:
     name: E2E Cross-browser Critical Paths
-    runs-on: ubuntu-24.04 # Playwright 1.58 cannot install browsers on ubuntu-latest (26.04)
+    runs-on: [self-hosted, linux, jms-ci]
     needs: [build, unit-tests]
     timeout-minutes: 35
     env:

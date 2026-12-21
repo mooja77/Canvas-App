@@ -27,12 +27,6 @@ import { transcribeAudio } from '../utils/transcription.js';
 import { trimTranscriptToWordLimit } from '../utils/transcriptTrim.js';
 import { isValidSignature } from '../utils/magicBytes.js';
 import { resolveTranscriptionKey, transcriptionUsageOnKey, WHISPER_USD_PER_MINUTE } from '../utils/aiKeys.js';
-import {
-  BUILT_IN_TRANSCRIPTION_FEATURE,
-  getBuiltInTranscriptionStatus,
-  isBuiltInTranscriptionEnabled,
-  resolveBuiltInTranscriptionFallback,
-} from '../utils/builtInTranscription.js';
 import { friendlyProviderError } from '../lib/aiKeyCheck.js';
 import { getPlanLimits } from '../config/plans.js';
 import { AppError } from '../middleware/errorHandler.js';
@@ -495,14 +489,11 @@ uploadRoutes.get(
       // (utils/aiKeys.ts) and, for that key, plain usage this month.
       const key = userId ? await resolveTranscriptionKey(req.params.id, userId) : null;
       const audioAllowance = await audioImportAllowance(req.params.id, plan);
-      const [owner, usage, builtInMinutes] = await Promise.all([
+      const [owner, usage] = await Promise.all([
         key && !key.isCanvasOwner
           ? prisma.user.findUnique({ where: { id: key.canvasOwnerId }, select: { name: true } })
           : Promise.resolve(null),
         key?.keyOwnerId ? transcriptionUsageOnKey(key.keyOwnerId) : Promise.resolve(null),
-        isBuiltInTranscriptionEnabled()
-          ? getBuiltInTranscriptionStatus(key?.canvasOwnerId ?? userId, plan)
-          : Promise.resolve(null),
       ]);
       res.json({
         success: true,
@@ -512,14 +503,13 @@ uploadRoutes.get(
           ...audioAllowance,
           maxUploadMb: MAX_UPLOAD_MB,
           emailAccount: Boolean(userId),
-          keySource: key?.source ?? (builtInMinutes && builtInMinutes.remainingMinutes > 0 ? 'built-in' : null),
+          keySource: key?.source ?? null,
           isCanvasOwner: key?.isCanvasOwner ?? true,
           canvasOwnerName: owner?.name ?? null,
           ownerHasOpenAiKey: key?.ownerHasOpenAiKey ?? false,
           ownerSharesKey: key?.ownerSharesKey ?? false,
           usageThisMonth: usage,
           pricePerMinuteUsd: WHISPER_USD_PER_MINUTE,
-          ...(builtInMinutes ? { builtInMinutes } : {}),
         },
       });
     } catch (err) {
@@ -599,20 +589,9 @@ uploadRoutes.post(
         return res.status(400).json({ success: false, error: 'Only audio or video recordings can be transcribed' });
       }
 
-      // Fail before queueing when no customer key can pay (and built-in
-      // transcription minutes are either off or exhausted).
-      const plan = await resolveRequestPlan(req);
+      // Fail before queueing when no customer key can pay.
       const key = await resolveTranscriptionKey(req.params.id, userId as string);
-      const builtIn = !key.apiKey ? await resolveBuiltInTranscriptionFallback(key.canvasOwnerId, plan) : null;
-      if (!key.apiKey && !builtIn?.apiKey) {
-        if (builtIn?.exhausted) {
-          return res.status(409).json({
-            success: false,
-            error: `You have used all ${builtIn.status.limitMinutes} built-in transcription minutes included on your plan this month. Connect your own OpenAI key in Account → AI to keep transcribing.`,
-            code: 'BUILT_IN_TRANSCRIPTION_EXHAUSTED',
-            builtInMinutes: builtIn.status,
-          });
-        }
+      if (!key.apiKey) {
         return res.status(409).json({
           success: false,
           error: key.isCanvasOwner
@@ -661,7 +640,6 @@ uploadRoutes.post(
           // The worker re-resolves whose own key pays from this user and the
           // canvas (utils/aiKeys.ts), so a revoked share stops the job.
           userId,
-          plan,
         },
       } as Partial<import('../lib/jobs.js').Job>);
 
@@ -832,34 +810,12 @@ registerJobHandler('transcribe', async (job, updateProgress) => {
     await pipeline(await storage.openReadStream(storageKey), fs.createWriteStream(filePath));
     updateProgress(20);
 
-    // Whisper is OpenAI-only: use the requester's or shared owner's key first,
-    // then the default-OFF built-in transcription minutes allowance if enabled.
+    // Whisper is OpenAI-only: use the requester's or shared owner's key.
     const key = userId ? await resolveTranscriptionKey(canvasId, userId) : null;
-    let openaiKey = key?.apiKey ?? null;
-    let keyOwnerId = key?.keyOwnerId ?? null;
-    let usedBuiltIn = false;
+    const openaiKey = key?.apiKey ?? null;
+    const keyOwnerId = key?.keyOwnerId ?? null;
 
-    if (!openaiKey && key?.canvasOwnerId) {
-      let ownerPlan: string = typeof meta.plan === 'string' ? meta.plan : 'free';
-      if (!meta.plan) {
-        const ownerRow = await prisma.user.findUnique({
-          where: { id: key.canvasOwnerId },
-          select: { plan: true },
-        });
-        ownerPlan = ownerRow?.plan ?? 'free';
-      }
-      const builtIn = await resolveBuiltInTranscriptionFallback(key.canvasOwnerId, ownerPlan);
-      if (builtIn.apiKey) {
-        openaiKey = builtIn.apiKey;
-        usedBuiltIn = true;
-      } else if (builtIn.exhausted) {
-        throw new Error(
-          `You have used all ${builtIn.status.limitMinutes} built-in transcription minutes for this month. Add your own OpenAI key in Account → AI, then press Try again.`,
-        );
-      }
-    }
-
-    if (!openaiKey || (!keyOwnerId && !usedBuiltIn)) {
+    if (!openaiKey || !keyOwnerId) {
       throw new Error(
         'Connect your AI account to transcribe: add your own OpenAI key in Account → AI, then press Try again.',
       );
@@ -887,16 +843,16 @@ registerJobHandler('transcribe', async (job, updateProgress) => {
 
     await prisma.aiUsage.create({
       data: {
-        userId: usedBuiltIn ? (key?.canvasOwnerId ?? userId) : userId,
+        userId,
         canvasId,
-        keyOwnerId: usedBuiltIn ? null : keyOwnerId,
+        keyOwnerId,
         durationSeconds: Math.round(result.duration),
-        feature: usedBuiltIn ? BUILT_IN_TRANSCRIPTION_FEATURE : 'transcribe',
+        feature: 'transcribe',
         provider: 'openai',
         model: 'whisper-1',
         inputTokens: 0,
         outputTokens: 0,
-        costCents: usedBuiltIn ? Math.round((result.duration / 60) * WHISPER_USD_PER_MINUTE * 100) : 0,
+        costCents: 0,
       },
     });
 
