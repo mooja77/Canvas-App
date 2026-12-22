@@ -8,18 +8,104 @@
 
   var CONSENT_KEY = 'jms_cookie_consent';
 
-  // Defence in depth only. App routes are served app-shell.html, which never
-  // references this file, so this normally cannot run there. It can still be
-  // reached from a stale service-worker copy of the old shared index.html; in
-  // that case do nothing at all (no consent default, no GTM, no Plausible).
-  // Mirrors APP_ROUTE_PATTERNS in src/utils/appShell.ts (unit-tested).
-  if (
-    /^\/(account|admin|canvas(\/[^/]+)?|forgot-password|repository|reset-password|support|team|verify-email)\/?$/.test(
-      window.location.pathname,
-    )
-  ) {
+  // Optional tags (Tag Manager, and through it Google and Meta) report the full
+  // address of the page they run on, and private addresses can carry secrets
+  // such as a password reset token. So this is an allow list: a page that is
+  // not named here, including any page added later, is private and loads none.
+  // App routes are served app-shell.html, which never references this file; a
+  // stale service-worker copy of the old shared index.html is caught here too.
+  var PUBLIC_PAGES = [
+    '/',
+    '/pricing',
+    '/cite',
+    '/colophon',
+    '/accessibility-statement',
+    '/press',
+    '/trust',
+    '/trust/ai',
+    '/for-teams',
+    '/for-institutions',
+    '/methodology',
+    '/customers',
+    '/changelog',
+    '/vs',
+    '/subscribe',
+    '/pilot',
+    '/terms',
+    '/privacy',
+    '/cookies',
+    '/guide',
+    '/training',
+    '/course',
+  ];
+  var PUBLIC_SECTIONS = ['/methodology/', '/vs/'];
+
+  function isPublicPage(pathname) {
+    var path = String(pathname || '').replace(/\/+$/, '') || '/';
+    return (
+      PUBLIC_PAGES.indexOf(path) !== -1 ||
+      PUBLIC_SECTIONS.some(function (section) {
+        return path.indexOf(section) === 0;
+      })
+    );
+  }
+
+  if (!isPublicPage(window.location.pathname)) {
+    // The next page can read this address as its referrer. Send the site name only.
+    var referrerPolicy = document.createElement('meta');
+    referrerPolicy.name = 'referrer';
+    referrerPolicy.content = 'strict-origin';
+    document.head.appendChild(referrerPolicy);
+    // The app's own banner: it covers error reporting and has no tag code.
+    var appBanner = document.createElement('script');
+    appBanner.src = '/cookie-consent-app.js';
+    document.head.appendChild(appBanner);
     return;
   }
+
+  // A loaded tag cannot be unloaded, so moving from a public page to a private
+  // one is always a full page load. The private page then starts without tags.
+  function privateTarget(href) {
+    var target = new URL(href, window.location.href);
+    if (target.origin !== window.location.origin) return null;
+    return isPublicPage(target.pathname) ? null : target.href;
+  }
+
+  window.addEventListener(
+    'click',
+    function (event) {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var link = event.target && event.target.closest && event.target.closest('a[href]');
+      if (!link || typeof link.href !== 'string' || link.hasAttribute('download')) return;
+      if (link.target && link.target !== '_self') return;
+      var href = privateTarget(link.href);
+      if (!href) return;
+      event.preventDefault();
+      window.location.assign(href);
+    },
+    true,
+  );
+
+  // Moves made in code: the address never changes inside this document.
+  var leaving = null;
+  ['pushState', 'replaceState'].forEach(function (method) {
+    var original = window.history[method];
+    window.history[method] = function (state, unused, url) {
+      var href = url === undefined || url === null ? null : privateTarget(url);
+      if (!href) return original.call(this, state, unused, url);
+      if (leaving && leaving.href === href) return undefined;
+      var how = leaving ? leaving.how : method === 'pushState' ? 'assign' : 'replace';
+      leaving = { how: how, href: href };
+      window.location[how](href);
+      return undefined;
+    };
+  });
+
+  // Back to a page that was left halfway through a move: start it again.
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted && leaving) window.location.reload();
+  });
 
   // Default consent state — deny all until user accepts
   window.dataLayer = window.dataLayer || [];
