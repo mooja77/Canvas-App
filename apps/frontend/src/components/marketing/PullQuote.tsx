@@ -27,7 +27,7 @@ export default function PullQuote({ children, attribution, className = '' }: Pul
         </p>
         {attribution && (
           <figcaption className="mt-4 text-sm font-medium uppercase tracking-[0.06em] text-gray-500 dark:text-gray-400">
-            — {attribution}
+            {attribution}
           </figcaption>
         )}
       </blockquote>
