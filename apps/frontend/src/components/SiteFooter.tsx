@@ -4,6 +4,7 @@ import { useAuthStore } from '../stores/authStore';
 import StudioCredit from './marketing/StudioCredit';
 import StatusIndicator from './marketing/StatusIndicator';
 import ThemeToggle from './marketing/ThemeToggle';
+import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
 
 /**
  * Shared footer used across the marketing surface.
@@ -23,6 +24,7 @@ export default function SiteFooter() {
   const { t } = useTranslation();
   const authenticated = useAuthStore((s) => s.authenticated);
   const tapTarget44Enabled = import.meta.env.VITE_FOOTER_THEME_44PX_ENABLED === 'true';
+  const qcWalkEase = isQcWalkEaseEnabled();
   const listClass = tapTarget44Enabled ? 'space-y-0 text-sm' : 'space-y-2 text-sm';
   const linkClass = tapTarget44Enabled
     ? 'inline-flex min-h-[44px] min-w-[44px] items-center text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
@@ -41,7 +43,7 @@ export default function SiteFooter() {
           <ul className={listClass}>
             <li>
               <Link to="/training" className={linkClass}>
-                Training centre
+                {qcWalkEase ? 'Training center' : 'Training centre'}
               </Link>
             </li>
             <li>

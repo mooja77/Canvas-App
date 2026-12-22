@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../utils/analytics';
+import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
 import PageShell from '../components/marketing/PageShell';
 import DisplayHeading from '../components/marketing/DisplayHeading';
 import FAQ from '../components/marketing/FAQ';
@@ -26,6 +27,7 @@ export default function LandingPage() {
     trackEvent('marketing_page_viewed', { page: '/' });
   }, []);
 
+  const qcWalkEase = isQcWalkEaseEnabled();
   const handleStartFree = (location: string) => {
     trackEvent('cta_clicked', { cta_label: 'Start free', location, target_route: '/login' });
     trackEvent('signup_started', { source_page: '/', plan: 'free' });
@@ -104,7 +106,11 @@ export default function LandingPage() {
             id="hero-canvas-caption"
             className="px-2 pt-3 pb-1 text-xs sm:text-sm text-gray-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
           >
-            <span>Real QualCanvas workspace opened on a synthetic primary care triage study (P01 to P03).</span>
+            <span>
+              {qcWalkEase
+                ? 'Real QualCanvas workspace shown with a sample primary care triage study (P01 to P03).'
+                : 'Real QualCanvas workspace opened on a synthetic primary care triage study (P01 to P03).'}
+            </span>
             <span className="text-gray-400">Transcripts, codes, memos, and live charts on one board.</span>
           </figcaption>
         </figure>
@@ -380,7 +386,9 @@ export default function LandingPage() {
               iconPath:
                 'M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25',
               title: 'PhD and Master’s students',
-              body: 'Code dissertation interviews in any browser without buying a desktop licence or fighting lab machines. Student plan is $5 a month with a verified academic email.',
+              body: qcWalkEase
+                ? 'Code dissertation interviews in any browser without buying a desktop license or fighting lab machines. Student plan is $5 a month with a verified academic email.'
+                : 'Code dissertation interviews in any browser without buying a desktop licence or fighting lab machines. Student plan is $5 a month with a verified academic email.',
             },
             {
               iconPath:

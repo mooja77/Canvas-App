@@ -5,6 +5,7 @@ import { useAuthStore } from '../stores/authStore';
 import { authApi } from '../services/api';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../utils/analytics';
+import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
 import toast from 'react-hot-toast';
 
 declare global {
@@ -80,6 +81,7 @@ export default function LoginPage() {
   const loginTabRef = useRef<HTMLButtonElement>(null);
   const registerTabRef = useRef<HTMLButtonElement>(null);
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const qcWalkEase = isQcWalkEaseEnabled();
 
   const selectAuthMode = useCallback((nextMode: 'login' | 'register', moveFocus = false) => {
     setMode(nextMode);
@@ -366,7 +368,14 @@ export default function LoginPage() {
           {/* Google Sign-In */}
           {googleClientId && (
             <div className="mb-6">
-              <div ref={googleButtonRef} className="flex min-h-11 w-full justify-center" />
+              <div
+                ref={googleButtonRef}
+                className={
+                  qcWalkEase
+                    ? 'flex min-h-[44px] w-full items-center justify-center [&_iframe]:!h-[44px] [&_iframe]:!min-h-[44px]'
+                    : 'flex min-h-11 w-full justify-center'
+                }
+              />
               {googleStatus !== 'ready' && (
                 <p role="status" className="mt-2 text-center text-xs text-gray-600 dark:text-gray-300">
                   {googleStatus === 'loading'
@@ -566,6 +575,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 12 characters"
                     autoComplete="new-password"
+                    aria-describedby={qcWalkEase ? 'register-password-rule' : undefined}
                     className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent pr-12"
                   />
                   <button
@@ -594,6 +604,11 @@ export default function LoginPage() {
                     )}
                   </button>
                 </div>
+                {qcWalkEase && (
+                  <p id="register-password-rule" className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    Use at least 12 characters.
+                  </p>
+                )}
                 {password && (
                   <div className="mt-2">
                     <div className="h-1.5 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
