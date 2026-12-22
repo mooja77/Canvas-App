@@ -18,12 +18,13 @@ interface FAQProps {
  * docs/refresh/04 §4.9.
  */
 export default function FAQ({ items, className = '' }: FAQProps) {
+  const mobileTouchTargets = import.meta.env.VITE_MOBILE_FAQ_44PX_ENABLED === 'true';
   return (
     <div className={`divide-y divide-gray-200 dark:divide-gray-800 ${className}`}>
       {items.map((item, idx) => (
         <details key={idx} className="group py-2">
           <summary
-            className="
+            className={`
               flex items-start justify-between gap-4
               cursor-pointer list-none
               py-4 px-2
@@ -32,7 +33,7 @@ export default function FAQ({ items, className = '' }: FAQProps) {
               rounded
               hover:bg-gray-50 dark:hover:bg-gray-800/60
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2
-            "
+            ${mobileTouchTargets ? ' min-h-11' : ''}`}
           >
             <span className="flex-1">{item.question}</span>
             <svg
@@ -47,7 +48,11 @@ export default function FAQ({ items, className = '' }: FAQProps) {
             </svg>
           </summary>
           <div className="px-2 pb-4 text-base text-gray-600 dark:text-gray-300 leading-relaxed max-w-3xl">
-            {typeof item.answer === 'string' ? <FaqAnswerText answer={item.answer} /> : item.answer}
+            {typeof item.answer === 'string' ? (
+              <FaqAnswerText answer={item.answer} mobileTouchTargets={mobileTouchTargets} />
+            ) : (
+              item.answer
+            )}
           </div>
         </details>
       ))}
@@ -56,12 +61,14 @@ export default function FAQ({ items, className = '' }: FAQProps) {
 }
 
 /** Renders a string answer, turning `[label](href)` into a link. */
-function FaqAnswerText({ answer }: { answer: string }) {
+function FaqAnswerText({ answer, mobileTouchTargets }: { answer: string; mobileTouchTargets: boolean }) {
   return (
     <>
       {faqParts(answer).map((part, i) => {
         if (!part.href) return <span key={i}>{part.text}</span>;
-        const cls = 'underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white';
+        const cls = `underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white${
+          mobileTouchTargets ? ' inline-flex min-h-11 items-center' : ''
+        }`;
         return part.href.startsWith('/') ? (
           <Link key={i} to={part.href} className={cls}>
             {part.text}
