@@ -1,9 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import TranscriptNode from './TranscriptNode';
 
-const mockSetPendingSelection = vi.fn();
+const { mockSetPendingSelection, viewer } = vi.hoisted(() => ({
+  mockSetPendingSelection: vi.fn(),
+  viewer: { enabled: false },
+}));
 
 vi.mock('@xyflow/react', () => ({
   Handle: () => null,
@@ -32,7 +35,9 @@ vi.mock('../../../stores/canvasStore', () => {
   };
   const state = {
     activeCanvas: {
-      myRole: 'owner',
+      get myRole() {
+        return viewer.enabled ? 'viewer' : 'owner';
+      },
       codings: [],
       transcripts: [transcript],
       questions: [],
@@ -70,30 +75,55 @@ vi.mock('../../../stores/uiStore', () => ({
     selector({ zoomTier: 'full', verifyHighlight: null }),
 }));
 
+function renderTranscript() {
+  render(
+    <MemoryRouter>
+      <TranscriptNode
+        id="transcript-tr-1"
+        type="transcript"
+        selected={false}
+        dragging={false}
+        draggable={true}
+        selectable={true}
+        deletable={true}
+        zIndex={1}
+        isConnectable={true}
+        positionAbsoluteX={0}
+        positionAbsoluteY={0}
+        data={{ transcriptId: 'tr-1', title: 'Participant 1' }}
+      />
+    </MemoryRouter>,
+  );
+}
+
 describe('TranscriptNode keyboard coding (qualcanvas-9)', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  const dialogPrototype = HTMLDialogElement.prototype;
+  const originalShowModal = Object.getOwnPropertyDescriptor(dialogPrototype, 'showModal');
+
+  beforeAll(() => {
+    if (!originalShowModal) {
+      Object.defineProperty(dialogPrototype, 'showModal', {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = true;
+        },
+      });
+    }
+  });
+  afterAll(() => {
+    if (!originalShowModal) Reflect.deleteProperty(dialogPrototype, 'showModal');
   });
 
+  beforeEach(() => {
+    vi.clearAllMocks();
+    viewer.enabled = false;
+    vi.stubEnv('VITE_EASE_QUALCANVAS_01', '');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
   it('lets a keyboard-only user select a passage in the textarea and open QuickCodePopover without a mouse', () => {
-    render(
-      <MemoryRouter>
-        <TranscriptNode
-          id="transcript-tr-1"
-          type="transcript"
-          selected={false}
-          dragging={false}
-          draggable={true}
-          selectable={true}
-          deletable={true}
-          zIndex={1}
-          isConnectable={true}
-          positionAbsoluteX={0}
-          positionAbsoluteY={0}
-          data={{ transcriptId: 'tr-1', title: 'Participant 1' }}
-        />
-      </MemoryRouter>,
-    );
+    renderTranscript();
+    expect(screen.queryByRole('button', { name: 'Code by paragraph' })).not.toBeInTheDocument();
 
     const toggle = screen.getByRole('button', { name: 'Code with keyboard' });
     fireEvent.click(toggle);
@@ -112,5 +142,29 @@ describe('TranscriptNode keyboard coding (qualcanvas-9)', () => {
       endOffset: 25,
       codedText: 'onboarding felt quick',
     });
+  });
+
+  it('opens the existing code chooser with the exact selected paragraph', () => {
+    vi.stubEnv('VITE_EASE_QUALCANVAS_01', 'true');
+    renderTranscript();
+    fireEvent.click(screen.getByRole('button', { name: 'Code by paragraph' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Code this paragraph (1)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a code' }));
+    expect(screen.getByTestId('quick-code-popover')).toHaveTextContent(
+      'The onboarding felt quick and clear for new nurses.',
+    );
+    expect(mockSetPendingSelection).toHaveBeenLastCalledWith({
+      transcriptId: 'tr-1',
+      startOffset: 0,
+      endOffset: 51,
+      codedText: 'The onboarding felt quick and clear for new nurses.',
+    });
+  });
+
+  it('does not offer paragraph coding to viewers', () => {
+    viewer.enabled = true;
+    vi.stubEnv('VITE_EASE_QUALCANVAS_01', 'true');
+    renderTranscript();
+    expect(screen.queryByRole('button', { name: 'Code by paragraph' })).not.toBeInTheDocument();
   });
 });

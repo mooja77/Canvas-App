@@ -57,13 +57,19 @@ export default function Screen1_Personalization({
   // method pre-selects the template. (A third "solo or team?" question was
   // asked and never used, so it is gone.)
   const canContinue = Boolean(method);
+  const interviewFirst = import.meta.env.VITE_EASE_QUALCANVAS_02 === 'true' && Boolean(onPasteTranscript);
+  const PersonalizationFields = interviewFirst ? 'details' : 'div';
 
   return (
-    <div className="w-full max-w-xl">
+    <div className={interviewFirst ? 'mx-auto w-full max-w-xl' : 'w-full max-w-xl'}>
       <div className="text-center mb-6">
-        <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">Let's tailor your workspace</h2>
+        <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
+          {interviewFirst ? 'Start with an interview or file' : "Let's tailor your workspace"}
+        </h2>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Two quick, optional questions: we name your first project and suggest a starting template.
+          {interviewFirst
+            ? 'Use your own text to start, or browse templates for an example.'
+            : 'Two quick, optional questions: we name your first project and suggest a starting template.'}
         </p>
       </div>
 
@@ -87,11 +93,13 @@ export default function Screen1_Personalization({
           }`}
         >
           <label htmlFor="onboarding-paste" className="block text-sm font-semibold text-gray-900 dark:text-white mb-1">
-            Have a transcript ready? Paste it and start coding
+            {interviewFirst ? 'Paste your interview' : 'Have a transcript ready? Paste it and start coding'}
           </label>
-          <p className="mb-2 text-sm text-gray-600 dark:text-gray-300">
-            No template, method or AI key needed. Highlight a sentence next and choose a code.
-          </p>
+          {!interviewFirst && (
+            <p className="mb-2 text-sm text-gray-600 dark:text-gray-300">
+              No template, method or AI key needed. Highlight a sentence next and choose a code.
+            </p>
+          )}
           <textarea
             id="onboarding-paste"
             rows={5}
@@ -113,7 +121,7 @@ export default function Screen1_Personalization({
                   pasting ? 'pointer-events-none opacity-50' : ''
                 }`}
               >
-                Choose a transcript file
+                {interviewFirst ? 'Choose a file' : 'Choose a transcript file'}
                 <input
                   id="onboarding-file"
                   type="file"
@@ -145,13 +153,18 @@ export default function Screen1_Personalization({
               }}
               className="btn-primary min-h-11 px-4 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {pasting ? 'Opening…' : 'Start coding this transcript'}
+              {pasting ? 'Opening…' : interviewFirst ? 'Open interview and add a code' : 'Start coding this transcript'}
             </button>
           </div>
         </div>
       )}
 
-      <div className="space-y-5">
+      <PersonalizationFields className="space-y-5">
+        {interviewFirst && (
+          <summary className="min-h-11 cursor-pointer rounded-lg border border-gray-200 px-3 py-3 text-sm font-medium text-gray-700 dark:border-gray-700 dark:text-gray-200">
+            Personalize my workspace
+          </summary>
+        )}
         <div>
           <label
             htmlFor="onboarding-topic"
@@ -185,6 +198,7 @@ export default function Screen1_Personalization({
               <button
                 key={m.id}
                 type="button"
+                aria-pressed={interviewFirst ? method === m.id : undefined}
                 onClick={() => setMethod(m.id)}
                 className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                   method === m.id
@@ -197,7 +211,7 @@ export default function Screen1_Personalization({
             ))}
           </div>
         </div>
-      </div>
+      </PersonalizationFields>
 
       <div className="flex items-center justify-between mt-7">
         <button
@@ -208,15 +222,19 @@ export default function Screen1_Personalization({
           }}
           className="inline-flex min-h-11 items-center text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
         >
-          Skip — I'll set up later
+          {interviewFirst ? 'Set up later' : "Skip — I'll set up later"}
         </button>
         <button
           type="button"
           disabled={!canContinue}
           onClick={() => onContinue({ researchTopic: topic.trim(), method })}
-          className="btn-primary min-h-11 px-5 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          className={
+            interviewFirst
+              ? 'min-h-11 rounded-lg border border-brand-300 px-4 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-700 dark:text-brand-200 dark:hover:bg-brand-900/20'
+              : 'btn-primary min-h-11 px-5 py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed'
+          }
         >
-          Continue
+          {interviewFirst ? 'Browse templates' : 'Continue'}
         </button>
       </div>
     </div>
