@@ -71,8 +71,8 @@ export default function SupportPage() {
               . We reply within two business days.
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              The chat is only available on this page and on your account page, so it never sits beside your transcripts.
-              Please do not paste participant data or transcript text into the chat or an email.
+              The chat is only available on this page and on your account page, so it never sits beside your
+              transcripts. Please do not paste participant data or transcript text into the chat or an email.
             </p>
             <p className="mt-6 text-sm">
               <Link to="/guide" className="text-brand-600 dark:text-brand-400 hover:underline">
