@@ -85,6 +85,7 @@ export default function TeamPage() {
   const [removing, setRemoving] = useState(false);
   const [actionNotice, setActionNotice] = useState('');
   const { plan, userId } = useAuthStore();
+  const plainFirstRunUx = import.meta.env.VITE_TEAM_FIRST_RUN_PLAIN_UX === 'true';
   const actionLock = useRef(false);
   const mounted = useRef(true);
   const readVersion = useRef(0);
@@ -323,7 +324,14 @@ export default function TeamPage() {
     <main className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-2xl mx-auto px-4 py-12">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Team</h1>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Team</h1>
+            {plainFirstRunUx && (
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                Add colleagues to share projects and code interviews together.
+              </p>
+            )}
+          </div>
           <div className="flex items-center gap-4">
             <NeedHelpLink />
             <Link to="/canvas" className="text-sm text-brand-600 dark:text-brand-400 hover:underline">
@@ -356,16 +364,18 @@ export default function TeamPage() {
                   />
                 </svg>
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                  Team features require a Team plan
+                  {plainFirstRunUx ? 'Work on the same project together' : 'Team features require a Team plan'}
                 </h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 max-w-sm mx-auto">
-                  Team plans unlock multi-coder canvases, intercoder reliability, and real-time collaboration.
+                  {plainFirstRunUx
+                    ? 'Switch to the Team plan to invite colleagues, code the same interviews, and compare where you agree.'
+                    : 'Team plans unlock multi-coder canvases, intercoder reliability, and real-time collaboration.'}
                 </p>
                 <Link
                   to="/pricing"
                   className="inline-block px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors text-sm"
                 >
-                  Upgrade to Team
+                  {plainFirstRunUx ? 'See Team plan options' : 'Upgrade to Team'}
                 </Link>
               </div>
             </div>
@@ -373,10 +383,12 @@ export default function TeamPage() {
             <div className="space-y-4">
               <div className="bg-white dark:bg-gray-800 rounded-xl ring-1 ring-gray-200 dark:ring-gray-700 p-6">
                 <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-1">
-                  Set up your team in 3 steps
+                  {plainFirstRunUx ? 'Create your team' : 'Set up your team in 3 steps'}
                 </h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mb-5">
-                  You'll do this once. Members can then collaborate on any canvas you share.
+                  {plainFirstRunUx
+                    ? 'Start by giving your team a name. Next, add colleagues by email and share a project.'
+                    : "You'll do this once. Members can then collaborate on any canvas you share."}
                 </p>
                 <ol className="space-y-4">
                   <li className="flex gap-3">
@@ -409,7 +421,7 @@ export default function TeamPage() {
                           disabled={busy || !teamName.trim()}
                           className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg transition-colors text-sm disabled:opacity-50"
                         >
-                          {creating ? 'Creating...' : 'Create Team'}
+                          {creating ? 'Creating...' : plainFirstRunUx ? 'Create team' : 'Create Team'}
                         </button>
                       </div>
                     </div>
