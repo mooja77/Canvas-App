@@ -21,6 +21,7 @@ const { mockPrisma } = vi.hoisted(() => ({
     canvasComputedNode: { count: vi.fn(), groupBy: vi.fn() },
     aiUsage: { groupBy: vi.fn(), aggregate: vi.fn() },
     auditLog: { groupBy: vi.fn() },
+    $queryRaw: vi.fn(),
   },
 }));
 
@@ -78,6 +79,7 @@ describe('GET /admin/usage - real-user exclusion on every aggregate', () => {
     mockPrisma.aiUsage.groupBy.mockResolvedValue([]);
     mockPrisma.aiUsage.aggregate.mockResolvedValue({ _sum: { costCents: 0, inputTokens: 0, outputTokens: 0 } });
     mockPrisma.auditLog.groupBy.mockResolvedValue([]);
+    mockPrisma.$queryRaw.mockResolvedValue([]);
   });
 
   const getUsage = () => request(makeApp()).get('/admin/usage?period=30d').set('x-admin-key', 'usage-admin-key');
@@ -146,6 +148,29 @@ describe('GET /admin/usage - real-user exclusion on every aggregate', () => {
     // Content totals.
     expect(whereOf(mockPrisma.canvasTranscript.count)).toMatchObject(ownTranscript);
     expect(whereOf(mockPrisma.canvasTextCoding.count)).toMatchObject(ownCoding);
+  });
+
+  it('sends real people, their visits and what they created under the names the command centre reads', async () => {
+    mockPrisma.$queryRaw.mockResolvedValue([
+      { actorId: REAL_USER, days: 4 },
+      { actorId: 'fixture-1', days: 30 },
+      { actorId: 'deleted-user', days: 9 },
+    ]);
+    mockPrisma.codingCanvas.count.mockResolvedValue(2);
+    mockPrisma.canvasTranscript.count.mockResolvedValue(3);
+    mockPrisma.canvasTextCoding.count.mockResolvedValue(10);
+    mockPrisma.canvasComputedNode.groupBy.mockResolvedValue([
+      { nodeType: 'wordcloud', _count: { id: 1 } },
+      { nodeType: 'stats', _count: { id: 2 } },
+    ]);
+
+    const { data } = (await getUsage()).body;
+    expect(data).toMatchObject({ activeUsers: 1, totalSessions: 4, totalActions: 18 });
+    expect(data.featureBreakdown).toContainEqual({ feature: 'analyses', uses: 3 });
+    for (const metric of ['activeUsers', 'totalSessions', 'totalActions', 'featureBreakdown']) {
+      expect(data.coverage[metric].status).toBe('partial');
+      expect(data.coverage[metric].limitations.length).toBeGreaterThan(0);
+    }
   });
 
   it('still credits an unattributed coding to the canvas owner', async () => {

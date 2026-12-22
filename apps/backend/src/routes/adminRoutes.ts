@@ -700,6 +700,36 @@ adminRoutes.get('/activity', async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * How each figure is counted. The command centre shows the limitations word
+ * for word, so only change them together with its list.
+ */
+function usageCoverage() {
+  const partCounted = (source: string, definition: string, limitations: string[]) => ({
+    status: 'partial' as const,
+    evidenceSources: [source],
+    definition,
+    earliestTrustworthyCoverageDate: null,
+    limitations: [
+      ...limitations,
+      'People who use an access code instead of an account are not counted.',
+      'Our own and test accounts are left out by their email address, so one we do not recognise can still be counted.',
+    ],
+  });
+  const closed = 'Accounts that have been closed or deleted are not counted.';
+  const deleted = 'Work on records that were later deleted is not counted.';
+  const created = 'Canvases, transcripts, codings and analyses created in this period.';
+  return {
+    activeUsers: partCounted('AuditLog', 'People who used the app while signed in, each counted once.', [closed]),
+    totalSessions: partCounted('AuditLog', 'One visit is one person using the app on one day (UTC).', [
+      'A second visit by the same person on the same day is not counted separately.',
+      closed,
+    ]),
+    totalActions: partCounted('Study records', created, [deleted]),
+    featureBreakdown: partCounted('Study records', created, [deleted]),
+  };
+}
+
 // ─── GET /usage — Aggregate usage analytics ───
 adminRoutes.get('/usage', async (req: Request, res: Response) => {
   try {
@@ -824,6 +854,25 @@ adminRoutes.get('/usage', async (req: Request, res: Response) => {
     ]);
 
     const activeUsers = activeCanvasUsers.length;
+
+    // People who used the app, and the days each of them used it. Every
+    // signed-in request leaves an audit row with the person and the time.
+    // Filtered here, not in SQL, so the one real-user rule applies.
+    const realUserIdSet = new Set(realUserIds);
+    const personDays = await prisma.$queryRaw<Array<{ actorId: string; days: number }>>`
+      SELECT "actorId", COUNT(DISTINCT date_trunc('day', "timestamp"))::int AS days
+      FROM "AuditLog"
+      WHERE "timestamp" >= ${since} AND "actorType" = 'user' AND "actorId" IS NOT NULL
+        AND ("statusCode" IS NULL OR "statusCode" < 400)
+      GROUP BY "actorId"`;
+    const realPersonDays = personDays.filter((row) => realUserIdSet.has(row.actorId));
+    const analysesCreated = computedByType.reduce((sum, row) => sum + row._count.id, 0);
+    const createdByFeature = [
+      { feature: 'canvases', uses: totalCanvasesCreated },
+      { feature: 'transcripts', uses: totalTranscriptsCreated },
+      { feature: 'codings', uses: totalCodingsCreated },
+      { feature: 'analyses', uses: analysesCreated },
+    ];
     const activation = buildActivationFunnel(cohortUsers, {
       canvas: canvasMilestones,
       transcript: transcriptMilestones.map((row) => ({ userId: row.canvas.userId, createdAt: row.createdAt })),
@@ -858,6 +907,12 @@ adminRoutes.get('/usage', async (req: Request, res: Response) => {
       data: {
         period: `${days}d`,
         since: since.toISOString(),
+        // The three figures the command centre reads, with how each is counted.
+        activeUsers: realPersonDays.length,
+        totalSessions: realPersonDays.reduce((sum, row) => sum + Number(row.days), 0),
+        totalActions: createdByFeature.reduce((sum, row) => sum + row.uses, 0),
+        featureBreakdown: createdByFeature,
+        coverage: usageCoverage(),
         users: {
           newSignups: cohortUsers.length,
           activeUsers,
