@@ -11,6 +11,7 @@ import {
 } from '../data/trainingVideos';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../utils/analytics';
+import { isQcWalkFixEnabled } from '../utils/qcWalkFix';
 
 const learningPath = firstProjectLearningPath.map((id) => {
   const video = trainingVideos.find((candidate) => candidate.id === id);
@@ -47,7 +48,8 @@ const audienceRoutes = [
 ] as const;
 
 export function TrainingPage() {
-  const mobileTouchTargets = import.meta.env.VITE_MOBILE_TRAINING_44PX_ENABLED === 'true';
+  const walkFix = isQcWalkFixEnabled();
+  const mobileTouchTargets = import.meta.env.VITE_MOBILE_TRAINING_44PX_ENABLED === 'true' || walkFix;
   const [query, setQuery] = useState('');
   const filteredVideos = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -59,7 +61,9 @@ export function TrainingPage() {
     );
   }, [query]);
   usePageMeta(
-    'QualCanvas Training Centre — Short Qualitative Research Tutorials',
+    walkFix
+      ? 'QualCanvas Training Center | Short Qualitative Research Tutorials'
+      : 'QualCanvas Training Centre — Short Qualitative Research Tutorials',
     'Learn QualCanvas with focused videos for first projects, transcripts, survey data, cases, analysis, repositories, collaboration, privacy, export and applied research.',
   );
 
@@ -76,7 +80,7 @@ export function TrainingPage() {
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
             <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
-              QualCanvas training centre
+              {walkFix ? 'QualCanvas training center' : 'QualCanvas training centre'}
             </p>
             <h1 id="training-heading" className="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
               Learn one research outcome at a time.

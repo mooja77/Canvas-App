@@ -21,6 +21,9 @@ RUN npm run build -w shared
 FROM build-shared AS build-frontend
 WORKDIR /app
 
+ARG VITE_QC_WALK_FIX_ENABLED=""
+ENV VITE_QC_WALK_FIX_ENABLED=${VITE_QC_WALK_FIX_ENABLED}
+
 COPY apps/frontend/ apps/frontend/
 RUN npm run build -w apps/frontend
 

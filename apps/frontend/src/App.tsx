@@ -9,6 +9,7 @@ import RouteErrorFallback from './components/RouteErrorFallback';
 import { useAuthStore } from './stores/authStore';
 import { lazyRoute } from './utils/lazyRoute';
 import { currentShell, shellForRoute, shellMismatchTarget } from './utils/appShell';
+import { isQcWalkFixEnabled } from './utils/qcWalkFix';
 
 const ForgotPasswordPage = lazyRoute(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazyRoute(() => import('./pages/ResetPasswordPage'));
@@ -50,7 +51,35 @@ const SupportPage = lazyRoute(() => import('./pages/SupportPage'));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const authenticated = useAuthStore((s) => s.authenticated);
-  if (!authenticated) return <Navigate to="/login" replace />;
+  const walkFix = isQcWalkFixEnabled();
+  const needsShellSwap = walkFix && !authenticated && currentShell() !== shellForRoute('/login');
+
+  useEffect(() => {
+    if (needsShellSwap) {
+      window.location.replace('/login');
+    }
+  }, [needsShellSwap]);
+
+  if (!authenticated) {
+    if (needsShellSwap) {
+      return (
+        <main className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
+          <div className="max-w-sm text-center space-y-4">
+            <p role="status" className="text-base font-medium">
+              Taking you to sign in…
+            </p>
+            <a
+              href="/login"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+            >
+              Sign in
+            </a>
+          </div>
+        </main>
+      );
+    }
+    return <Navigate to="/login" replace />;
+  }
   return <>{children}</>;
 }
 
@@ -93,6 +122,24 @@ function ShellGuard({ children }: { children: ReactNode }) {
   }, [mismatch, pathname, search, hash, href]);
 
   if (!mismatch) return children;
+  if (isQcWalkFixEnabled()) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
+        <div className="max-w-md text-center space-y-4">
+          <p role="status" className="text-base font-medium">
+            Opening this page safely. If it doesn&apos;t open, reload it.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+          >
+            Reload this page
+          </button>
+        </div>
+      </main>
+    );
+  }
   return (
     <main className="mx-auto max-w-md p-6">
       <p role="status">Opening this page safely. If it doesn't open, reload it.</p>
@@ -104,6 +151,16 @@ function ShellGuard({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  const walkFix = isQcWalkFixEnabled();
+
+  useEffect(() => {
+    if (!walkFix) return;
+    document.documentElement.dataset.qcWalkFix = 'true';
+    return () => {
+      delete document.documentElement.dataset.qcWalkFix;
+    };
+  }, [walkFix]);
+
   return (
     <ErrorBoundary>
       <BrowserRouter>
@@ -125,6 +182,22 @@ export default function App() {
                   catches in-app navigation and any host that is not Cloudflare. */}
                 <Route path="/register" element={<Navigate to="/login?mode=register" replace />} />
                 <Route path="/signup" element={<Navigate to="/login?mode=register" replace />} />
+                {walkFix && (
+                  <>
+                    <Route path="/signin" element={<Navigate to="/login" replace />} />
+                    <Route path="/sign-in" element={<Navigate to="/login" replace />} />
+                    <Route path="/sign-up" element={<Navigate to="/login?mode=register" replace />} />
+                    <Route path="/help" element={<Navigate to="/support" replace />} />
+                    <Route path="/contact" element={<Navigate to="/support" replace />} />
+                    <Route path="/Support" element={<Navigate to="/support" replace />} />
+                    <Route path="/Forgot-Password" element={<Navigate to="/forgot-password" replace />} />
+                    <Route path="/features" element={<Navigate to="/" replace />} />
+                    <Route path="/app" element={<Navigate to="/canvas" replace />} />
+                    <Route path="/dashboard" element={<Navigate to="/canvas" replace />} />
+                    <Route path="/billing" element={<Navigate to="/account" replace />} />
+                    <Route path="/settings" element={<Navigate to="/account" replace />} />
+                  </>
+                )}
                 <Route path="/pricing" element={<PricingPage />} />
                 <Route path="/cite" element={<CitePage />} />
                 <Route path="/colophon" element={<ColophonPage />} />
