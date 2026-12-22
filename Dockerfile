@@ -21,6 +21,9 @@ RUN npm run build -w shared
 FROM build-shared AS build-frontend
 WORKDIR /app
 
+ARG VITE_VIDEO_PAUSE_TOP_RIGHT_ENABLED=""
+ENV VITE_VIDEO_PAUSE_TOP_RIGHT_ENABLED=${VITE_VIDEO_PAUSE_TOP_RIGHT_ENABLED}
+
 COPY apps/frontend/ apps/frontend/
 RUN npm run build -w apps/frontend
 
