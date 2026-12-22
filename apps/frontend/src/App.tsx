@@ -9,7 +9,7 @@ import RouteErrorFallback from './components/RouteErrorFallback';
 import { useAuthStore } from './stores/authStore';
 import { lazyRoute } from './utils/lazyRoute';
 import { currentShell, shellForRoute, shellMismatchTarget } from './utils/appShell';
-import { isQcWalkFixEnabled } from './utils/qcWalkFix';
+import { isQcWalkFixEnabled, loginUrlWithNext } from './utils/qcWalkFix';
 
 const ForgotPasswordPage = lazyRoute(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazyRoute(() => import('./pages/ResetPasswordPage'));
@@ -51,14 +51,16 @@ const SupportPage = lazyRoute(() => import('./pages/SupportPage'));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const authenticated = useAuthStore((s) => s.authenticated);
+  const { pathname, search, hash } = useLocation();
   const walkFix = isQcWalkFixEnabled();
+  const loginHref = walkFix ? loginUrlWithNext(pathname, search, hash) : '/login';
   const needsShellSwap = walkFix && !authenticated && currentShell() !== shellForRoute('/login');
 
   useEffect(() => {
     if (needsShellSwap) {
-      window.location.replace('/login');
+      window.location.replace(loginHref);
     }
-  }, [needsShellSwap]);
+  }, [needsShellSwap, loginHref]);
 
   if (!authenticated) {
     if (needsShellSwap) {
@@ -69,7 +71,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
               Taking you to sign in…
             </p>
             <a
-              href="/login"
+              href={loginHref}
               className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
             >
               Sign in
@@ -78,7 +80,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
         </main>
       );
     }
-    return <Navigate to="/login" replace />;
+    return <Navigate to={loginHref} replace />;
   }
   return <>{children}</>;
 }
@@ -189,9 +191,9 @@ export default function App() {
                     <Route path="/sign-up" element={<Navigate to="/login?mode=register" replace />} />
                     <Route path="/help" element={<Navigate to="/support" replace />} />
                     <Route path="/contact" element={<Navigate to="/support" replace />} />
-                    <Route path="/Support" element={<Navigate to="/support" replace />} />
-                    <Route path="/Forgot-Password" element={<Navigate to="/forgot-password" replace />} />
-                    <Route path="/features" element={<Navigate to="/" replace />} />
+                    <Route caseSensitive path="/Support" element={<Navigate to="/support" replace />} />
+                    <Route caseSensitive path="/Forgot-Password" element={<Navigate to="/forgot-password" replace />} />
+                    <Route path="/features" element={<Navigate to="/guide" replace />} />
                     <Route path="/app" element={<Navigate to="/canvas" replace />} />
                     <Route path="/dashboard" element={<Navigate to="/canvas" replace />} />
                     <Route path="/billing" element={<Navigate to="/account" replace />} />

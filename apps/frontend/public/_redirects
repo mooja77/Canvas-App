@@ -3,6 +3,17 @@
 # actual registration view at /login?mode=register.
 /register /login?mode=register 301
 /signup /login?mode=register 301
+/signin /login 301
+/sign-in /login 301
+/sign-up /login?mode=register 301
+/help /support 301
+/contact /support 301
+/Support /support 301
+/Forgot-Password /forgot-password 301
+/app /canvas 302
+/dashboard /canvas 302
+/billing /account 302
+/settings /account 302
 # Retired static marketing pages (2026-09-06): their claims were never put
 # through the claim-safety review and each has a maintained SPA equivalent.
 /features /guide 301
