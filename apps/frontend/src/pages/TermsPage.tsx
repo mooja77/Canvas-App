@@ -3,10 +3,18 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export default function TermsPage() {
   usePageMeta('Terms of Service — QualCanvas', 'QualCanvas terms of service for qualitative research platform users.');
+  const legal44px = import.meta.env.VITE_LEGAL_PAGES_44PX_ENABLED === 'true';
   return (
     <main className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-3xl mx-auto px-4 py-16">
-        <Link to="/" className="text-sm text-brand-600 dark:text-brand-400 hover:underline mb-8 inline-block">
+        <Link
+          to="/"
+          className={
+            legal44px
+              ? 'text-sm text-brand-600 dark:text-brand-400 hover:underline mb-8 min-h-11 min-w-11 inline-flex items-center'
+              : 'text-sm text-brand-600 dark:text-brand-400 hover:underline mb-8 inline-block'
+          }
+        >
           &larr; Back to home
         </Link>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">Terms of Service</h1>

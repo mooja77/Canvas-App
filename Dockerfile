@@ -21,6 +21,9 @@ RUN npm run build -w shared
 FROM build-shared AS build-frontend
 WORKDIR /app
 
+ARG VITE_LEGAL_PAGES_44PX_ENABLED=""
+ENV VITE_LEGAL_PAGES_44PX_ENABLED=${VITE_LEGAL_PAGES_44PX_ENABLED}
+
 COPY apps/frontend/ apps/frontend/
 RUN npm run build -w apps/frontend
 

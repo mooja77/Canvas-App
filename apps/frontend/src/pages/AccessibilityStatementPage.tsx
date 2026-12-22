@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../utils/analytics';
 import PageShell from '../components/marketing/PageShell';
@@ -24,9 +25,19 @@ export default function AccessibilityStatementPage() {
     trackEvent('marketing_page_viewed', { page: '/accessibility-statement' });
   }, []);
 
+  const legal44px = import.meta.env.VITE_LEGAL_PAGES_44PX_ENABLED === 'true';
+
   return (
     <PageShell>
       <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-24">
+        {legal44px && (
+          <Link
+            to="/"
+            className="text-sm text-brand-600 dark:text-brand-400 hover:underline mb-4 min-h-11 min-w-11 inline-flex items-center"
+          >
+            &larr; Back to home
+          </Link>
+        )}
         <HairlineRule className="mb-6" />
         <Eyebrow className="mb-3">Accessibility statement</Eyebrow>
         <DisplayHeading as="h1" size="md" className="mb-10">
@@ -110,7 +121,11 @@ export default function AccessibilityStatementPage() {
           <p>
             Email:{' '}
             <a
-              className="underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white"
+              className={
+                legal44px
+                  ? 'underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white min-h-11 inline-flex items-center'
+                  : 'underline decoration-ochre-500 underline-offset-2 hover:text-gray-900 dark:hover:text-white'
+              }
               href="mailto:accessibility@qualcanvas.com"
             >
               accessibility@qualcanvas.com

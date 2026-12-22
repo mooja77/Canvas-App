@@ -9,21 +9,51 @@ import { usePageMeta } from '../hooks/usePageMeta';
 export default function CookiePolicyPage() {
   usePageMeta('Cookie Policy — QualCanvas', 'The cookies QualCanvas sets, why we set them, and how to opt out.');
 
+  const legal44px = import.meta.env.VITE_LEGAL_PAGES_44PX_ENABLED === 'true';
+
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200">
       <header className="border-b border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-gray-900/95 backdrop-blur">
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/" className="text-sm font-medium text-brand-600 hover:underline">
+          <Link
+            to="/"
+            className={
+              legal44px
+                ? 'text-sm font-medium text-brand-600 hover:underline min-h-11 inline-flex items-center'
+                : 'text-sm font-medium text-brand-600 hover:underline'
+            }
+          >
             ← QualCanvas
           </Link>
-          <nav className="text-xs text-gray-500 space-x-4">
-            <Link to="/trust" className="underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300">
+          <nav className={legal44px ? 'text-xs text-gray-500 flex items-center gap-1' : 'text-xs text-gray-500 space-x-4'}>
+            <Link
+              to="/trust"
+              className={
+                legal44px
+                  ? 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300 min-h-11 inline-flex items-center px-2'
+                  : 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+              }
+            >
               Trust
             </Link>
-            <Link to="/privacy" className="underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300">
+            <Link
+              to="/privacy"
+              className={
+                legal44px
+                  ? 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300 min-h-11 inline-flex items-center px-2'
+                  : 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+              }
+            >
               Privacy
             </Link>
-            <Link to="/terms" className="underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300">
+            <Link
+              to="/terms"
+              className={
+                legal44px
+                  ? 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300 min-h-11 inline-flex items-center px-2'
+                  : 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+              }
+            >
               Terms
             </Link>
           </nav>
@@ -32,6 +62,16 @@ export default function CookiePolicyPage() {
 
       <main className="max-w-3xl mx-auto px-6 py-10 prose prose-sm dark:prose-invert">
         <h1 className="text-3xl font-semibold mt-0">Cookie Policy</h1>
+        {legal44px && (
+          <p
+            data-testid="cookies-summary"
+            className="not-prose mb-6 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 p-4 text-sm text-gray-800 dark:text-gray-200 leading-relaxed"
+          >
+            Strictly necessary cookies keep your session signed in and remember your choices. Optional analytics and
+            conversion tags only load on public marketing pages after you accept the cookie banner, and never inside the
+            signed-in app.
+          </p>
+        )}
         <p className="text-gray-500 dark:text-gray-400">
           QualCanvas uses a small number of cookies plus browser local-storage. This page lists each one.
         </p>
@@ -134,7 +174,11 @@ export default function CookiePolicyPage() {
         <h2>Managing cookies</h2>
         <button
           type="button"
-          className="not-prose mb-4 rounded-lg border border-brand-300 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-300 dark:hover:bg-brand-950/30"
+          className={
+            legal44px
+              ? 'not-prose mb-4 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-brand-300 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-300 dark:hover:bg-brand-950/30'
+              : 'not-prose mb-4 rounded-lg border border-brand-300 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-300 dark:hover:bg-brand-950/30'
+          }
           onClick={() => window.dispatchEvent(new Event('qualcanvas:open-cookie-preferences'))}
         >
           Cookie settings
