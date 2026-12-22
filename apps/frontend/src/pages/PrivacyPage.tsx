@@ -15,27 +15,67 @@ export default function PrivacyPage() {
     'Privacy Policy — QualCanvas',
     'How QualCanvas collects, uses, and protects researcher data, including data-subject rights and transfers.',
   );
+  const legal44px = import.meta.env.VITE_LEGAL_PAGES_44PX_ENABLED === 'true';
   return (
     <main className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-3xl mx-auto px-4 py-12">
-        <Link to="/" className="text-sm text-brand-600 dark:text-brand-400 hover:underline mb-6 inline-block">
+        <Link
+          to="/"
+          className={
+            legal44px
+              ? 'text-sm text-brand-600 dark:text-brand-400 hover:underline mb-6 min-h-11 min-w-11 inline-flex items-center'
+              : 'text-sm text-brand-600 dark:text-brand-400 hover:underline mb-6 inline-block'
+          }
+        >
           &larr; Back to home
         </Link>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Privacy Policy</h1>
         <p className="text-xs text-gray-600 dark:text-gray-300 mb-8">
           QualCanvas is operated by JMS DEV LAB LIMITED. Last updated: 2026-11-01. See also:{' '}
-          <Link to="/trust" className="text-brand-600 dark:text-brand-400 hover:underline">
+          <Link
+            to="/trust"
+            className={
+              legal44px
+                ? 'text-brand-600 dark:text-brand-400 hover:underline min-h-11 inline-flex items-center px-1'
+                : 'text-brand-600 dark:text-brand-400 hover:underline'
+            }
+          >
             Trust
           </Link>{' '}
           ·{' '}
-          <Link to="/cookies" className="text-brand-600 dark:text-brand-400 hover:underline">
+          <Link
+            to="/cookies"
+            className={
+              legal44px
+                ? 'text-brand-600 dark:text-brand-400 hover:underline min-h-11 inline-flex items-center px-1'
+                : 'text-brand-600 dark:text-brand-400 hover:underline'
+            }
+          >
             Cookies
           </Link>{' '}
           ·{' '}
-          <Link to="/terms" className="text-brand-600 dark:text-brand-400 hover:underline">
+          <Link
+            to="/terms"
+            className={
+              legal44px
+                ? 'text-brand-600 dark:text-brand-400 hover:underline min-h-11 inline-flex items-center px-1'
+                : 'text-brand-600 dark:text-brand-400 hover:underline'
+            }
+          >
             Terms
           </Link>
         </p>
+
+        {legal44px && (
+          <p
+            data-testid="privacy-summary"
+            className="mb-8 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 p-4 text-sm text-gray-800 dark:text-gray-200 leading-relaxed"
+          >
+            Your transcripts, codes, and memos are stored in our US-hosted database on Railway; an EU-resident database
+            is not currently available. You can export your data or delete your account at any time from Account
+            settings.
+          </p>
+        )}
 
         <div className="prose dark:prose-invert max-w-none space-y-5 text-sm text-gray-700 dark:text-gray-300 [&_a]:underline [&_a]:underline-offset-2">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Who we are</h2>
