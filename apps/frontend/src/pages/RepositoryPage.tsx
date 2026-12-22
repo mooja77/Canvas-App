@@ -27,8 +27,31 @@ interface Insight {
   createdAt: string;
 }
 
+export function isRepositoryPlainUxEnabled(): boolean {
+  return import.meta.env?.VITE_REPOSITORY_PLAIN_UX === 'true';
+}
+
+export interface RepositoryWords {
+  one: string;
+  One: string;
+  many: string;
+  Many: string;
+}
+
+/** The word used on screen for a repository. Under the switch every label says "collection". */
+export function repositoryWords(plainUx: boolean): RepositoryWords {
+  return plainUx
+    ? { one: 'collection', One: 'Collection', many: 'collections', Many: 'Collections' }
+    : { one: 'repository', One: 'Repository', many: 'repositories', Many: 'Repositories' };
+}
+
 export default function RepositoryPage() {
-  usePageMeta('Repository — QualCanvas', 'Manage your QualCanvas research repositories and insights.');
+  const plainUx = isRepositoryPlainUxEnabled();
+  const w = repositoryWords(plainUx);
+  usePageMeta(
+    plainUx ? 'Research Library — QualCanvas' : 'Repository — QualCanvas',
+    `Manage your QualCanvas research ${w.many} and insights.`,
+  );
   const [repositories, setRepositories] = useState<Repository[]>([]);
   const [selectedRepoId, setSelectedRepoId] = useState<string | null>(null);
   const [insights, setInsights] = useState<Insight[]>([]);
@@ -70,7 +93,7 @@ export default function RepositoryPage() {
       if (request !== repositoryRequest.current) return;
       setRepositoryError(true);
       if (err.response?.status !== 403) {
-        toast.error('Failed to load repositories');
+        toast.error(`Failed to load ${repositoryWords(isRepositoryPlainUxEnabled()).many}`);
       }
     } finally {
       if (request === repositoryRequest.current) setLoading(false);
@@ -145,14 +168,14 @@ export default function RepositoryPage() {
     if (!newRepoName.trim()) return;
     try {
       await canvasApi.createRepository({ name: newRepoName.trim(), description: newRepoDesc.trim() || undefined });
-      toast.success('Repository created');
+      toast.success(`${w.One} created`);
       setNewRepoName('');
       setNewRepoDesc('');
       setShowNewRepo(false);
       loadRepositories();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to create repository');
+      toast.error(err.response?.data?.error || `Failed to create ${w.one}`);
     }
   };
 
@@ -168,14 +191,14 @@ export default function RepositoryPage() {
     setPendingDeleteRepoId(null);
     try {
       await canvasApi.deleteRepository(id);
-      toast.success('Repository deleted');
+      toast.success(`${w.One} deleted`);
       if (selectedRepoId === id) {
         setSelectedRepoId(null);
         setInsights([]);
       }
       loadRepositories();
     } catch {
-      toast.error('Failed to delete repository');
+      toast.error(`Failed to delete ${w.one}`);
     }
   };
 
@@ -214,8 +237,14 @@ export default function RepositoryPage() {
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Research Repository</h1>
-            <p className="text-sm text-gray-500 mt-1">Collect and organize insights across your research projects.</p>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              {plainUx ? 'Research Library' : 'Research Repository'}
+            </h1>
+            <p className="text-sm text-gray-500 mt-1">
+              {plainUx
+                ? 'Save key findings from any canvas here so you can compare themes across studies.'
+                : 'Collect and organize insights across your research projects.'}
+            </p>
           </div>
           <div className="flex items-center gap-3">
             <NeedHelpLink className="inline-flex min-h-[44px] items-center text-sm text-blue-700 dark:text-blue-300 hover:underline" />
@@ -229,14 +258,14 @@ export default function RepositoryPage() {
               onClick={() => setShowNewRepo(true)}
               className="min-h-[44px] px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700"
             >
-              New Repository
+              New {w.One}
             </button>
           </div>
         </div>
         <p className="mb-6 text-sm text-gray-700 dark:text-gray-300">
           Need help organizing or transferring your research?{' '}
           <a
-            href="mailto:research@qualcanvas.com?subject=Repository%20setup%20help"
+            href={`mailto:research@qualcanvas.com?subject=${w.One}%20setup%20help`}
             className="inline-flex min-h-[44px] items-center font-medium text-blue-700 underline dark:text-blue-300"
           >
             Email us
@@ -249,16 +278,14 @@ export default function RepositoryPage() {
           <div
             ref={repositoryRegion}
             role="region"
-            aria-label="Research repositories"
+            aria-label={`Research ${w.many}`}
             tabIndex={-1}
             className="space-y-3 min-w-0"
           >
-            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide">
-              Repositories
-            </h2>
+            <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide">{w.Many}</h2>
             {loading && (
-              <p role="status" aria-label="Loading repositories">
-                Loading your repositories…
+              <p role="status" aria-label={`Loading ${w.many}`}>
+                Loading your {w.many}…
               </p>
             )}
             {repositoryError && (
@@ -267,7 +294,7 @@ export default function RepositoryPage() {
                 className="rounded-lg border border-red-300 bg-white p-4 text-gray-900 dark:bg-gray-800 dark:text-gray-100"
               >
                 <p>
-                  We couldn't load your repositories. This does not mean they are empty. Try again, or return to your
+                  We couldn't load your {w.many}. This does not mean they are empty. Try again, or return to your
                   canvas.
                 </p>
                 <button
@@ -278,23 +305,23 @@ export default function RepositoryPage() {
                     void loadRepositories();
                   }}
                 >
-                  Try loading repositories again
+                  Try loading {w.many} again
                 </button>
               </div>
             )}
             {!loading && !repositoryError && repositories.length === 0 && (
               <div className="rounded-lg border border-dashed border-gray-300 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
-                <p className="text-sm font-medium text-gray-800 dark:text-gray-100">No repositories yet</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-gray-100">No {w.many} yet</p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-600 dark:text-gray-300">
-                  A repository keeps findings from several projects in one place, so a theme you found last term is
-                  still findable next year.
+                  A {w.one} keeps findings from several projects in one place, so a theme you found last term is still
+                  findable next year.
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowNewRepo(true)}
                   className="mt-3 min-h-[44px] rounded-lg bg-blue-700 px-3 py-2 text-sm font-medium text-white hover:bg-blue-800"
                 >
-                  Create your first repository
+                  Create your first {w.one}
                 </button>
                 <a
                   href="/training#video-17"
@@ -302,7 +329,7 @@ export default function RepositoryPage() {
                   rel="noreferrer"
                   className="mt-2 inline-flex min-h-[44px] items-center text-sm font-medium text-blue-700 underline dark:text-blue-300"
                 >
-                  See an example repository (1:44 video)
+                  See an example {w.one} (1:44 video)
                 </a>
               </div>
             )}
@@ -320,7 +347,7 @@ export default function RepositoryPage() {
                   <div className="flex items-start justify-between">
                     <button
                       type="button"
-                      aria-label={`Open repository ${repo.name}`}
+                      aria-label={`Open ${w.one} ${repo.name}`}
                       aria-pressed={selectedRepoId === repo.id}
                       onClick={() => {
                         if (selectedRepoId === repo.id) return;
@@ -351,8 +378,8 @@ export default function RepositoryPage() {
                         handleDeleteRepo(repo.id);
                       }}
                       className="min-h-[44px] min-w-[44px] flex items-center justify-center text-gray-600 dark:text-gray-300 hover:text-red-700 p-1"
-                      aria-label={`Delete repository ${repo.name}`}
-                      title="Delete repository"
+                      aria-label={`Delete ${w.one} ${repo.name}`}
+                      title={`Delete ${w.one}`}
                     >
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path
@@ -372,8 +399,8 @@ export default function RepositoryPage() {
               <div className="p-3 rounded-lg border border-blue-300 dark:border-blue-700 bg-blue-50/50 dark:bg-blue-900/10 space-y-2">
                 <input
                   type="text"
-                  aria-label="Repository name"
-                  placeholder="Repository name"
+                  aria-label={`${w.One} name`}
+                  placeholder={`${w.One} name`}
                   value={newRepoName}
                   onChange={(e) => setNewRepoName(e.target.value)}
                   className="w-full px-3 py-1.5 text-sm border rounded dark:bg-gray-800 dark:border-gray-600"
@@ -382,7 +409,7 @@ export default function RepositoryPage() {
                 <input
                   type="text"
                   placeholder="Description (optional)"
-                  aria-label="Repository description (optional)"
+                  aria-label={`${w.One} description (optional)`}
                   value={newRepoDesc}
                   onChange={(e) => setNewRepoDesc(e.target.value)}
                   className="w-full px-3 py-1.5 text-sm border rounded dark:bg-gray-800 dark:border-gray-600"
@@ -409,7 +436,7 @@ export default function RepositoryPage() {
           <div
             ref={insightRegion}
             role="region"
-            aria-label="Repository insights"
+            aria-label={`${w.One} insights`}
             tabIndex={-1}
             className="md:col-span-2 min-w-0"
           >
@@ -473,8 +500,8 @@ export default function RepositoryPage() {
                     className="rounded-lg border border-red-300 bg-white p-4 text-gray-900 dark:bg-gray-800 dark:text-gray-100"
                   >
                     <p>
-                      We couldn't load these insights. This does not mean none are saved. Try again, or choose another
-                      repository.
+                      We couldn't load these insights. This does not mean none are saved. Try again, or choose another{' '}
+                      {w.one}.
                     </p>
                     <button
                       type="button"
@@ -573,19 +600,19 @@ export default function RepositoryPage() {
             ) : !loading && !repositoryError ? (
               <div className="flex min-h-48 flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 p-5 text-center dark:border-gray-700">
                 <p className="text-sm font-medium text-gray-800 dark:text-gray-100">
-                  {repositories.length === 0 ? 'Keep your research findings together' : 'Choose a repository'}
+                  {repositories.length === 0 ? 'Keep your research findings together' : `Choose a ${w.one}`}
                 </p>
                 <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
                   {repositories.length === 0
-                    ? 'Create a repository to save insights from your projects in one place.'
-                    : 'Choose a repository on the left to see its saved insights.'}
+                    ? `Create a ${w.one} to save insights from your projects in one place.`
+                    : `Choose a ${w.one} on the left to see its saved insights.`}
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowNewRepo(true)}
                   className="mt-3 min-h-[44px] rounded-lg bg-blue-700 px-3 py-2 text-sm font-medium text-white hover:bg-blue-800"
                 >
-                  {repositories.length === 0 ? 'Create your first repository' : 'Create another repository'}
+                  {repositories.length === 0 ? `Create your first ${w.one}` : `Create another ${w.one}`}
                 </button>
                 <a
                   href="/training#video-17"
@@ -602,9 +629,9 @@ export default function RepositoryPage() {
       </div>
       {pendingDeleteRepoId && (
         <ConfirmDialog
-          title="Delete repository?"
-          message="Delete this repository and all its insights? This cannot be undone."
-          confirmLabel="Delete repository"
+          title={`Delete ${w.one}?`}
+          message={`Delete this ${w.one} and all its insights? This cannot be undone.`}
+          confirmLabel={`Delete ${w.one}`}
           onConfirm={confirmDeleteRepo}
           onCancel={() => setPendingDeleteRepoId(null)}
         />
