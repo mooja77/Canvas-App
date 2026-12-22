@@ -58,6 +58,15 @@ jobs:
           # every event with the deployed commit for release tracking.
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
           VITE_GIT_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # Ease-of-use switches wired with empty default (off until repo var is set)
+          VITE_GUIDE_QUICK_JUMP_ENABLED: ${{ vars.VITE_GUIDE_QUICK_JUMP_ENABLED }}
+          VITE_FOOTER_THEME_44PX_ENABLED: ${{ vars.VITE_FOOTER_THEME_44PX_ENABLED }}
+          VITE_MOBILE_RESET_PASSWORD_44PX_ENABLED: ${{ vars.VITE_MOBILE_RESET_PASSWORD_44PX_ENABLED }}
+          VITE_MOBILE_COURSE_44PX_ENABLED: ${{ vars.VITE_MOBILE_COURSE_44PX_ENABLED }}
+          VITE_MOBILE_PILOT_44PX_ENABLED: ${{ vars.VITE_MOBILE_PILOT_44PX_ENABLED }}
+          VITE_MOBILE_HDYHAU_PROMPT_44PX_ENABLED: ${{ vars.VITE_MOBILE_HDYHAU_PROMPT_44PX_ENABLED }}
+          VITE_MOBILE_TRIAL_BANNER_44PX_ENABLED: ${{ vars.VITE_MOBILE_TRIAL_BANNER_44PX_ENABLED }}
+          VITE_MOBILE_FEATURE_TOOLTIP_44PX_ENABLED: ${{ vars.VITE_MOBILE_FEATURE_TOOLTIP_44PX_ENABLED }}
       - name: Publish to Cloudflare Pages
         run: |
           # wrangler auto-detects the git commit message and sends it to the
