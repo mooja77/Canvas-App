@@ -47,6 +47,45 @@ describe('VITE_QC_WALK_FIX_ENABLED', () => {
     expect(safeReturnPath(null)).toBe('/canvas');
   });
 
+  it.each([
+    '/.//evil.example',
+    '/..//evil.example',
+    '/x/..//evil.example',
+    '/%2e//evil.example',
+    '/%2e%2e//evil.example',
+    '/.//login',
+    '//evil.example',
+    '///evil.example',
+    ' //evil.example',
+    '/\\evil.example',
+    '\\/evil.example',
+    '/\t/evil.example',
+    'javascript:alert(1)',
+    'https://evil.example/',
+    'HTTPS:evil.example',
+    '/login',
+    '/login/',
+    '/LOGIN?next=/x',
+    '/./login',
+    '/canvas/../login',
+  ])('safeReturnPath sends %j to /canvas', (raw) => {
+    expect(safeReturnPath(raw)).toBe('/canvas');
+  });
+
+  it.each([
+    '/canvas/abc?x=1#h',
+    '/team',
+    '/account?tab=billing',
+    '/canvas//x',
+    '/%2f%2fevil.example',
+    '/%5cevil.example',
+    '/%09/evil.example',
+  ])('safeReturnPath keeps %j unchanged and on this site', (raw) => {
+    const path = safeReturnPath(raw);
+    expect(path).toBe(raw);
+    expect(new URL(path, 'https://qualcanvas.com').origin).toBe('https://qualcanvas.com');
+  });
+
   it('loginUrlWithNext carries requested path, query and hash to /login', () => {
     expect(loginUrlWithNext('/canvas', '', '')).toBe('/login');
     expect(loginUrlWithNext('/canvas/abc', '?x=1', '#h')).toBe('/login?next=%2Fcanvas%2Fabc%3Fx%3D1%23h');

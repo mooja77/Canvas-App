@@ -27,7 +27,10 @@ export function safeReturnPath(raw: string | null | undefined, fallback = '/canv
     if (parsed.origin !== 'https://qualcanvas.com') return fallback;
     const normalizedPath = parsed.pathname.toLowerCase().replace(/\/+$/, '') || '/';
     if (AUTH_LOOP_PATHS.has(normalizedPath)) return fallback;
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    // Parsing tidies /./ and /../ away, which can leave // at the front.
+    const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    if (path.startsWith('//') || path.startsWith('/\\')) return fallback;
+    return path;
   } catch {
     return fallback;
   }
