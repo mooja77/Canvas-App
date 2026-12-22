@@ -377,9 +377,9 @@ const SECTIONS: GuideSection[] = [
     content: (
       <>
         <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-          QualCanvas integrates with OpenAI, Anthropic, and Google AI to supercharge your analysis. AI runs on your own
-          account with the provider — you pay them directly, and QualCanvas never charges for AI. Account → AI has a
-          step-by-step guide to creating and connecting a key.
+          QualCanvas connects to OpenAI, Anthropic, and Google AI to assist with coding and analysis. AI runs on your
+          own account with the provider, so you pay them directly and QualCanvas never charges for AI. Account → AI has
+          a step-by-step guide to creating and connecting a key.
         </p>
         <Screenshot
           src="/guide/13-ai-dropdown.png"
@@ -673,7 +673,7 @@ const SECTIONS: GuideSection[] = [
         <ProTip>
           Students get the dedicated Student plan at ${PUBLISHED_PRICES_USD.student.monthly}/mo with a verified academic
           email; faculty and staff get 40% off Pro and Team automatically at checkout. Annual savings vary by plan;
-          compare the total yearly charge on the pricing page, not just the monthly equivalent.
+          compare the total yearly charge on the pricing page alongside the monthly rate.
         </ProTip>
       </>
     ),
