@@ -35,6 +35,7 @@ export default function TierCardV2({
   isCurrent,
   className = '',
 }: TierCardV2Props) {
+  const mobileTouchTargets = import.meta.env.VITE_MOBILE_TIER_CARD_44PX_ENABLED === 'true';
   return (
     <div
       className={`
@@ -82,7 +83,7 @@ export default function TierCardV2({
         ))}
       </ul>
 
-      <div className="mt-auto">
+      <div className={mobileTouchTargets ? 'mt-auto [&_a]:min-h-11 [&_button]:min-h-11' : 'mt-auto'}>
         {cta}
         {footnote && <div className="mt-2 text-xs text-gray-500 dark:text-gray-400 text-center">{footnote}</div>}
       </div>
