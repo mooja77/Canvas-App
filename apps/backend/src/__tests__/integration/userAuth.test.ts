@@ -91,6 +91,8 @@ vi.mock('../../lib/stripe.js', () => ({
 
 // Mock email
 vi.mock('../../lib/email.js', () => ({
+  VERIFY_LINK_LIFETIME_HOURS: 24,
+  RESET_LINK_LIFETIME_HOURS: 1,
   sendVerificationEmail: vi.fn().mockResolvedValue(true),
   sendPasswordResetEmail: vi.fn().mockResolvedValue(true),
 }));

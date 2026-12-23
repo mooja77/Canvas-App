@@ -31,7 +31,10 @@ vi.mock('../../middleware/authLimiter.js', () => ({
   authLimiter: (_req: Request, _res: Response, next: NextFunction) => next(),
 }));
 vi.mock('../../middleware/auditLog.js', () => ({ logAudit: vi.fn() }));
-vi.mock('../../lib/email.js', () => ({ sendPasswordResetEmail: vi.fn().mockResolvedValue(true) }));
+vi.mock('../../lib/email.js', () => ({
+  RESET_LINK_LIFETIME_HOURS: 1,
+  sendPasswordResetEmail: vi.fn().mockResolvedValue(true),
+}));
 vi.mock('../../lib/lifecycleEmail.js', () => ({
   isLifecycleSendingEnabledFor: vi.fn().mockReturnValue(false),
   lifecycleTemplate: vi.fn(),
