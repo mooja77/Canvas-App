@@ -108,7 +108,7 @@ for (const width of [1280, 820, 390])
       if (boundary === 'create') {
         await page.getByRole('textbox', { name: 'Team name' }).fill(team.name);
         await page.getByRole('button', { name: 'Create Team', exact: true }).click();
-        expect(creations).toBe(1);
+        await expect.poll(() => creations).toBe(1);
       } else {
         const alert = page.getByRole('alert');
         await expect(alert).toContainText("We couldn't read your saved team details");
