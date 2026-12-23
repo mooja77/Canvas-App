@@ -51,7 +51,7 @@ describe('TrustPage plain UX switch', () => {
     expect(screen.getByRole('link', { name: 'API health endpoint' })).toBeInTheDocument();
     expect(screen.getByText('Hosting & data residency')).toBeInTheDocument();
     expect(screen.getByText('Sub-processors')).toBeInTheDocument();
-    expect(screen.getByText('Google OAuth 2.0 (no data sharing — identity only)')).toBeInTheDocument();
+    expect(screen.getByText('Google OAuth 2.0 (identity only, no data sharing)')).toBeInTheDocument();
     expect(
       screen.getByText(
         'Last updated: 2026-07-18. This page is informational and does not constitute a contract. For binding commitments, see the DPA + Subscription Agreement.',

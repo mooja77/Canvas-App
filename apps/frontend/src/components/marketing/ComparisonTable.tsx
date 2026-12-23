@@ -59,7 +59,15 @@ export default function ComparisonTable({ columns, groups, className = '' }: Com
   );
 }
 
-function Group({ group, columnCount, planLabels }: { group: ComparisonGroup; columnCount: number; planLabels: ReactNode[] }) {
+function Group({
+  group,
+  columnCount,
+  planLabels,
+}: {
+  group: ComparisonGroup;
+  columnCount: number;
+  planLabels: ReactNode[];
+}) {
   return (
     <>
       <tr className="block sm:table-row">
@@ -71,10 +79,18 @@ function Group({ group, columnCount, planLabels }: { group: ComparisonGroup; col
         </td>
       </tr>
       {group.rows.map((row, idx) => (
-        <tr key={idx} className="block rounded-lg border border-gray-100 dark:border-gray-800 my-2 p-3 sm:my-0 sm:p-0 sm:rounded-none sm:border-0 sm:border-b sm:border-gray-100 sm:dark:border-gray-900 sm:table-row">
-          <td className="block sm:table-cell pb-2 sm:py-3 sm:px-4 text-gray-800 dark:text-gray-200 font-medium">{row.feature}</td>
+        <tr
+          key={idx}
+          className="block rounded-lg border border-gray-100 dark:border-gray-800 my-2 p-3 sm:my-0 sm:p-0 sm:rounded-none sm:border-0 sm:border-b sm:border-gray-100 sm:dark:border-gray-900 sm:table-row"
+        >
+          <td className="block sm:table-cell pb-2 sm:py-3 sm:px-4 text-gray-800 dark:text-gray-200 font-medium">
+            {row.feature}
+          </td>
           {row.values.map((value, vidx) => (
-            <td key={vidx} className="flex items-center justify-between gap-2 py-1 text-right text-gray-600 dark:text-gray-400 sm:table-cell sm:py-3 sm:px-4 sm:text-center">
+            <td
+              key={vidx}
+              className="flex items-center justify-between gap-2 py-1 text-right text-gray-600 dark:text-gray-400 sm:table-cell sm:py-3 sm:px-4 sm:text-center"
+            >
               <span className="text-xs font-medium text-gray-500 dark:text-gray-400 sm:hidden">{planLabels[vidx]}</span>
               <span>{value}</span>
             </td>

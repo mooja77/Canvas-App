@@ -464,8 +464,8 @@ const SECTIONS: GuideSection[] = [
           ]}
         />
         <ProTip>
-          Set up ethics compliance before adding data. It's easier to track consent from the start than to
-          retroactively add it.
+          Set up ethics compliance before adding data. It's easier to track consent from the start than to retroactively
+          add it.
         </ProTip>
       </>
     ),
@@ -619,8 +619,7 @@ const SECTIONS: GuideSection[] = [
             nodes
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Alt+Drag</kbd>: Duplicate a
-            node
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Alt+Drag</kbd>: Duplicate a node
           </li>
         </ul>
         <ProTip>

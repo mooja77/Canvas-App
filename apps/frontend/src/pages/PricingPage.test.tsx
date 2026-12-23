@@ -244,7 +244,7 @@ describe('PricingPage comparison table vs the enforced plan limits', () => {
     expect(row).not.toBeNull();
     return Array.from(row!.querySelectorAll('td'))
       .slice(1)
-      .map((td) => (td.textContent ?? '').trim());
+      .map((td) => (td.lastElementChild?.textContent ?? '').trim());
   }
 
   const tick = (yes: boolean) => (yes ? '✓' : '—');
