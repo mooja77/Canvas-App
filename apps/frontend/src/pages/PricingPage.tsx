@@ -229,9 +229,7 @@ export default function PricingPage() {
 
   return (
     <PageShell>
-      <div
-        className={`max-w-6xl mx-auto px-4 sm:px-6 ${qcWalkEase ? 'pt-8 sm:pt-16' : 'pt-16'} pb-12`}
-      >
+      <div className={`max-w-6xl mx-auto px-4 sm:px-6 ${qcWalkEase ? 'pt-8 sm:pt-16' : 'pt-16'} pb-12`}>
         {/* ─── Hero ─── */}
         <div className={`max-w-3xl ${qcWalkEase ? 'mb-6 sm:mb-12' : 'mb-12'}`}>
           <HairlineRule className="mb-6" />
