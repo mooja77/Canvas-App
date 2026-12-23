@@ -60,9 +60,9 @@ import { releaseUnusedSeats } from '../utils/seats.js';
  *
  *  4. "No" hands the account to the inbox owner the same way a Google sign-in
  *     does (lib/accountClaim.ts): every session, the password, reset/verify
- *     links, the access code, collaborators, share links, team members and a
- *     bring-your-own AI key are revoked. Marketing consent given at sign-up is
- *     withdrawn: the person who ticked it was not the owner of the address.
+ *     links and the access code are revoked, and collaborators, share links,
+ *     team members and a bring-your-own AI key are switched off. Marketing
+ *     consent given at sign-up is withdrawn: the person who ticked it was not the owner of the address.
  *     The owner can later use Google sign-in or "Forgot password" on this
  *     address, or ignore it. Each outcome is written to the audit log.
  */
@@ -256,15 +256,18 @@ emailVerificationRoutes.post('/auth/verify-email', authLimiter, async (req, res,
     const freshAccessCode = await mintReplacementAccessCode();
     let claim;
     try {
-      claim = await claimUnverifiedAccount(user, freshAccessCode, null, { consumeVerificationTokenHash: tokenHash });
+      claim = await claimUnverifiedAccount(user, freshAccessCode, null, {
+        consumeVerificationTokenHash: tokenHash,
+        disowned: decision === 'no',
+      });
     } catch (error) {
       if (error instanceof VerificationTokenAlreadyUsedError) {
         return res.status(400).json({ success: false, error: LINK_UNUSABLE });
       }
       throw error;
     }
-    // Revoked team members and coder grants free paid seats: credit them
-    // back (best effort; never throws, reconciliation retries).
+    // After "no", switched-off coders free paid seats: credit them back (best
+    // effort; never throws). Does nothing while the question is still open.
     void releaseUnusedSeats(user.id);
 
     if (decision === 'no') {

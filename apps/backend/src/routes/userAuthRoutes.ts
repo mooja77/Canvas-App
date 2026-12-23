@@ -23,7 +23,7 @@ import {
   resetPasswordWithToken,
   VerificationTokenAlreadyUsedError,
 } from '../lib/accountClaim.js';
-import { answerAccessReview, getAccessReview } from '../lib/accessHold.js';
+import { answerAccessReview, getAccessReview, reviewAccess } from '../lib/accessHold.js';
 import { deviceSummary } from '../utils/deviceSummary.js';
 import { releaseUnusedSeats } from '../utils/seats.js';
 import { ENTITLED_SUBSCRIPTION_STATUSES } from '../lib/subscriptionStatus.js';
@@ -433,16 +433,14 @@ userAuthRoutes.post('/auth/google', authLimiter, async (req, res, next) => {
     } else {
       if (!user.emailVerified) {
         // Google has just proven this person owns the address; whoever set the
-        // password never did. Keep the research, revoke every credential and
-        // grant the unproven party could still use. See lib/accountClaim.ts.
+        // password never did. Keep the research, revoke every credential, and
+        // pause other people's access until the owner says whether they set the
+        // workspace up (/auth/me carries the question). See lib/accountClaim.ts.
         const preference = await prisma.emailPreference.findUnique({ where: { userId: user.id } });
         const freshAccessCode = await mintAccessCodeCredential();
         const claim = await claimUnverifiedAccount(user, freshAccessCode, preference?.lifecycle ? new Date() : null);
         user = claim.user;
         accountSecured = true;
-        // Revoked team members and coder grants free paid seats: credit them
-        // back (best effort; never throws, reconciliation retries).
-        void releaseUnusedSeats(user.id);
         logAudit({
           action: 'auth.unverified_account_claimed',
           resource: 'user',
@@ -793,7 +791,7 @@ userAuthRoutes.get('/auth/me', auth, async (req, res, next) => {
               }
             : null,
           usage: { canvasCount, totalTranscripts, totalCodes, totalShares, legacyCanvasCount },
-          accessReview: await getAccessReview(user.id),
+          accessReview: await reviewAccess(user.id),
           authType: 'email',
         },
       });
