@@ -229,9 +229,11 @@ export default function PricingPage() {
 
   return (
     <PageShell>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-12">
+      <div
+        className={`max-w-6xl mx-auto px-4 sm:px-6 ${qcWalkEase ? 'pt-8 sm:pt-16' : 'pt-16'} pb-12`}
+      >
         {/* ─── Hero ─── */}
-        <div className="max-w-3xl mb-12">
+        <div className={`max-w-3xl ${qcWalkEase ? 'mb-6 sm:mb-12' : 'mb-12'}`}>
           <HairlineRule className="mb-6" />
           <Eyebrow className="mb-3">Pricing</Eyebrow>
           <DisplayHeading as="h1" size="lg" className="mb-5">
@@ -243,7 +245,7 @@ export default function PricingPage() {
         </div>
 
         {/* Billing toggle */}
-        <div className="flex items-center gap-3 mb-10">
+        <div className={`flex items-center gap-3 ${qcWalkEase ? 'mb-6 sm:mb-10' : 'mb-10'}`}>
           <div className="inline-flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
             <button
               type="button"
@@ -252,7 +254,7 @@ export default function PricingPage() {
                 setPeriod('monthly');
                 trackEvent('pricing_toggle_changed', { new_value: 'monthly' });
               }}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`${qcWalkEase ? 'min-h-[44px] ' : ''}px-4 py-2 text-sm font-medium rounded-md transition-colors ${
                 period === 'monthly'
                   ? 'bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-white'
                   : 'text-gray-600 dark:text-gray-400'
@@ -267,7 +269,7 @@ export default function PricingPage() {
                 setPeriod('annual');
                 trackEvent('pricing_toggle_changed', { new_value: 'annual' });
               }}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`${qcWalkEase ? 'min-h-[44px] ' : ''}px-4 py-2 text-sm font-medium rounded-md transition-colors ${
                 period === 'annual'
                   ? 'bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-white'
                   : 'text-gray-600 dark:text-gray-400'
@@ -298,7 +300,7 @@ export default function PricingPage() {
               ) : (
                 <button
                   onClick={handleFreeSelect}
-                  className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2"
+                  className={`w-full inline-flex items-center justify-center ${qcWalkEase ? 'min-h-[44px] ' : ''}px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2`}
                 >
                   Start free
                 </button>
