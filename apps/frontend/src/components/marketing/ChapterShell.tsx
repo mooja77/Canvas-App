@@ -31,6 +31,10 @@ interface ChapterShellProps {
  * docs/refresh/06-pages/03-methodology.md — max-measure body, sticky sidebar
  * TOC, prev/next, and a single "Try this in QualCanvas →" CTA at the bottom.
  */
+export function isChapterShellEaseEnabled(): boolean {
+  return import.meta.env?.VITE_CHAPTER_SHELL_EASE_ENABLED === 'true';
+}
+
 export default function ChapterShell({
   number,
   title,
@@ -42,6 +46,7 @@ export default function ChapterShell({
   next,
   children,
 }: ChapterShellProps) {
+  const easeEnabled = isChapterShellEaseEnabled();
   const [activeId, setActiveId] = useState<string | null>(sections[0]?.id ?? null);
   const [tocOpen, setTocOpen] = useState(false);
 
@@ -77,12 +82,12 @@ export default function ChapterShell({
           <p className="text-xs font-medium uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400 mb-4">
             Contents
           </p>
-          <ol className="space-y-2.5 text-sm">
+          <ol className={easeEnabled ? 'space-y-1 text-sm' : 'space-y-2.5 text-sm'}>
             {sections.map((s, idx) => (
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
-                  className={`block leading-snug transition-colors duration-150 ${
+                  className={`${easeEnabled ? 'min-h-[44px] flex items-center' : 'block'} leading-snug transition-colors duration-150 ${
                     activeId === s.id
                       ? 'text-ochre-700 dark:text-ochre-400 font-medium'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
@@ -101,6 +106,14 @@ export default function ChapterShell({
         {/* ── Main body ── */}
         <div className="max-w-[640px] mx-auto w-full lg:mx-0">
           <HairlineRule className="mb-6" />
+          {easeEnabled && (
+            <Link
+              to="/methodology"
+              className="min-h-[44px] inline-flex items-center text-sm font-medium text-ochre-700 dark:text-ochre-400 hover:text-gray-900 dark:hover:text-white mb-2"
+            >
+              ← All methodology chapters
+            </Link>
+          )}
           <Eyebrow className="mb-4">
             {number} · {title}
           </Eyebrow>
@@ -123,18 +136,32 @@ export default function ChapterShell({
           <details
             open={tocOpen}
             onToggle={(e) => setTocOpen((e.currentTarget as HTMLDetailsElement).open)}
-            className="lg:hidden mb-10 rounded-lg border border-gray-200 dark:border-gray-700 p-4"
+            className={
+              easeEnabled
+                ? 'lg:hidden mb-10 rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-2'
+                : 'lg:hidden mb-10 rounded-lg border border-gray-200 dark:border-gray-700 p-4'
+            }
           >
-            <summary className="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300">
+            <summary
+              className={
+                easeEnabled
+                  ? 'cursor-pointer min-h-[44px] flex items-center justify-between text-sm font-medium text-gray-800 dark:text-gray-200'
+                  : 'cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300'
+              }
+            >
               Chapter contents
             </summary>
-            <ol className="mt-4 space-y-2 text-sm">
+            <ol className={easeEnabled ? 'mt-2 space-y-1 text-sm' : 'mt-4 space-y-2 text-sm'}>
               {sections.map((s, idx) => (
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
                     onClick={() => setTocOpen(false)}
-                    className="block text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                    className={
+                      easeEnabled
+                        ? 'min-h-[44px] flex items-center text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
+                        : 'block text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                    }
                   >
                     <span className="text-xs text-gray-400 dark:text-gray-500 mr-2 tabular-nums">
                       {String(idx + 1).padStart(2, '0')}
@@ -175,47 +202,80 @@ export default function ChapterShell({
           </div>
 
           {/* ── Try-this CTA ── */}
-          <div className="mt-20 pt-10 border-t border-gray-200 dark:border-gray-800">
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-[0.08em]">
-              Put this into practice
-            </p>
-            <Link
-              to="/login?mode=register"
-              onClick={() =>
-                trackEvent('cta_clicked', {
-                  cta_label: 'Start with a sample project',
-                  location: 'methodology_chapter',
-                  target_route: '/login?mode=register',
-                  chapter: number,
-                })
-              }
-              className="
-                inline-flex items-baseline gap-2
-                font-display text-2xl sm:text-3xl
-                text-gray-900 dark:text-white
-                hover:text-ochre-700 dark:hover:text-ochre-400
-                transition-colors duration-150
-              "
-              style={{ fontVariationSettings: "'wght' 540", letterSpacing: '-0.01em' }}
-            >
-              Start with a sample project <span className="text-ochre-500">→</span>
-            </Link>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">
-              Free tier. No credit card. Every new account opens on a small coded study, so you can try the method
-              before bringing transcripts of your own.
-            </p>
-          </div>
+          {easeEnabled ? (
+            <div className="mt-16 rounded-2xl p-6 sm:p-8 bg-ochre-50/70 dark:bg-gray-800/80 ring-1 ring-ochre-200 dark:ring-gray-700">
+              <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-3 uppercase tracking-[0.08em]">
+                Put this into practice
+              </p>
+              <Link
+                to="/login?mode=register"
+                onClick={() =>
+                  trackEvent('cta_clicked', {
+                    cta_label: 'Start with a sample project',
+                    location: 'methodology_chapter',
+                    target_route: '/login?mode=register',
+                    chapter: number,
+                  })
+                }
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-ochre-600 hover:bg-ochre-700 text-white font-medium text-base transition-colors"
+              >
+                Start with a sample project <span aria-hidden="true">→</span>
+              </Link>
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-4 leading-relaxed">
+                Free plan, no card needed. Opens with a sample study so you can try coding right away.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-20 pt-10 border-t border-gray-200 dark:border-gray-800">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-[0.08em]">
+                Put this into practice
+              </p>
+              <Link
+                to="/login?mode=register"
+                onClick={() =>
+                  trackEvent('cta_clicked', {
+                    cta_label: 'Start with a sample project',
+                    location: 'methodology_chapter',
+                    target_route: '/login?mode=register',
+                    chapter: number,
+                  })
+                }
+                className="
+                  inline-flex items-baseline gap-2
+                  font-display text-2xl sm:text-3xl
+                  text-gray-900 dark:text-white
+                  hover:text-ochre-700 dark:hover:text-ochre-400
+                  transition-colors duration-150
+                "
+                style={{ fontVariationSettings: "'wght' 540", letterSpacing: '-0.01em' }}
+              >
+                Start with a sample project <span className="text-ochre-500">→</span>
+              </Link>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">
+                Free tier. No credit card. Every new account opens on a small coded study, so you can try the method
+                before bringing transcripts of your own.
+              </p>
+            </div>
+          )}
 
           {/* ── Prev / next nav ── */}
           {(prev || next) && (
             <nav
               aria-label="Chapter navigation"
-              className="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 grid grid-cols-2 gap-6"
+              className={
+                easeEnabled
+                  ? 'mt-12 pt-8 border-t border-gray-200 dark:border-gray-800 grid grid-cols-1 sm:grid-cols-2 gap-4'
+                  : 'mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 grid grid-cols-2 gap-6'
+              }
             >
               {prev ? (
                 <Link
                   to={`/methodology/${prev.slug}`}
-                  className="group block text-left"
+                  className={
+                    easeEnabled
+                      ? 'group min-h-[44px] flex flex-col justify-center rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-left hover:border-ochre-500 transition-colors'
+                      : 'group block text-left'
+                  }
                   onClick={() =>
                     trackEvent('cta_clicked', {
                       cta_label: 'Previous chapter',
@@ -232,12 +292,16 @@ export default function ChapterShell({
                   </span>
                 </Link>
               ) : (
-                <span aria-hidden="true" />
+                <span aria-hidden="true" className={easeEnabled ? 'hidden sm:block' : undefined} />
               )}
               {next ? (
                 <Link
                   to={`/methodology/${next.slug}`}
-                  className="group block text-right"
+                  className={
+                    easeEnabled
+                      ? 'group min-h-[44px] flex flex-col justify-center rounded-xl border border-gray-200 dark:border-gray-700 p-4 text-left sm:text-right hover:border-ochre-500 transition-colors'
+                      : 'group block text-right'
+                  }
                   onClick={() =>
                     trackEvent('cta_clicked', {
                       cta_label: 'Next chapter',
@@ -254,7 +318,7 @@ export default function ChapterShell({
                   </span>
                 </Link>
               ) : (
-                <span aria-hidden="true" />
+                <span aria-hidden="true" className={easeEnabled ? 'hidden sm:block' : undefined} />
               )}
             </nav>
           )}
@@ -263,7 +327,11 @@ export default function ChapterShell({
           <div className="mt-12 text-center">
             <Link
               to="/methodology"
-              className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline decoration-ochre-500 underline-offset-2"
+              className={
+                easeEnabled
+                  ? 'min-h-[44px] inline-flex items-center px-4 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline decoration-ochre-500 underline-offset-2'
+                  : 'text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white underline decoration-ochre-500 underline-offset-2'
+              }
             >
               ← Back to the field guide
             </Link>

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../utils/analytics';
+import { isQcWalkFixEnabled } from '../utils/qcWalkFix';
 
 /**
  * Sprint E — public Trust page. Mirrors the spec's 8 sections so
@@ -13,14 +14,15 @@ import { trackEvent } from '../utils/analytics';
  * is shippable as-is for self-service buyers.
  */
 export function isTrustPlainUxEnabled(): boolean {
-  return import.meta.env.VITE_TRUST_PLAIN_UX === 'true';
+  return import.meta.env.VITE_TRUST_PLAIN_UX === 'true' || isQcWalkFixEnabled();
 }
 
 export default function TrustPage() {
+  const walkFix = isQcWalkFixEnabled();
   const plainUx = isTrustPlainUxEnabled();
 
   usePageMeta(
-    plainUx ? 'Security and data safety | QualCanvas' : 'Trust & Security — QualCanvas',
+    plainUx ? 'Security and data safety | QualCanvas' : 'Trust & Security | QualCanvas',
     plainUx
       ? 'Plain guide to where QualCanvas stores your research files, how they are protected, and who helps run the service.'
       : 'How QualCanvas handles your research data: hosting, encryption, sub-processors, audit logging, and compliance roadmap.',
@@ -34,17 +36,47 @@ export default function TrustPage() {
     <div className="min-h-screen bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200">
       <header className="border-b border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-gray-900/95 backdrop-blur">
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/" className="text-sm font-medium text-brand-600 hover:underline">
+          <Link
+            to="/"
+            className={
+              walkFix
+                ? 'inline-flex min-h-[44px] items-center text-sm font-medium text-brand-600 hover:underline'
+                : 'text-sm font-medium text-brand-600 hover:underline'
+            }
+          >
             ← QualCanvas
           </Link>
-          <nav className="text-xs text-gray-500 space-x-4">
-            <Link to="/privacy" className="underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300">
+          <nav
+            className={walkFix ? 'flex items-center gap-1 text-xs text-gray-500' : 'text-xs text-gray-500 space-x-4'}
+          >
+            <Link
+              to="/privacy"
+              className={
+                walkFix
+                  ? 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+                  : 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+              }
+            >
               Privacy
             </Link>
-            <Link to="/cookies" className="underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300">
+            <Link
+              to="/cookies"
+              className={
+                walkFix
+                  ? 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+                  : 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+              }
+            >
               Cookies
             </Link>
-            <Link to="/terms" className="underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300">
+            <Link
+              to="/terms"
+              className={
+                walkFix
+                  ? 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+                  : 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+              }
+            >
               Terms
             </Link>
           </nav>
@@ -56,7 +88,7 @@ export default function TrustPage() {
         <p className="text-gray-500 dark:text-gray-400">
           {plainUx
             ? 'QualCanvas stores interview transcripts, field notes, and coding work. Here is where that data lives, how we protect it, which outside services help run the app, and how to export or delete your work.'
-            : "QualCanvas is built for qualitative researchers handling interview transcripts, fieldnotes, and other potentially-sensitive primary data. This page documents how we handle that data — what we host where, who we share it with, what we log, and what we're building toward."}
+            : "QualCanvas is built for qualitative researchers handling interview transcripts, fieldnotes, and other potentially-sensitive primary data. This page documents how we handle that data: what we host where, who we share it with, what we log, and what we're building toward."}
         </p>
 
         {plainUx && (
@@ -154,7 +186,7 @@ export default function TrustPage() {
           <li>
             {plainUx
               ? 'Google sign-in (we only read your sign-in identity)'
-              : 'Google OAuth 2.0 (no data sharing — identity only)'}
+              : 'Google OAuth 2.0 (identity only, no data sharing)'}
           </li>
           <li>Legacy access-code sign-in for grandfathered users</li>
           <li>Session JWTs stored in httpOnly+SameSite cookies, rotated on password change</li>
@@ -256,7 +288,7 @@ const SUB_PROCESSORS = [
   { vendor: 'Cloudflare', purpose: 'CDN, edge, DNS, R2 storage', location: 'Global edge', dpa: 'Provider terms / DPA' },
   { vendor: 'Stripe', purpose: 'Payment processing', location: 'US', dpa: 'Provider privacy and data terms' },
   { vendor: 'Resend', purpose: 'Transactional email', location: 'US', dpa: 'Provider terms / DPA' },
-  { vendor: 'Google', purpose: 'OAuth identity', location: 'Global', dpa: 'OAuth only — no data sharing' },
+  { vendor: 'Google', purpose: 'OAuth identity', location: 'Global', dpa: 'OAuth only, no data sharing' },
   {
     vendor: 'OpenAI / Anthropic / Google AI',
     purpose: 'Large language model inference',

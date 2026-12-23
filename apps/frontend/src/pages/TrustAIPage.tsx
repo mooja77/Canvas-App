@@ -26,6 +26,10 @@ import HairlineRule from '../components/marketing/HairlineRule';
  * the landing FAQ — the prior draft made three false claims that have
  * been corrected; counsel should re-read the corrected version.
  */
+export function isTrustAiPlainUxEnabled(): boolean {
+  return import.meta.env?.VITE_TRUST_AI_PLAIN_UX === 'true';
+}
+
 export default function TrustAIPage() {
   usePageMeta(
     'AI use policy — QualCanvas',
@@ -37,16 +41,20 @@ export default function TrustAIPage() {
     trackEvent('ai_policy_viewed' as never);
   }, []);
 
+  const plainUx = isTrustAiPlainUxEnabled();
+
   return (
     <PageShell>
       <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-24">
         <HairlineRule className="mb-6" />
         <Eyebrow className="mb-3">AI use policy</Eyebrow>
         <DisplayHeading as="h1" size="md" className="mb-6">
-          Where AI is in QualCanvas — and where it isn't.
+          {plainUx ? 'How QualCanvas uses AI' : "Where AI is in QualCanvas — and where it isn't."}
         </DisplayHeading>
         <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed max-w-2xl">
-          Three things every researcher and IRB asks. Direct answers, with the architecture to back them up.
+          {plainUx
+            ? 'Direct answers for researchers and ethics boards on what is sent, what is stored, and how your own API key stays under your control.'
+            : 'Three things every researcher and IRB asks. Direct answers, with the architecture to back them up.'}
         </p>
 
         {/* Q1 */}

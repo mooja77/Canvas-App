@@ -9,6 +9,8 @@ import RouteErrorFallback from './components/RouteErrorFallback';
 import { useAuthStore } from './stores/authStore';
 import { lazyRoute } from './utils/lazyRoute';
 import { currentShell, shellForRoute, shellMismatchTarget } from './utils/appShell';
+import { isQcWalkFixEnabled, loginUrlWithNext } from './utils/qcWalkFix';
+import { isMobileFirstRunEnabled, isProtectedWorkspacePath } from './utils/mobileFirstRun';
 
 const ForgotPasswordPage = lazyRoute(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazyRoute(() => import('./pages/ResetPasswordPage'));
@@ -50,7 +52,37 @@ const SupportPage = lazyRoute(() => import('./pages/SupportPage'));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const authenticated = useAuthStore((s) => s.authenticated);
-  if (!authenticated) return <Navigate to="/login" replace />;
+  const { pathname, search, hash } = useLocation();
+  const walkFix = isQcWalkFixEnabled();
+  const loginHref = walkFix ? loginUrlWithNext(pathname, search, hash) : '/login';
+  const needsShellSwap = walkFix && !authenticated && currentShell() !== shellForRoute('/login');
+
+  useEffect(() => {
+    if (needsShellSwap) {
+      window.location.replace(loginHref);
+    }
+  }, [needsShellSwap, loginHref]);
+
+  if (!authenticated) {
+    if (needsShellSwap) {
+      return (
+        <main className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
+          <div className="max-w-sm text-center space-y-4">
+            <p role="status" className="text-base font-medium">
+              Taking you to sign in…
+            </p>
+            <a
+              href={loginHref}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+            >
+              Sign in
+            </a>
+          </div>
+        </main>
+      );
+    }
+    return <Navigate to={loginHref} replace />;
+  }
   return <>{children}</>;
 }
 
@@ -67,8 +99,12 @@ function CanonicalShellRoutes({ shell }: { shell: 'app' | 'support' }) {
  * Even if automatic navigation is throttled, keep the route unmounted.
  */
 function ShellGuard({ children }: { children: ReactNode }) {
+  const authenticated = useAuthStore((s) => s.authenticated);
   const { pathname, search, hash } = useLocation();
   const mismatch = shellForRoute(pathname) !== currentShell();
+  const mobileFirstRun = isMobileFirstRunEnabled();
+  const signedOutWorkspaceRedirect = mobileFirstRun && mismatch && !authenticated && isProtectedWorkspacePath(pathname);
+  const loginHref = signedOutWorkspaceRedirect ? loginUrlWithNext(pathname, search, hash) : '';
   // Setting URL components explicitly keeps even a path beginning with // on
   // this origin.
   const destination = new URL(window.location.origin);
@@ -79,6 +115,10 @@ function ShellGuard({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!mismatch) return;
+    if (signedOutWorkspaceRedirect) {
+      window.location.replace(loginHref);
+      return;
+    }
     const controller = new AbortController();
     void shellMismatchTarget(pathname, search, hash, undefined, undefined, undefined, controller.signal).then(
       (target) => {
@@ -90,20 +130,73 @@ function ShellGuard({ children }: { children: ReactNode }) {
       },
     );
     return () => controller.abort();
-  }, [mismatch, pathname, search, hash, href]);
+  }, [mismatch, signedOutWorkspaceRedirect, loginHref, pathname, search, hash, href]);
 
   if (!mismatch) return children;
+  if (signedOutWorkspaceRedirect) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
+        <div className="max-w-sm text-center space-y-4">
+          <p role="status" className="text-base font-medium">
+            Taking you to sign in…
+          </p>
+          <a
+            href={loginHref}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+          >
+            Sign in
+          </a>
+        </div>
+      </main>
+    );
+  }
+  if (isQcWalkFixEnabled()) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
+        <div className="max-w-md text-center space-y-4">
+          <p role="status" className="text-base font-medium">
+            Opening this page safely. If it doesn&apos;t open, reload it.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+          >
+            Reload this page
+          </button>
+        </div>
+      </main>
+    );
+  }
   return (
-    <main className="mx-auto max-w-md p-6">
-      <p role="status">Opening this page safely. If it doesn't open, reload it.</p>
-      <button type="button" onClick={() => window.location.reload()} className="text-brand-700 underline">
-        Reload this page
-      </button>
+    <main className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
+      <div className="max-w-md text-center space-y-4">
+        <p role="status" className="text-base font-medium">
+          Opening this page safely. If it doesn&apos;t open, reload it.
+        </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+        >
+          Reload this page
+        </button>
+      </div>
     </main>
   );
 }
 
 export default function App() {
+  const walkFix = isQcWalkFixEnabled();
+
+  useEffect(() => {
+    if (!walkFix) return;
+    document.documentElement.dataset.qcWalkFix = 'true';
+    return () => {
+      delete document.documentElement.dataset.qcWalkFix;
+    };
+  }, [walkFix]);
+
   return (
     <ErrorBoundary>
       <BrowserRouter>
@@ -125,6 +218,22 @@ export default function App() {
                   catches in-app navigation and any host that is not Cloudflare. */}
                 <Route path="/register" element={<Navigate to="/login?mode=register" replace />} />
                 <Route path="/signup" element={<Navigate to="/login?mode=register" replace />} />
+                {walkFix && (
+                  <>
+                    <Route path="/signin" element={<Navigate to="/login" replace />} />
+                    <Route path="/sign-in" element={<Navigate to="/login" replace />} />
+                    <Route path="/sign-up" element={<Navigate to="/login?mode=register" replace />} />
+                    <Route path="/help" element={<Navigate to="/support" replace />} />
+                    <Route path="/contact" element={<Navigate to="/support" replace />} />
+                    <Route caseSensitive path="/Support" element={<Navigate to="/support" replace />} />
+                    <Route caseSensitive path="/Forgot-Password" element={<Navigate to="/forgot-password" replace />} />
+                    <Route path="/features" element={<Navigate to="/guide" replace />} />
+                    <Route path="/app" element={<Navigate to="/canvas" replace />} />
+                    <Route path="/dashboard" element={<Navigate to="/canvas" replace />} />
+                    <Route path="/billing" element={<Navigate to="/account" replace />} />
+                    <Route path="/settings" element={<Navigate to="/account" replace />} />
+                  </>
+                )}
                 <Route path="/pricing" element={<PricingPage />} />
                 <Route path="/cite" element={<CitePage />} />
                 <Route path="/colophon" element={<ColophonPage />} />

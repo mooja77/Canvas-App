@@ -23,6 +23,7 @@ import CompetitorRow from '../components/marketing/CompetitorRow';
 import FAQ from '../components/marketing/FAQ';
 import CTAStripe from '../components/marketing/CTAStripe';
 import { trackEvent } from '../utils/analytics';
+import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
 import { PRICING_FAQS } from '../content/marketingFaqs';
 import toast from 'react-hot-toast';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -209,6 +210,9 @@ export default function PricingPage() {
     }
   };
 
+  const qcWalkEase = isQcWalkEaseEnabled();
+  const isCurrentPlan = (tier: string) => (qcWalkEase ? authenticated && plan === tier : plan === tier);
+
   // Shown in place of the upgrade button on whichever tier the user is already
   // on, so we never invite them to re-checkout a plan they already have (the
   // card also carries a "Current" badge via TierCardV2's isCurrent).
@@ -225,21 +229,21 @@ export default function PricingPage() {
 
   return (
     <PageShell>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-16 pb-12">
         {/* ─── Hero ─── */}
-        <div className="max-w-3xl mb-12">
-          <HairlineRule className="mb-6" />
-          <Eyebrow className="mb-3">Pricing</Eyebrow>
-          <DisplayHeading as="h1" size="lg" className="mb-5">
+        <div className="max-w-3xl mb-4 sm:mb-12">
+          <HairlineRule className="mb-3 sm:mb-6" />
+          <Eyebrow className="mb-2 sm:mb-3">Pricing</Eyebrow>
+          <DisplayHeading as="h1" size="lg" className="mb-3 sm:mb-5">
             QualCanvas plans and prices.
           </DisplayHeading>
-          <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
+          <p className="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-snug sm:leading-relaxed">
             Start free. Upgrade when your dissertation does. Prices are in US dollars.
           </p>
         </div>
 
         {/* Billing toggle */}
-        <div className="flex items-center gap-3 mb-10">
+        <div className="flex items-center gap-3 mb-4 sm:mb-10">
           <div className="inline-flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
             <button
               type="button"
@@ -248,7 +252,7 @@ export default function PricingPage() {
                 setPeriod('monthly');
                 trackEvent('pricing_toggle_changed', { new_value: 'monthly' });
               }}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`${qcWalkEase ? 'min-h-[44px] ' : ''}px-4 py-2 text-sm font-medium rounded-md transition-colors ${
                 period === 'monthly'
                   ? 'bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-white'
                   : 'text-gray-600 dark:text-gray-400'
@@ -263,7 +267,7 @@ export default function PricingPage() {
                 setPeriod('annual');
                 trackEvent('pricing_toggle_changed', { new_value: 'annual' });
               }}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`${qcWalkEase ? 'min-h-[44px] ' : ''}px-4 py-2 text-sm font-medium rounded-md transition-colors ${
                 period === 'annual'
                   ? 'bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-white'
                   : 'text-gray-600 dark:text-gray-400'
@@ -287,14 +291,14 @@ export default function PricingPage() {
             price="$0"
             audience="For trying it out"
             features={['2 canvases', '10 codes', 'CSV export', '4 analysis tools']}
-            isCurrent={plan === 'free'}
+            isCurrent={isCurrentPlan('free')}
             cta={
-              plan === 'free' ? (
+              isCurrentPlan('free') ? (
                 currentPlanCta
               ) : (
                 <button
                   onClick={handleFreeSelect}
-                  className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2"
+                  className={`w-full inline-flex items-center justify-center ${qcWalkEase ? 'min-h-[44px] ' : ''}px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2`}
                 >
                   Start free
                 </button>
@@ -306,12 +310,12 @@ export default function PricingPage() {
             name="Student"
             price={tierPrice('student', period).price}
             pricePeriod={tierPrice('student', period).pricePeriod}
-            audience="Verified academic email — for students"
+            audience="Verified academic email, for students"
             features={['5 canvases', 'AI auto-code', 'All 13 analysis tools', 'Ethics + cases']}
-            isCurrent={plan === 'student'}
+            isCurrent={isCurrentPlan('student')}
             footnote="Requires a verified academic email."
             cta={
-              plan === 'student' ? (
+              isCurrentPlan('student') ? (
                 currentPlanCta
               ) : (
                 <button
@@ -330,7 +334,7 @@ export default function PricingPage() {
               name="Solo"
               price={tierPrice('solo', period).price}
               pricePeriod={tierPrice('solo', period).pricePeriod}
-              audience="Code your whole project, not just a sample"
+              audience="Code your whole project on one plan"
               features={[
                 '5 canvases',
                 'Unlimited transcripts & codes',
@@ -339,9 +343,9 @@ export default function PricingPage() {
                 'AI on your own key',
                 'CSV, Word & Excel export',
               ]}
-              isCurrent={plan === 'solo'}
+              isCurrent={isCurrentPlan('solo')}
               cta={
-                plan === 'solo' ? (
+                isCurrentPlan('solo') ? (
                   currentPlanCta
                 ) : (
                   <button
@@ -371,9 +375,9 @@ export default function PricingPage() {
               'Ethics + cases',
               '5 share codes',
             ]}
-            isCurrent={plan === 'pro'}
+            isCurrent={isCurrentPlan('pro')}
             cta={
-              plan === 'pro' ? (
+              isCurrentPlan('pro') ? (
                 currentPlanCta
               ) : (
                 <button
@@ -407,9 +411,9 @@ export default function PricingPage() {
               'Team admin',
               'Priority support',
             ]}
-            isCurrent={plan === 'team'}
+            isCurrent={isCurrentPlan('team')}
             cta={
-              plan === 'team' ? (
+              isCurrentPlan('team') ? (
                 currentPlanCta
               ) : (
                 <button

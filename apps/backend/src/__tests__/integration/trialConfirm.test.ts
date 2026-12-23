@@ -99,6 +99,7 @@ vi.mock('bcryptjs', async (original) => {
   return { default: { ...bcrypt, hash: (value: string) => bcrypt.hash(value, 4) } };
 });
 vi.mock('../../lib/email.js', () => ({
+  RESET_LINK_LIFETIME_HOURS: 1,
   sendVerificationEmail: vi.fn().mockResolvedValue(true),
   sendPasswordResetEmail: vi.fn().mockResolvedValue(true),
   sendTeamInviteEmail: vi.fn().mockResolvedValue(true),
@@ -187,7 +188,7 @@ describe('one-time trial for people who signed up earlier and never confirmed', 
     expect(trialDaysLeft()).toBeCloseTo(14, 2);
     const profile = await me();
     expect(profile.body.data.user.effectivePlan).toBe('pro');
-    for (const send of Object.values(email)) expect(send).not.toHaveBeenCalled();
+    for (const send of Object.values(email)) if (vi.isMockFunction(send)) expect(send).not.toHaveBeenCalled();
   });
 
   it('starts for someone already signed in, and the plan header agrees with the profile', async () => {

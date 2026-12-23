@@ -439,6 +439,7 @@ export default function InteractiveDemo() {
                         data-quick={seg.quickPhrase}
                         onClick={() => quickSelect(seg.quickPhrase!)}
                         className="
+                          inline-block min-h-[44px] py-2.5 leading-6 align-baseline text-left
                           underline decoration-dotted decoration-ochre-500/60 underline-offset-4
                           hover:decoration-ochre-500 hover:decoration-solid
                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2 focus-visible:rounded
@@ -494,7 +495,7 @@ export default function InteractiveDemo() {
                       onClick={() => applyCode(code)}
                       title={code.hint}
                       className={`
-                        inline-flex items-center gap-1.5 px-3 py-1.5
+                        inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2
                         rounded-full text-xs font-medium
                         bg-gray-100 dark:bg-gray-700
                         text-gray-800 dark:text-gray-100
@@ -520,7 +521,7 @@ export default function InteractiveDemo() {
                     setPopupPos(null);
                     window.getSelection()?.removeAllRanges();
                   }}
-                  className="mt-2 ml-1 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  className="mt-1 inline-flex items-center min-h-[44px] px-2 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2"
                 >
                   Dismiss
                 </button>
@@ -541,11 +542,12 @@ export default function InteractiveDemo() {
                   type="button"
                   onClick={resetDemo}
                   className="
-                    text-[10px] font-medium uppercase tracking-wider
-                    text-gray-400 dark:text-gray-500
+                    inline-flex items-center min-h-[44px]
+                    text-xs font-medium uppercase tracking-wider
+                    text-gray-500 dark:text-gray-400
                     hover:text-gray-700 dark:hover:text-gray-300
                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2
-                    min-h-6 rounded px-2 py-1
+                    rounded px-3 py-2
                   "
                   aria-label="Reset interactive demo"
                 >
@@ -594,7 +596,7 @@ export default function InteractiveDemo() {
                       target_route: '/methodology/thematic-analysis',
                     })
                   }
-                  className="text-ochre-700 dark:text-ochre-400 hover:underline decoration-ochre-500 underline-offset-2 font-medium"
+                  className="inline-flex items-center min-h-[44px] text-ochre-700 dark:text-ochre-400 hover:underline decoration-ochre-500 underline-offset-2 font-medium"
                 >
                   See how this becomes a theme →
                 </a>

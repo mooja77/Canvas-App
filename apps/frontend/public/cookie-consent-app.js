@@ -105,7 +105,10 @@
   window.addEventListener('qualcanvas:open-cookie-preferences', showBanner);
 
   var consent = readConsent();
-  if (consent !== 'accepted' && consent !== 'rejected') {
+  var isAuthRoute = /^\/(login|register|forgot-password|reset-password|verify-email)(\/|$)/.test(
+    window.location.pathname || '',
+  );
+  if (consent !== 'accepted' && consent !== 'rejected' && !isAuthRoute) {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', showBanner);
     } else {

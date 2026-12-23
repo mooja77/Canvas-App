@@ -687,3 +687,44 @@ input[type="checkbox"]:checked {
     scroll-behavior: auto !important;
   }
 }
+
+/* ─── QC-WALK-FIX (default-off via VITE_QC_WALK_FIX_ENABLED) ─── */
+html[data-qc-walk-fix="true"] #cookie-consent-banner .cc-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+html[data-qc-walk-fix="true"] body.cookie-consent-visible {
+  padding-bottom: calc(var(--cookie-consent-height, 64px) + 16px);
+}
+
+@media (max-width: 640px) {
+  html[data-qc-walk-fix="true"] #cookie-consent-banner {
+    padding: 6px 10px;
+  }
+
+  html[data-qc-walk-fix="true"] #cookie-consent-banner .cc-inner {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  html[data-qc-walk-fix="true"] #cookie-consent-banner p {
+    font-size: 12px;
+    line-height: 1.25;
+    min-width: 0;
+  }
+
+  html[data-qc-walk-fix="true"] #cookie-consent-banner .cc-buttons {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  html[data-qc-walk-fix="true"] #cookie-consent-banner .cc-btn {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

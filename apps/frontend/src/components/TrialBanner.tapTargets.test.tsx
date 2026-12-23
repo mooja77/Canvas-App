@@ -43,7 +43,7 @@ describe('TrialBanner 44px mobile tap targets switch', () => {
       </MemoryRouter>,
     );
 
-    const cta = screen.getByRole('link', { name: 'Add card' });
+    const cta = screen.getByRole('link', { name: 'Choose a plan' });
     const dismiss = screen.getByRole('button', { name: 'Dismiss trial banner for today' });
 
     expect(cta.className).toBe(
@@ -59,7 +59,7 @@ describe('TrialBanner 44px mobile tap targets switch', () => {
       </MemoryRouter>,
     );
 
-    const cta = screen.getByRole('link', { name: 'Add card' });
+    const cta = screen.getByRole('link', { name: 'Choose a plan' });
     const dismiss = screen.getByRole('button', { name: 'Dismiss trial banner for today' });
 
     expect(cta.className).not.toContain('min-h-11');
@@ -75,7 +75,7 @@ describe('TrialBanner 44px mobile tap targets switch', () => {
       </MemoryRouter>,
     );
 
-    const cta = screen.getByRole('link', { name: 'Add card' });
+    const cta = screen.getByRole('link', { name: 'Choose a plan' });
     const dismiss = screen.getByRole('button', { name: 'Dismiss trial banner for today' });
 
     expect(cta.className).toContain('min-h-11');

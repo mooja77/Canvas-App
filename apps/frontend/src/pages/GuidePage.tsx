@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { PUBLISHED_PRICES_USD } from '@qualcanvas/shared';
+import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
 
 interface GuideSection {
   id: string;
@@ -14,6 +15,7 @@ interface GuideSection {
 // screenshots must not be stretched into tall, blurry full-column pictures.
 const GUIDE_IMAGE_DIMENSIONS: Record<string, readonly [number, number]> = {
   '/guide/01-login.png': [1280, 800],
+  '/guide/01-login-dark.png': [1440, 900],
   '/guide/03-new-canvas-templates.png': [1440, 900],
   '/guide/05-toolbar.png': [1040, 86],
   '/guide/06-add-transcript.png': [1280, 800],
@@ -31,14 +33,15 @@ const GUIDE_IMAGE_DIMENSIONS: Record<string, readonly [number, number]> = {
 };
 
 function Screenshot({ src, alt, caption }: { src: string; alt: string; caption?: string }) {
-  const dimensions = GUIDE_IMAGE_DIMENSIONS[src];
-  const webpSrc = src.endsWith('.png') ? src.replace(/\.png$/, '.webp') : undefined;
+  const effectiveSrc = isQcWalkEaseEnabled() && src === '/guide/01-login.png' ? '/guide/01-login-dark.png' : src;
+  const dimensions = GUIDE_IMAGE_DIMENSIONS[effectiveSrc];
+  const webpSrc = effectiveSrc.endsWith('.png') ? effectiveSrc.replace(/\.png$/, '.webp') : undefined;
   return (
     <figure className="my-6">
       <picture>
         {webpSrc && <source srcSet={webpSrc} type="image/webp" />}
         <img
-          src={src}
+          src={effectiveSrc}
           alt={alt}
           width={dimensions?.[0]}
           height={dimensions?.[1]}
@@ -179,7 +182,7 @@ const SECTIONS: GuideSection[] = [
           alt="Toolbar with dropdown menus"
           caption="The toolbar with AI, Tools, and Export dropdown menus"
         />
-        <ProTip>Press Ctrl+K anytime to open the Command Palette — search for any action instantly.</ProTip>
+        <ProTip>Press Ctrl+K anytime to open the Command Palette and search for any action instantly.</ProTip>
       </>
     ),
   },
@@ -206,7 +209,7 @@ const SECTIONS: GuideSection[] = [
           alt="Adding a transcript"
           caption="Click the Transcript button to add interview data to your canvas"
         />
-        <ProTip>Import multiple interviews from a single CSV file — use columns for title and content.</ProTip>
+        <ProTip>Import multiple interviews from a single CSV file using columns for title and content.</ProTip>
       </>
     ),
   },
@@ -217,14 +220,14 @@ const SECTIONS: GuideSection[] = [
     content: (
       <>
         <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-          Codes are the labels you use to tag themes in your data. Think of them as colored highlighters — each code
+          Codes are the labels you use to tag themes in your data. Think of them as colored highlighters: each code
           marks a concept you want to track across interviews.
         </p>
         <Steps
           steps={[
             'Click the "Code" button in the toolbar.',
             'Type your code name (e.g., "Trust Issues", "Barriers to Care").',
-            'Press Enter — a new code node appears on the canvas with a unique color.',
+            'Press Enter. A new code node appears on the canvas with a unique color.',
             'Create as many codes as you need. Pro plan users get unlimited codes.',
           ]}
         />
@@ -250,14 +253,14 @@ const SECTIONS: GuideSection[] = [
     content: (
       <>
         <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-          Coding is the core activity — you select text in a transcript and assign it to a code. Lines automatically
+          Coding is the core activity: you select text in a transcript and assign it to a code. Lines automatically
           connect transcripts to codes, creating a visual network of your analysis.
         </p>
         <Steps
           steps={[
             'Click on a transcript node to open it.',
             'Select (highlight) a passage of text that represents a theme.',
-            'A popup appears — choose the code to assign.',
+            'A popup appears. Choose the code to assign.',
             'A colored edge connects the transcript to the code, showing the relationship.',
             'Repeat across all your transcripts to build a rich coding network.',
           ]}
@@ -265,7 +268,7 @@ const SECTIONS: GuideSection[] = [
         <Screenshot
           src="/guide/07-transcript-node.png"
           alt="Transcript node with text visible"
-          caption="A transcript node on the canvas — select text to start coding"
+          caption="A transcript node on the canvas. Select text to start coding"
         />
         <ProTip>
           A frequently used code is not automatically an important finding. Read its passages in context and keep a memo
@@ -377,9 +380,9 @@ const SECTIONS: GuideSection[] = [
     content: (
       <>
         <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-          QualCanvas integrates with OpenAI, Anthropic, and Google AI to supercharge your analysis. AI runs on your own
-          account with the provider — you pay them directly, and QualCanvas never charges for AI. Account → AI has a
-          step-by-step guide to creating and connecting a key.
+          QualCanvas connects to OpenAI, Anthropic, and Google AI to assist with coding and analysis. AI runs on your
+          own account with the provider, so you pay them directly and QualCanvas never charges for AI. Account → AI has
+          a step-by-step guide to creating and connecting a key.
         </p>
         <Screenshot
           src="/guide/13-ai-dropdown.png"
@@ -406,11 +409,11 @@ const SECTIONS: GuideSection[] = [
             'Go to Account Settings and add your API key (OpenAI, Anthropic, or Google).',
             'Click the "AI" dropdown in the toolbar.',
             'Choose the AI tool you want to use.',
-            'Follow the prompts — AI suggestions are always reviewed by you before applying.',
+            'Follow the prompts. AI suggestions are always reviewed by you before applying.',
           ]}
         />
         <ProTip>
-          Try AI Chat with "What are the main themes across all interviews?" — it searches all your transcripts and
+          Try AI Chat with "What are the main themes across all interviews?" It searches all your transcripts and
           synthesizes an answer.
         </ProTip>
       </>
@@ -435,7 +438,7 @@ const SECTIONS: GuideSection[] = [
           ]}
         />
         <ProTip>
-          Cases are powerful for multi-site studies — compare coding patterns between different research sites or
+          Cases are powerful for multi-site studies: compare coding patterns between different research sites or
           participant groups.
         </ProTip>
       </>
@@ -461,8 +464,8 @@ const SECTIONS: GuideSection[] = [
           ]}
         />
         <ProTip>
-          Set up ethics compliance before adding data — it's easier to track consent from the start than to
-          retroactively add it.
+          Set up ethics compliance before adding data. It's easier to track consent from the start than to retroactively
+          add it.
         </ProTip>
       </>
     ),
@@ -504,7 +507,7 @@ const SECTIONS: GuideSection[] = [
           </li>
         </ul>
         <ProTip>
-          QDPX is the open standard for qualitative data exchange — use it to move projects between QualCanvas, NVivo,
+          QDPX is the open standard for qualitative data exchange. Use it to move projects between QualCanvas, NVivo,
           and ATLAS.ti.
         </ProTip>
       </>
@@ -589,35 +592,34 @@ const SECTIONS: GuideSection[] = [
         <Screenshot
           src="/guide/23-command-palette.png"
           alt="Command palette"
-          caption="Press Ctrl+K to open the Command Palette — search any action, code, or transcript"
+          caption="Press Ctrl+K to open the Command Palette and search any action, code, or transcript"
         />
         <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mt-6 mb-2">Essential Shortcuts</h3>
         <ul className="space-y-1 text-sm text-gray-600 dark:text-gray-300 font-mono">
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+K</kbd> — Command Palette
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+K</kbd>: Command Palette
             (search any action)
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+Z</kbd> — Undo
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+Z</kbd>: Undo
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+Shift+Z</kbd> — Redo
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+Shift+Z</kbd>: Redo
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">F</kbd> — Fit view (show all
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">F</kbd>: Fit view (show all
             nodes)
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">?</kbd> — Show all keyboard
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">?</kbd>: Show all keyboard
             shortcuts
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Delete</kbd> — Delete selected
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Delete</kbd>: Delete selected
             nodes
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Alt+Drag</kbd> — Duplicate a
-            node
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Alt+Drag</kbd>: Duplicate a node
           </li>
         </ul>
         <ProTip>
@@ -673,7 +675,7 @@ const SECTIONS: GuideSection[] = [
         <ProTip>
           Students get the dedicated Student plan at ${PUBLISHED_PRICES_USD.student.monthly}/mo with a verified academic
           email; faculty and staff get 40% off Pro and Team automatically at checkout. Annual savings vary by plan;
-          compare the total yearly charge on the pricing page, not just the monthly equivalent.
+          compare the total yearly charge on the pricing page alongside the monthly rate.
         </ProTip>
       </>
     ),
@@ -691,7 +693,7 @@ const SECTIONS: GuideSection[] = [
         <Screenshot
           src="/guide/25-dark-mode.png"
           alt="Dark mode canvas"
-          caption="Full dark mode support — toggle via the moon/sun icon in the header"
+          caption="Full dark mode support. Toggle via the moon/sun icon in the header"
         />
         <Screenshot
           src="/guide/24-mobile-canvas.png"
@@ -733,7 +735,7 @@ export default function GuidePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const contentsButton = useRef<HTMLButtonElement>(null);
   usePageMeta(
-    'Guide — QualCanvas',
+    'Guide | QualCanvas',
     'Complete guide to QualCanvas: transcripts, coding, analysis tools, AI features, collaboration, and more.',
   );
 
@@ -790,42 +792,86 @@ export default function GuidePage() {
       </a>
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur dark:border-gray-800 dark:bg-gray-900/95">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-4">
-            <Link
-              to="/"
-              className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-            >
-              &larr; Home
-            </Link>
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white">QualCanvas Guide</h1>
+        {isQcWalkEaseEnabled() ? (
+          <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+              <Link
+                to="/"
+                className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap px-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              >
+                &larr; Home
+              </Link>
+              <h1 className="truncate text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+                QualCanvas Guide
+              </h1>
+            </div>
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <Link
+                to="/pricing"
+                className="hidden sm:inline-flex min-h-[44px] items-center px-2 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              >
+                Pricing
+              </Link>
+              <Link
+                to="/login?mode=register"
+                className="btn-primary inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap px-3.5 py-2 text-sm"
+              >
+                Get Started
+              </Link>
+              {/* Mobile sidebar toggle */}
+              <button
+                ref={contentsButton}
+                type="button"
+                aria-label="Guide contents"
+                aria-expanded={sidebarOpen}
+                aria-controls="guide-contents"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="lg:hidden flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/pricing"
-              className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-            >
-              Pricing
-            </Link>
-            <Link to="/login?mode=register" className="btn-primary px-4 py-1.5 text-sm">
-              Get Started
-            </Link>
-            {/* Mobile sidebar toggle */}
-            <button
-              ref={contentsButton}
-              type="button"
-              aria-label="Guide contents"
-              aria-expanded={sidebarOpen}
-              aria-controls="guide-contents"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-            >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-              </svg>
-            </button>
+        ) : (
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div className="flex items-center gap-4">
+              <Link
+                to="/"
+                className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              >
+                &larr; Home
+              </Link>
+              <h1 className="text-lg font-bold text-gray-900 dark:text-white">QualCanvas Guide</h1>
+            </div>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/pricing"
+                className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              >
+                Pricing
+              </Link>
+              <Link to="/login?mode=register" className="btn-primary px-4 py-1.5 text-sm">
+                Get Started
+              </Link>
+              {/* Mobile sidebar toggle */}
+              <button
+                ref={contentsButton}
+                type="button"
+                aria-label="Guide contents"
+                aria-expanded={sidebarOpen}
+                aria-controls="guide-contents"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="lg:hidden rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </header>
 
       <div className="mx-auto max-w-7xl flex">

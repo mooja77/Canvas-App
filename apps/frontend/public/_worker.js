@@ -102,6 +102,22 @@ export default {
       return Response.redirect(CANONICAL_ORIGIN + canonicalPath(requestUrl.pathname) + requestUrl.search, 301);
     }
 
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const normalizedPath = requestUrl.pathname.replace(/\/+$/, '') || '/';
+      if (normalizedPath === '/signup' || normalizedPath === '/register') {
+        const target = new URL('/login', requestUrl.origin);
+        requestUrl.searchParams.forEach((value, key) => {
+          target.searchParams.append(key, value);
+        });
+        target.searchParams.set('mode', 'register');
+        return withPreviewNoIndex(Response.redirect(target.toString(), 301), requestUrl.hostname);
+      }
+      if (normalizedPath === '/help' || normalizedPath === '/contact') {
+        const target = new URL('/support', requestUrl.origin);
+        return withPreviewNoIndex(Response.redirect(target.toString(), 301), requestUrl.hostname);
+      }
+    }
+
     const assetResponse = await env.ASSETS.fetch(request);
     const path = requestUrl.pathname;
     const shell =

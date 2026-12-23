@@ -11,6 +11,8 @@ import {
 } from '../data/trainingVideos';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../utils/analytics';
+import { isQcWalkFixEnabled } from '../utils/qcWalkFix';
+import { isMobileFirstRunEnabled } from '../utils/mobileFirstRun';
 
 const learningPath = firstProjectLearningPath.map((id) => {
   const video = trainingVideos.find((candidate) => candidate.id === id);
@@ -47,8 +49,37 @@ const audienceRoutes = [
 ] as const;
 
 export function TrainingPage() {
-  const mobileTouchTargets = import.meta.env.VITE_MOBILE_TRAINING_44PX_ENABLED === 'true';
+  const walkFix = isQcWalkFixEnabled();
+  const mobileFirstRun = isMobileFirstRunEnabled();
+  const mobileTouchTargets = import.meta.env.VITE_MOBILE_TRAINING_44PX_ENABLED === 'true' || walkFix || mobileFirstRun;
   const [query, setQuery] = useState('');
+  const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({});
+  const toggleCategory = (category: string) => {
+    setOpenCategories((prev) => ({ ...prev, [category]: !prev[category] }));
+  };
+  useEffect(() => {
+    if (!mobileFirstRun) return;
+    const openLinkedLesson = (hash: string) => {
+      const video = trainingVideos.find((v) => hash === `#video-${v.id}`);
+      if (!video) return;
+      setQuery('');
+      setOpenCategories((prev) => ({ ...prev, [video.category]: true }));
+      window.requestAnimationFrame(() => document.getElementById(`video-${video.id}`)?.scrollIntoView());
+    };
+    const onHash = () => openLinkedLesson(window.location.hash);
+    // Also covers pressing the same link again after closing the group.
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.('a[href^="#video-"]');
+      if (link) openLinkedLesson(link.getAttribute('href') ?? '');
+    };
+    onHash();
+    window.addEventListener('hashchange', onHash);
+    document.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      document.removeEventListener('click', onClick);
+    };
+  }, [mobileFirstRun]);
   const filteredVideos = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return trainingVideos;
@@ -59,7 +90,9 @@ export function TrainingPage() {
     );
   }, [query]);
   usePageMeta(
-    'QualCanvas Training Centre — Short Qualitative Research Tutorials',
+    walkFix
+      ? 'QualCanvas Training Center | Short Qualitative Research Tutorials'
+      : 'QualCanvas Training Centre | Short Qualitative Research Tutorials',
     'Learn QualCanvas with focused videos for first projects, transcripts, survey data, cases, analysis, repositories, collaboration, privacy, export and applied research.',
   );
 
@@ -76,7 +109,7 @@ export function TrainingPage() {
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
             <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-amber-400">
-              QualCanvas training centre
+              {walkFix ? 'QualCanvas training center' : 'QualCanvas training centre'}
             </p>
             <h1 id="training-heading" className="max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">
               Learn one research outcome at a time.
@@ -165,7 +198,7 @@ export function TrainingPage() {
               </span>
               <h3 className="mt-2 font-semibold text-gray-950 dark:text-white">{video.shortTitle}</h3>
               <a
-                className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
                 href={`#video-${video.id}`}
                 onClick={() =>
                   trackEvent('training_cta_clicked', {
@@ -200,7 +233,7 @@ export function TrainingPage() {
                 <p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">{route.description}</p>
                 <a
                   href={`#video-${route.videoId}`}
-                  className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                  className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
                   onClick={() =>
                     trackEvent('training_cta_clicked', {
                       action: 'open_audience_route',
@@ -246,7 +279,11 @@ export function TrainingPage() {
                   href={playlist.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-4 inline-flex text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                  className={
+                    mobileFirstRun
+                      ? 'mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300'
+                      : 'mt-4 inline-flex text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300'
+                  }
                   onClick={() =>
                     trackEvent('training_playlist_clicked', {
                       playlist: playlist.title,
@@ -276,7 +313,11 @@ export function TrainingPage() {
             href={youtubeChannelUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
+            className={
+              mobileFirstRun
+                ? 'inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300'
+                : 'text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300'
+            }
             onClick={() =>
               trackEvent('training_youtube_clicked', {
                 action: 'open_channel',
@@ -307,28 +348,48 @@ export function TrainingPage() {
         </div>
 
         <div className="mt-12 space-y-16">
-          {trainingCategories.map((category) => {
+          {trainingCategories.map((category, categoryIndex) => {
             const videos = filteredVideos.filter((video) => video.category === category);
             if (videos.length === 0) return null;
+            const collapsible = mobileFirstRun && categoryIndex > 0 && query.trim() === '';
+            const isExpanded = !collapsible || Boolean(openCategories[category]);
+            const headingId = `category-${category.toLowerCase().replace(/[^a-z]+/g, '-')}`;
             return (
-              <section key={category} aria-labelledby={`category-${category.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
-                <h3
-                  id={`category-${category.toLowerCase().replace(/[^a-z]+/g, '-')}`}
-                  className="mb-5 text-2xl font-semibold text-gray-950 dark:text-white"
-                >
-                  {category}
-                </h3>
-                <div className={`grid gap-6 ${videos.length === 1 ? 'max-w-2xl' : 'md:grid-cols-2'}`}>
-                  {videos.map((video) => (
-                    <div
-                      id={`video-${video.id}`}
-                      key={video.id}
-                      className={video.id === '01' ? 'scroll-mt-6 md:col-span-2' : 'scroll-mt-6'}
+              <section key={category} aria-labelledby={headingId}>
+                {collapsible ? (
+                  <h3 id={headingId} className="mb-5">
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() => toggleCategory(category)}
+                      className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-left text-xl font-semibold text-gray-950 hover:bg-gray-100 dark:border-gray-800 dark:bg-gray-950 dark:text-white dark:hover:bg-gray-900"
                     >
-                      <YouTubeVideoCard video={video} featured={video.id === '01'} />
-                    </div>
-                  ))}
-                </div>
+                      <span>
+                        {category} ({videos.length} {videos.length === 1 ? 'lesson' : 'lessons'})
+                      </span>
+                      <span aria-hidden="true" className="text-sm font-medium text-brand-700 dark:text-brand-300">
+                        {isExpanded ? 'Hide' : 'Show'}
+                      </span>
+                    </button>
+                  </h3>
+                ) : (
+                  <h3 id={headingId} className="mb-5 text-2xl font-semibold text-gray-950 dark:text-white">
+                    {category}
+                  </h3>
+                )}
+                {isExpanded && (
+                  <div className={`grid gap-6 ${videos.length === 1 ? 'max-w-2xl' : 'md:grid-cols-2'}`}>
+                    {videos.map((video) => (
+                      <div
+                        id={`video-${video.id}`}
+                        key={video.id}
+                        className={video.id === '01' ? 'scroll-mt-6 md:col-span-2' : 'scroll-mt-6'}
+                      >
+                        <YouTubeVideoCard video={video} featured={video.id === '01'} />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
             );
           })}
@@ -361,7 +422,7 @@ export function TrainingPage() {
               <h3 className="font-semibold text-gray-950 dark:text-white">Move a project</h3>
               <p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
                 Use the authenticated in-app QDPX, CSV or transcript import. Email only file formats, field names and a
-                small synthetic example—never participant data, raw transcripts or identifiable research material.
+                small synthetic example, never participant data, raw transcripts or identifiable research material.
               </p>
               <a
                 className="mt-4 inline-block text-sm font-semibold text-brand-700 underline dark:text-brand-300"

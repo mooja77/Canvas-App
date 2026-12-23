@@ -77,7 +77,7 @@
 
 #cookie-consent-banner .cc-btn {
   padding: 6px 16px;
-  min-height: 38px;
+  min-height: 44px;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
@@ -161,29 +161,44 @@ body.cookie-consent-visible #jms-chat-panel {
   }
 }
 
-/* Small screens — stack the text and buttons */
+/* Small screens — compact single-row bar with equal 44px buttons */
 @media (max-width: 640px) {
   #cookie-consent-banner {
-    padding: 6px 12px;
+    padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
   }
   #cookie-consent-banner .cc-inner {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
   }
   #cookie-consent-banner p {
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 1.15;
     min-width: 0;
+    flex: 1 1 auto;
   }
   #cookie-consent-banner .cc-buttons {
-    justify-content: stretch;
+    flex-shrink: 0;
+    gap: 6px;
   }
   #cookie-consent-banner .cc-btn {
     flex: 1 1 0;
+    min-height: 44px;
+    min-width: 64px;
+    padding: 0 10px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   body.cookie-consent-visible #jms-chat-panel {
     inset: 0 0 var(--cookie-consent-height, 120px) 0 !important;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 640px) {
+  #cookie-consent-banner p {
+    font-size: 13px;
   }
 }
 

@@ -58,7 +58,7 @@ const ROUTES = [
     path: '/',
     file: 'index.html',
     component: 'LandingPage',
-    title: 'QualCanvas — Qualitative coding software on a visual canvas',
+    title: 'QualCanvas | Qualitative coding software on a visual canvas',
     description:
       'Code interview transcripts, group codes into themes and write memos in your browser. For students, academics and teams. Free plan; paid plans from $5 a month.',
     handoff: true,

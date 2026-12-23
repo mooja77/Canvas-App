@@ -17,6 +17,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="robots" content="noindex, nofollow" />
+    <!-- A token in this address must not reach the next page as its referrer. -->
+    <meta name="referrer" content="strict-origin" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -51,6 +53,9 @@
         script.src = 'https://jms-admin-portal.mooja77.workers.dev/api/chat/widget.js';
         script.dataset.app = 'qualcanvas';
         script.referrerPolicy = 'no-referrer';
+        script.addEventListener('error', () => {
+          script.remove();
+        });
         document.body.appendChild(script);
       }
     </script>

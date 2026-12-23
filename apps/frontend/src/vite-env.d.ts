@@ -11,6 +11,7 @@ interface ImportMetaEnv {
   readonly VITE_STRIPE_PRO_ANNUAL_PRICE_ID: string | undefined;
   readonly VITE_STRIPE_TEAM_MONTHLY_PRICE_ID: string | undefined;
   readonly VITE_STRIPE_TEAM_ANNUAL_PRICE_ID: string | undefined;
+  readonly VITE_QC_WALK_FIX_ENABLED: string | undefined;
 }
 
 interface ImportMeta {

@@ -69,7 +69,7 @@ function assertActionAcknowledged(response: unknown) {
 }
 
 export default function TeamPage() {
-  usePageMeta('Team — QualCanvas', 'Manage your QualCanvas team members, invitations, and collaborative workspace.');
+  usePageMeta('Team | QualCanvas', 'Manage your QualCanvas team members, invitations, and collaborative workspace.');
   const [teams, setTeams] = useState<TeamSummary[]>([]);
   const [activeTeam, setActiveTeam] = useState<Team | null>(null);
   const [loading, setLoading] = useState(true);

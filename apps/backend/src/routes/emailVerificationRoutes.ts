@@ -8,7 +8,7 @@ import { setAuthCookie, clearAuthCookie } from '../utils/authCookie.js';
 import { logAudit } from '../middleware/auditLog.js';
 import { authLimiter } from '../middleware/authLimiter.js';
 import { sha256 } from '../utils/hashing.js';
-import { sendPasswordResetEmail } from '../lib/email.js';
+import { RESET_LINK_LIFETIME_HOURS, sendPasswordResetEmail } from '../lib/email.js';
 import { isLifecycleSendingEnabledFor, lifecycleTemplate, sendLifecycleEmail } from '../lib/lifecycleEmail.js';
 import { logError } from '../lib/logger.js';
 import {
@@ -289,7 +289,10 @@ emailVerificationRoutes.post('/auth/verify-email', authLimiter, async (req, res,
       const resetToken = crypto.randomBytes(32).toString('hex');
       await prisma.user.update({
         where: { id: user.id },
-        data: { resetTokenHash: sha256(resetToken), resetTokenExpiry: new Date(Date.now() + 60 * 60 * 1000) },
+        data: {
+          resetTokenHash: sha256(resetToken),
+          resetTokenExpiry: new Date(Date.now() + RESET_LINK_LIFETIME_HOURS * 60 * 60 * 1000),
+        },
       });
       const appUrl = process.env.APP_URL || 'http://localhost:5174';
       await sendPasswordResetEmail(

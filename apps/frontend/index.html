@@ -16,7 +16,7 @@
       name="description"
       content="Code interview transcripts, group codes into themes and write memos in your browser. For students, academics and teams. Free plan; paid plans from $5 a month."
     />
-    <meta property="og:title" content="QualCanvas — Qualitative coding software on a visual canvas" />
+    <meta property="og:title" content="QualCanvas | Qualitative coding software on a visual canvas" />
     <meta
       property="og:description"
       content="A drag-and-drop workspace for coding interviews, spotting patterns across sessions, and building theory you can defend. Free tier and verified academic pricing."
@@ -26,7 +26,7 @@
     <meta property="og:url" content="https://qualcanvas.com/" />
     <meta property="og:image" content="https://qualcanvas.com/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="QualCanvas — Qualitative coding software on a visual canvas" />
+    <meta name="twitter:title" content="QualCanvas | Qualitative coding software on a visual canvas" />
     <meta
       name="twitter:description"
       content="A drag-and-drop workspace for coding interviews and building theory. Free tier and verified academic pricing."
@@ -75,7 +75,7 @@
                   "price": "0",
                   "priceCurrency": "USD",
                   "url": "https://qualcanvas.com/pricing",
-                  "description": "No time limit. 2 canvases, 5 transcripts per canvas, 10,000 words per transcript, 10 codes, CSV export, 4 analysis types. No AI, no file upload, no collaborators. New accounts get Pro features for 14 days after verifying their email; no card needed."
+                  "description": "No time limit. 2 canvases, 5 transcripts per canvas, 10,000 words per transcript, 10 codes, CSV export, 4 analysis types. Excludes AI, file upload, and collaborators. New accounts get Pro features for 14 days after verifying their email; no card needed."
                 },
                 {
                   "@type": "Offer",
@@ -211,7 +211,7 @@
     </script>
     <!-- Inter is now self-hosted via @fontsource-variable/inter, loaded from
          src/index.css. No Google Fonts <link> needed. -->
-    <title>QualCanvas — Qualitative coding software on a visual canvas</title>
+    <title>QualCanvas | Qualitative coding software on a visual canvas</title>
 
     <!-- Cookie Consent (must load BEFORE GTM) -->
     <link rel="stylesheet" href="/cookie-consent.css" />
@@ -314,11 +314,16 @@
       }
       #marketing-root .pricing {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
         margin: 0 0 32px;
         padding: 0;
         list-style: none;
+      }
+      @media (min-width: 720px) {
+        #marketing-root .pricing {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
       }
       #marketing-root .pricing li {
         padding: 20px 16px;
@@ -434,15 +439,15 @@
       </ul>
 
       <p class="lede" style="margin-top: 16px; font-size: 16px">
-        <strong>40% off Pro and Team with a verified academic email</strong> — applied automatically at checkout.
+        <strong>40% off Pro and Team with a verified academic email</strong>, applied automatically at checkout.
       </p>
 
-      <h2>The method, not just the tool</h2>
+      <h2>Qualitative methods documented in full</h2>
       <p>
         Six numbered chapters at <a href="/methodology">qualcanvas.com/methodology</a>: foundations of qualitative
         coding, thematic analysis (Braun &amp; Clarke), grounded theory (Charmaz), interpretative phenomenological
         analysis, intercoder reliability, and ethics in practice. Cite us in your paper from
-        <a href="/cite">qualcanvas.com/cite</a> — BibTeX, APA, Chicago, RIS.
+        <a href="/cite">qualcanvas.com/cite</a> (BibTeX, APA, Chicago, RIS).
       </p>
 
       <p class="footer-links">

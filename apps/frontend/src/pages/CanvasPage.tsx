@@ -45,7 +45,7 @@ export default function CanvasPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   usePageMeta(
-    'Canvas — QualCanvas',
+    'Canvas | QualCanvas',
     'Your qualitative research workspace. Code transcripts, analyze themes, and collaborate.',
   );
   const [resending, setResending] = useState(false);

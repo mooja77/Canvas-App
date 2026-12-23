@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../utils/analytics';
+import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
 import PageShell from '../components/marketing/PageShell';
 import DisplayHeading from '../components/marketing/DisplayHeading';
 import FAQ from '../components/marketing/FAQ';
@@ -18,7 +19,7 @@ const InteractiveDemo = lazy(() => import('../components/marketing/InteractiveDe
 export default function LandingPage() {
   const navigate = useNavigate();
   usePageMeta(
-    'QualCanvas — Qualitative coding software on a visual canvas',
+    'QualCanvas | Qualitative coding software on a visual canvas',
     'Code interview transcripts, group codes into themes and write memos in your browser. For students, academics and teams. Free plan; paid plans from $5 a month.',
   );
 
@@ -26,6 +27,7 @@ export default function LandingPage() {
     trackEvent('marketing_page_viewed', { page: '/' });
   }, []);
 
+  const qcWalkEase = isQcWalkEaseEnabled();
   const handleStartFree = (location: string) => {
     trackEvent('cta_clicked', { cta_label: 'Start free', location, target_route: '/login' });
     trackEvent('signup_started', { source_page: '/', plan: 'free' });
@@ -35,12 +37,12 @@ export default function LandingPage() {
   return (
     <PageShell>
       {/* 1. Hero: Live visual canvas first */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-14 sm:pb-20">
-        <div className="max-w-3xl mb-8 sm:mb-10">
-          <DisplayHeading size="xl" className="mb-5 !text-[40px] sm:!text-[58px] lg:!text-[68px]">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-16 pb-10 sm:pb-20">
+        <div className="max-w-3xl mb-6 sm:mb-10">
+          <DisplayHeading size="xl" className="mb-4 sm:mb-5 !text-[36px] sm:!text-[58px] lg:!text-[68px]">
             Code interviews on a visual canvas, not in nested folders.
           </DisplayHeading>
-          <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl leading-relaxed mb-7">
+          <p className="text-base sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl leading-relaxed mb-5 sm:mb-7">
             Put transcripts, codes, themes, memos, and charts on one spatial board in your browser. Highlight a quote
             and watch it link straight to its theme.
           </p>
@@ -104,17 +106,119 @@ export default function LandingPage() {
             id="hero-canvas-caption"
             className="px-2 pt-3 pb-1 text-xs sm:text-sm text-gray-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
           >
-            <span>Real QualCanvas workspace opened on a synthetic primary care triage study (P01 to P03).</span>
+            <span>
+              {qcWalkEase
+                ? 'Real QualCanvas workspace shown with a sample primary care triage study (P01 to P03).'
+                : 'Real QualCanvas workspace opened on a synthetic primary care triage study (P01 to P03).'}
+            </span>
             <span className="text-gray-400">Transcripts, codes, memos, and live charts on one board.</span>
           </figcaption>
         </figure>
       </section>
 
-      {/* 2. Side-by-side: Old list-and-folder way vs. QualCanvas visual canvas */}
-      <section className="border-y border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/50 py-16 sm:py-20">
+      {/* 2. Try coding right here (lazy interactive sandbox, placed high for mobile visitors) */}
+      <section
+        className="border-y border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/50 py-10 sm:py-20"
+        aria-label="Interactive coding demo"
+      >
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="max-w-2xl mb-10">
-            <DisplayHeading as="h2" size="md" className="mb-3">
+          <div className="max-w-2xl mb-6 sm:mb-8">
+            <DisplayHeading as="h2" size="md" className="mb-2">
+              Try coding a passage right here.
+            </DisplayHeading>
+            <p className="text-base text-gray-600 dark:text-gray-300">
+              Highlight any words in the excerpt below to apply a code. No account needed.
+            </p>
+          </div>
+          <Suspense fallback={<DemoPlaceholder onStart={() => handleStartFree('landing_demo')} />}>
+            <InteractiveDemo />
+          </Suspense>
+        </div>
+      </section>
+
+      {/* 3. Pricing (exact published USD prices from shared/types/pricing.ts) */}
+      <section className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 py-10 sm:py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="max-w-2xl mb-6 sm:mb-10">
+            <DisplayHeading as="h2" size="md" className="mb-2 sm:mb-3">
+              Simple pricing, free to start.
+            </DisplayHeading>
+            <p className="text-base text-gray-600 dark:text-gray-300">
+              Start on the Free plan with no time limit. Upgrade only when your study grows.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {[
+              {
+                name: 'Free',
+                price: '$0',
+                yearly: 'No time limit',
+                bullet: '2 canvases, 5 transcripts each, 10 codes, CSV export, 4 analysis tools.',
+              },
+              {
+                name: 'Student',
+                price: `$${PUBLISHED_PRICES_USD.student.monthly}`,
+                yearly: `or $${PUBLISHED_PRICES_USD.student.annual} a year`,
+                bullet:
+                  'Verified academic email, 5 canvases, unlimited transcripts and codes, all 13 tools, AI auto-code.',
+              },
+              {
+                name: 'Pro',
+                price: `$${PUBLISHED_PRICES_USD.pro.monthly}`,
+                yearly: `or $${PUBLISHED_PRICES_USD.pro.annual} a year`,
+                bullet: 'One researcher, unlimited canvases, free read-only viewers, all 13 tools, all exports.',
+              },
+              {
+                name: 'Team',
+                price: `$${PUBLISHED_PRICES_USD.team.monthly}`,
+                yearly: `per seat, or $${PUBLISHED_PRICES_USD.team.annual} a year`,
+                bullet: 'Everything in Pro plus unlimited coders, intercoder κ and α, and 5 GB storage.',
+              },
+            ].map((tier) => (
+              <div
+                key={tier.name}
+                className="rounded-xl p-4 sm:p-5 ring-1 ring-gray-200 dark:ring-gray-700 bg-white dark:bg-gray-800/60 flex flex-col"
+              >
+                <div className="flex items-baseline justify-between mb-1.5 sm:mb-2">
+                  <span className="text-base font-semibold text-gray-900 dark:text-white">{tier.name}</span>
+                  <span
+                    className="font-display text-2xl text-gray-900 dark:text-white"
+                    style={{ fontVariationSettings: "'opsz' 48, 'wght' 580" }}
+                  >
+                    {tier.price}
+                    {tier.price !== '$0' && (
+                      <span className="text-sm font-normal text-gray-500 dark:text-gray-400">/mo</span>
+                    )}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-600 dark:text-gray-300 mb-2 sm:mb-3">{tier.yearly}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{tier.bullet}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-center text-sm text-gray-600 dark:text-gray-400 mt-6 sm:mt-8">
+            Prices in US dollars.{' '}
+            <span className="font-medium text-gray-800 dark:text-gray-200">
+              40% off Pro and Team with a verified academic email.
+            </span>{' '}
+            Applied automatically at checkout.
+          </p>
+          <p className="text-center mt-2">
+            <Link
+              to="/pricing"
+              className="inline-flex items-center min-h-[44px] px-2 text-sm font-medium text-ochre-700 dark:text-ochre-400 hover:underline decoration-ochre-500 underline-offset-4"
+            >
+              Compare all plans and limits
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      {/* 4. Side-by-side: Old list-and-folder way vs. QualCanvas visual canvas */}
+      <section className="border-b border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/50 py-10 sm:py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="max-w-2xl mb-6 sm:mb-10">
+            <DisplayHeading as="h2" size="md" className="mb-2 sm:mb-3">
               See the whole study at once.
             </DisplayHeading>
             <p className="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
@@ -123,7 +227,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-semibold text-gray-800 dark:text-gray-200">
@@ -162,10 +266,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 3. How it works: 4 visual steps with real screenshots and clips */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-        <div className="max-w-2xl mb-14">
-          <DisplayHeading as="h2" size="md" className="mb-3">
+      {/* 5. How it works: 4 visual steps with real screenshots and clips */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-24">
+        <div className="max-w-2xl mb-8 sm:mb-14">
+          <DisplayHeading as="h2" size="md" className="mb-2 sm:mb-3">
             How it works, from raw transcript to export.
           </DisplayHeading>
           <p className="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
@@ -173,7 +277,7 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <ol className="space-y-16 sm:space-y-20">
+        <ol className="space-y-10 sm:space-y-20">
           {/* Step 1 */}
           <li className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-3">
@@ -297,7 +401,7 @@ export default function LandingPage() {
 
         {/* Compact research workflow extras (preserves test-verified research features) */}
         <div
-          className="mt-16 pt-10 border-t border-gray-200 dark:border-gray-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          className="mt-10 sm:mt-16 pt-8 sm:pt-10 border-t border-gray-200 dark:border-gray-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
           data-testid="research-extras"
         >
           {[
@@ -347,156 +451,62 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. Try coding right here (lazy interactive sandbox) */}
-      <section
-        className="border-y border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/50 py-16 sm:py-20"
-        aria-label="Interactive coding demo"
-      >
+      {/* 6. Who it is for */}
+      <section className="border-t border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/50 py-10 sm:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="max-w-2xl mb-8">
-            <DisplayHeading as="h2" size="md" className="mb-2">
-              Try coding a passage right here.
+          <div className="max-w-2xl mb-6 sm:mb-10">
+            <DisplayHeading as="h2" size="md" className="mb-2 sm:mb-3">
+              Built for how qualitative teams actually work.
             </DisplayHeading>
-            <p className="text-base text-gray-600 dark:text-gray-300">
-              Highlight any words in the excerpt below to apply a code. No account needed.
-            </p>
           </div>
-          <Suspense fallback={<DemoPlaceholder onStart={() => handleStartFree('landing_demo')} />}>
-            <InteractiveDemo />
-          </Suspense>
-        </div>
-      </section>
-
-      {/* 5. Who it is for */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        <div className="max-w-2xl mb-10">
-          <DisplayHeading as="h2" size="md" className="mb-3">
-            Built for how qualitative teams actually work.
-          </DisplayHeading>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              iconPath:
-                'M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25',
-              title: 'PhD and Master’s students',
-              body: 'Code dissertation interviews in any browser without buying a desktop licence or fighting lab machines. Student plan is $5 a month with a verified academic email.',
-            },
-            {
-              iconPath:
-                'M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5',
-              title: 'Qualitative researchers and academics',
-              body: 'Run reflexive thematic analysis, grounded theory, or cross-case matrices with audit trails, 13 analysis tools, QDPX round-tripping, and a 40% academic discount.',
-            },
-            {
-              iconPath:
-                'M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z',
-              title: 'UX and multi-coder research teams',
-              body: 'Code together on shared canvases, invite unlimited free read-only viewers, and measure agreement with live Cohen’s κ and Krippendorff’s α.',
-            },
-          ].map((audience) => (
-            <div
-              key={audience.title}
-              className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/60 p-6"
-            >
-              <svg
-                className="h-6 w-6 text-ochre-600 dark:text-ochre-400 mb-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.75}
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d={audience.iconPath} />
-              </svg>
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{audience.title}</h3>
-              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">{audience.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 6. Pricing (exact published USD prices from shared/types/pricing.ts) */}
-      <section className="border-t border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/50 py-16 sm:py-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="max-w-2xl mb-10">
-            <DisplayHeading as="h2" size="md" className="mb-3">
-              Simple pricing, free to start.
-            </DisplayHeading>
-            <p className="text-base text-gray-600 dark:text-gray-300">
-              Start on the Free plan with no time limit. Upgrade only when your study grows.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             {[
               {
-                name: 'Free',
-                price: '$0',
-                yearly: 'No time limit',
-                bullet: '2 canvases, 5 transcripts each, 10 codes, CSV export, 4 analysis tools.',
+                iconPath:
+                  'M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25',
+                title: 'PhD and Master’s students',
+                body: qcWalkEase
+                  ? 'Code dissertation interviews in any browser without buying a desktop license or fighting lab machines. Student plan is $5 a month with a verified academic email.'
+                  : 'Code dissertation interviews in any browser without buying a desktop licence or fighting lab machines. Student plan is $5 a month with a verified academic email.',
               },
               {
-                name: 'Student',
-                price: `$${PUBLISHED_PRICES_USD.student.monthly}`,
-                yearly: `or $${PUBLISHED_PRICES_USD.student.annual} a year`,
-                bullet:
-                  'Verified academic email, 5 canvases, unlimited transcripts and codes, all 13 tools, AI auto-code.',
+                iconPath:
+                  'M9.75 3.104v5.714a2.25 2.25 0 0 1-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 0 1 4.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0 1 12 15a9.065 9.065 0 0 0-6.23-.693L5 14.5m14.8.8 1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0 1 12 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5',
+                title: 'Qualitative researchers and academics',
+                body: 'Run reflexive thematic analysis, grounded theory, or cross-case matrices with audit trails, 13 analysis tools, QDPX round-tripping, and a 40% academic discount.',
               },
               {
-                name: 'Pro',
-                price: `$${PUBLISHED_PRICES_USD.pro.monthly}`,
-                yearly: `or $${PUBLISHED_PRICES_USD.pro.annual} a year`,
-                bullet: 'One researcher, unlimited canvases, free read-only viewers, all 13 tools, all exports.',
+                iconPath:
+                  'M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z',
+                title: 'UX and multi-coder research teams',
+                body: 'Code together on shared canvases, invite unlimited free read-only viewers, and measure agreement with live Cohen’s κ and Krippendorff’s α.',
               },
-              {
-                name: 'Team',
-                price: `$${PUBLISHED_PRICES_USD.team.monthly}`,
-                yearly: `per seat, or $${PUBLISHED_PRICES_USD.team.annual} a year`,
-                bullet: 'Everything in Pro plus unlimited coders, intercoder κ and α, and 5 GB storage.',
-              },
-            ].map((tier) => (
+            ].map((audience) => (
               <div
-                key={tier.name}
-                className="rounded-xl p-5 ring-1 ring-gray-200 dark:ring-gray-700 bg-white dark:bg-gray-800/60 flex flex-col"
+                key={audience.title}
+                className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/60 p-6"
               >
-                <div className="flex items-baseline justify-between mb-2">
-                  <span className="text-base font-semibold text-gray-900 dark:text-white">{tier.name}</span>
-                  <span
-                    className="font-display text-2xl text-gray-900 dark:text-white"
-                    style={{ fontVariationSettings: "'opsz' 48, 'wght' 580" }}
-                  >
-                    {tier.price}
-                    {tier.price !== '$0' && (
-                      <span className="text-sm font-normal text-gray-500 dark:text-gray-400">/mo</span>
-                    )}
-                  </span>
-                </div>
-                <p className="text-xs text-gray-600 dark:text-gray-300 mb-3">{tier.yearly}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{tier.bullet}</p>
+                <svg
+                  className="h-6 w-6 text-ochre-600 dark:text-ochre-400 mb-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.75}
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d={audience.iconPath} />
+                </svg>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{audience.title}</h3>
+                <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed">{audience.body}</p>
               </div>
             ))}
           </div>
-          <p className="text-center text-sm text-gray-600 dark:text-gray-400 mt-8">
-            Prices in US dollars.{' '}
-            <span className="font-medium text-gray-800 dark:text-gray-200">
-              40% off Pro and Team with a verified academic email.
-            </span>{' '}
-            Applied automatically at checkout.
-          </p>
-          <p className="text-center mt-2">
-            <Link
-              to="/pricing"
-              className="inline-flex items-center min-h-[44px] px-2 text-sm font-medium text-ochre-700 dark:text-ochre-400 hover:underline decoration-ochre-500 underline-offset-4"
-            >
-              Compare all plans and limits
-            </Link>
-          </p>
         </div>
       </section>
 
       {/* 7. Common questions (synced 1:1 with FAQPage JSON-LD) */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        <div className="mb-10">
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-20">
+        <div className="mb-6 sm:mb-10">
           <DisplayHeading as="h2" size="md">
             Questions and answers.
           </DisplayHeading>
@@ -575,7 +585,7 @@ function DemoPlaceholder({ onStart }: { onStart: () => void }) {
             <button
               type="button"
               onClick={onStart}
-              className="text-ochre-700 dark:text-ochre-400 hover:underline decoration-ochre-500 underline-offset-2 font-medium"
+              className="inline-flex items-center min-h-[44px] px-1 text-ochre-700 dark:text-ochre-400 hover:underline decoration-ochre-500 underline-offset-2 font-medium"
             >
               Start free
             </button>

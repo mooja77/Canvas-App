@@ -42,7 +42,8 @@ for (const width of [1280, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
     try {
       await page.goto('/login?mode=register');
-      await page.getByRole('button', { name: 'Reject non-essential cookies', exact: true }).click();
+      // The cookie bar does not open on sign-in pages, so store the choice it would save.
+      await page.evaluate(() => localStorage.setItem('jms_cookie_consent', 'rejected'));
       const signup = await page.request.post('/api/auth/signup', {
         headers,
         data: {

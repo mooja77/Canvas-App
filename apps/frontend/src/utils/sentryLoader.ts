@@ -246,6 +246,8 @@ const appSentryLoader = createSentryLoader<SentryModule>({
       sendDefaultPii: false,
       beforeSend: (event) => hidePrivateLinks(event),
       beforeSendTransaction: (event) => hidePrivateLinks(event),
+      // The timing of a click is sent on its own and never reaches the hook above.
+      beforeSendSpan: (span) => hidePrivateLinks(span),
       integrations: [Sentry.browserTracingIntegration()],
       // Sample performance traces lightly; all errors are still captured.
       tracesSampleRate: 0.1,
