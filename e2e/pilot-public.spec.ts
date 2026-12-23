@@ -11,7 +11,7 @@ test('real-user pilot is responsive, accessible, and submits anonymous structure
   await page.goto('/pilot');
   await expect(page).toHaveTitle(/real-user pilot/i);
   await expect(page.getByRole('heading', { name: /test one complete research workflow/i })).toBeVisible();
-  await expect(page.getByText(/use only sample, synthetic, or public/i)).toBeVisible();
+  await expect(page.getByText(/use only invented, synthetic, or already-public/i)).toBeVisible();
 
   await page.getByLabel(/your role/i).selectOption('ux-service-researcher');
   await page.getByLabel(/previous qualcanvas experience/i).selectOption('first-time');

@@ -161,7 +161,7 @@ export default function PilotPage() {
         <aside className="mt-8 rounded-2xl border border-ochre-200 bg-ochre-50 p-6 text-sm leading-relaxed text-gray-800 dark:border-ochre-900 dark:bg-ochre-900/10 dark:text-gray-200">
           <h2 className="font-semibold mb-2">Protect research participants</h2>
           <p>
-            Use only sample, synthetic, or public material. Do not upload customer data,
+            Use only invented, synthetic, or already-public material. Do not upload customer data,
             confidential research, credentials, private email addresses, or identifiable participant information.
           </p>
         </aside>
