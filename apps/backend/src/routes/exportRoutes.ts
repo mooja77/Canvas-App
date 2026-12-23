@@ -88,7 +88,7 @@ exportRoutes.get(
       const canvas = await prisma.codingCanvas.findUnique({
         where: { id: req.params.id },
         include: {
-          transcripts: { orderBy: { sortOrder: 'asc' } },
+          transcripts: { where: { deletedAt: null }, orderBy: { sortOrder: 'asc' } },
           questions: { orderBy: { sortOrder: 'asc' } },
           codings: { orderBy: { createdAt: 'asc' } },
           cases: { orderBy: { createdAt: 'asc' } },
@@ -101,7 +101,7 @@ exportRoutes.get(
         name: canvas.name,
         questions: canvas.questions,
         transcripts: canvas.transcripts,
-        codings: canvas.codings,
+        codings: canvas.codings.filter((c) => canvas.transcripts.some((t) => t.id === c.transcriptId)),
         cases: canvas.cases.map((c) => ({
           ...c,
           attributes: safeJsonParse(c.attributes),
