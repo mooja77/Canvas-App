@@ -66,6 +66,26 @@ export async function revokeCanvasAccess(canvasId: string, userId: string): Prom
   io.to(room).emit('presence:updated', { canvasId, users: getPresence(canvasId) });
 }
 
+/**
+ * Close every live connection on an account: its own sockets, and any socket
+ * sitting in a canvas it owns. Session and collaborator checks run when a
+ * socket connects, joins or publishes, so one that is already in a room keeps
+ * receiving until it is closed. Clients with current access can reconnect.
+ */
+export async function closeAccountSockets(userId: string): Promise<void> {
+  if (!io) return;
+  const canvases = await prisma.codingCanvas.findMany({
+    where: { OR: [{ userId }, { dashboardAccess: { is: { userId } } }] },
+    select: { id: true },
+  });
+  const ownedRooms = new Set(canvases.map((canvas) => `canvas:${canvas.id}`));
+  for (const socket of await io.fetchSockets()) {
+    if (socket.data.userId === userId || [...socket.rooms].some((room) => ownedRooms.has(room))) {
+      socket.disconnect(true);
+    }
+  }
+}
+
 export function initSocketServer(httpServer: HttpServer): Server {
   io = new Server(httpServer, {
     cors: {

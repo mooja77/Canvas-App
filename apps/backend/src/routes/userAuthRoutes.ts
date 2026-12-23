@@ -18,7 +18,7 @@ import { isEligibleForTrialEndedNotice, notifyExpiredTrialForUser } from '../lib
 import { logError } from '../lib/logger.js';
 import { trackActivationEvent } from '../lib/jms-events.js';
 import { deleteStoredUploads } from '../utils/fileCleanup.js';
-import { claimUnverifiedAccount } from '../lib/accountClaim.js';
+import { claimUnverifiedAccount, VerificationTokenAlreadyUsedError } from '../lib/accountClaim.js';
 import { deviceSummary } from '../utils/deviceSummary.js';
 import { releaseUnusedSeats } from '../utils/seats.js';
 import { ENTITLED_SUBSCRIPTION_STATUSES } from '../lib/subscriptionStatus.js';
@@ -561,6 +561,38 @@ userAuthRoutes.post('/auth/reset-password', authLimiter, async (req, res, next) 
     }
 
     const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+
+    // The reset link has just proven who owns this inbox. If the address was
+    // never confirmed, settle the account the same way Google sign-in does
+    // (lib/accountClaim.ts). A confirmed account keeps everything it has.
+    if (!user.emailVerified) {
+      const freshAccessCode = await mintAccessCodeCredential();
+      let claim;
+      try {
+        claim = await claimUnverifiedAccount(user, freshAccessCode, null, {
+          resetPassword: { tokenHash, passwordHash },
+        });
+      } catch (error) {
+        if (error instanceof VerificationTokenAlreadyUsedError) {
+          return res.status(400).json({ success: false, error: 'Invalid or expired reset token' });
+        }
+        throw error;
+      }
+      void releaseUnusedSeats(user.id);
+      logAudit({
+        action: 'auth.unverified_account_claimed',
+        resource: 'user',
+        actorType: 'user',
+        actorId: user.id,
+        ip: sha256(req.ip || req.socket.remoteAddress || 'unknown'),
+        method: 'POST',
+        path: '/api/auth/reset-password',
+        meta: JSON.stringify({ provider: 'password_reset', ...claim.result }),
+      });
+      clearAuthCookie(res);
+      return res.json({ success: true, message: 'Password has been reset successfully' });
+    }
+
     // Set sessionsInvalidAt = now so any JWT issued before this moment is
     // rejected by auth middleware. Protects against an attacker who stole
     // the JWT before the reset; their token is dead the instant the

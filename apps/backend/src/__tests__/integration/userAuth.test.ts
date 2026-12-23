@@ -632,6 +632,7 @@ describe('User auth integration tests', () => {
       mockPrisma.user.findUnique.mockResolvedValue({
         id: 'user-1',
         email: 'test@example.com',
+        emailVerified: true,
         resetTokenHash: 'sha256hash', // matches our mocked sha256
         resetTokenExpiry: futureDate,
       });
@@ -774,6 +775,7 @@ describe('User auth integration tests', () => {
         canvasShare: { deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
         teamMember: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
         userAiConfig: { deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
+        integration: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       mockPrisma.$transaction.mockImplementation(async (fn: any) => fn(tx));

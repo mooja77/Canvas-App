@@ -2,6 +2,8 @@ import type { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { nanoid } from 'nanoid';
 import { prisma } from './prisma.js';
+import { closeAccountSockets } from './socket.js';
+import { logError } from './logger.js';
 import { sha256 } from '../utils/hashing.js';
 
 /**
@@ -31,7 +33,9 @@ import { sha256 } from '../utils/hashing.js';
  *    other members of teams it owns (a second account of the attacker's would
  *    otherwise keep reading those canvases);
  *  - a bring-your-own AI key, which would send the owner's transcripts to an
- *    AI provider account the unproven party controls.
+ *    AI provider account the unproven party controls;
+ *  - stored provider connections (Integration), and any live socket on the
+ *    account or its canvases.
  *
  * Unverified accounts are on Free without the trial overlay, and Free allows no
  * collaborators or share links, so in the innocent case those grants can only
@@ -46,6 +50,7 @@ export interface AccountClaimResult {
   sharesRevoked: number;
   teamMembersRevoked: number;
   aiKeyRemoved: boolean;
+  integrationsRemoved: number;
 }
 
 /**
@@ -74,7 +79,11 @@ export async function claimUnverifiedAccount(
   user: { id: string; passwordHash: string },
   freshAccessCode: { sha256Index: string; bcryptHash: string },
   lifecycleCohortStartedAt: Date | null,
-  opts: { consumeVerificationTokenHash?: string } = {},
+  opts: {
+    consumeVerificationTokenHash?: string;
+    /** Password reset: consume exactly this reset token and set the new password. */
+    resetPassword?: { tokenHash: string; passwordHash: string };
+  } = {},
 ): Promise<{ user: Awaited<ReturnType<typeof prisma.user.update>>; result: AccountClaimResult }> {
   // Every token issued before this instant is rejected (tokens carry a
   // millisecond issue time, utils/jwt.ts tokenIssuedAtMs); the session the
@@ -92,11 +101,18 @@ export async function claimUnverifiedAccount(
       });
       if (consumed.count !== 1) throw new VerificationTokenAlreadyUsedError();
     }
+    if (opts.resetPassword) {
+      const consumed = await tx.user.updateMany({
+        where: { id: user.id, emailVerified: false, resetTokenHash: opts.resetPassword.tokenHash },
+        data: { resetTokenHash: null, resetTokenExpiry: null },
+      });
+      if (consumed.count !== 1) throw new VerificationTokenAlreadyUsedError();
+    }
     const updated = await tx.user.update({
       where: { id: user.id },
       data: {
         emailVerified: true,
-        passwordHash: '',
+        passwordHash: opts.resetPassword?.passwordHash ?? '',
         resetTokenHash: null,
         resetTokenExpiry: null,
         verificationTokenHash: null,
@@ -117,6 +133,7 @@ export async function claimUnverifiedAccount(
       where: { team: { ownerId: user.id }, userId: { not: user.id } },
     });
     const aiKeys = await tx.userAiConfig.deleteMany({ where: { userId: user.id } });
+    const integrations = await tx.integration.deleteMany({ where: { userId: user.id } });
     return {
       updated,
       result: {
@@ -127,9 +144,15 @@ export async function claimUnverifiedAccount(
         sharesRevoked: shares.count,
         teamMembersRevoked: members.count,
         aiKeyRemoved: aiKeys.count > 0,
+        integrationsRemoved: integrations.count,
       },
     };
   });
+
+  // The database is already settled; a socket problem must not undo or fail it.
+  await closeAccountSockets(user.id).catch((error) =>
+    logError(error as Error, { action: 'accountClaim.closeSockets', userId: user.id }),
+  );
 
   return { user: out.updated, result: out.result };
 }

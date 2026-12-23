@@ -14,6 +14,7 @@ const { mockPrisma, tx } = vi.hoisted(() => {
     canvasShare: { deleteMany: vi.fn() },
     teamMember: { deleteMany: vi.fn() },
     userAiConfig: { deleteMany: vi.fn() },
+    integration: { deleteMany: vi.fn() },
   };
   const mockPrisma = {
     user: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
@@ -110,6 +111,7 @@ describe('email verification asks before it acts', () => {
     tx.canvasShare.deleteMany.mockResolvedValue({ count: 2 });
     tx.teamMember.deleteMany.mockResolvedValue({ count: 0 });
     tx.userAiConfig.deleteMany.mockResolvedValue({ count: 1 });
+    tx.integration.deleteMany.mockResolvedValue({ count: 0 });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockPrisma.$transaction.mockImplementation(async (fn: any) => fn(tx));
   });
