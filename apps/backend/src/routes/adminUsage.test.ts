@@ -21,6 +21,7 @@ const { mockPrisma } = vi.hoisted(() => ({
     canvasComputedNode: { count: vi.fn(), groupBy: vi.fn() },
     aiUsage: { groupBy: vi.fn(), aggregate: vi.fn() },
     auditLog: { groupBy: vi.fn() },
+    $queryRaw: vi.fn(),
   },
 }));
 
@@ -58,8 +59,6 @@ describe('GET /admin/usage - real-user exclusion on every aggregate', () => {
       // carries the derived id list AND createdAt, so testing `id` first would
       // swallow it.
       if (where.createdAt) return [{ id: REAL_USER, createdAt: signedUp }];
-      // Top-user email lookup.
-      if (where.id) return [{ id: REAL_USER, email: 'real@ucc.ie', name: 'Real' }];
       // Real-user id list: every address, filtered in JS by the one predicate.
       return [
         { id: REAL_USER, email: 'real@ucc.ie' },
@@ -78,6 +77,7 @@ describe('GET /admin/usage - real-user exclusion on every aggregate', () => {
     mockPrisma.aiUsage.groupBy.mockResolvedValue([]);
     mockPrisma.aiUsage.aggregate.mockResolvedValue({ _sum: { costCents: 0, inputTokens: 0, outputTokens: 0 } });
     mockPrisma.auditLog.groupBy.mockResolvedValue([]);
+    mockPrisma.$queryRaw.mockResolvedValue([]);
   });
 
   const getUsage = () => request(makeApp()).get('/admin/usage?period=30d').set('x-admin-key', 'usage-admin-key');
@@ -146,6 +146,40 @@ describe('GET /admin/usage - real-user exclusion on every aggregate', () => {
     // Content totals.
     expect(whereOf(mockPrisma.canvasTranscript.count)).toMatchObject(ownTranscript);
     expect(whereOf(mockPrisma.canvasTextCoding.count)).toMatchObject(ownCoding);
+  });
+
+  it('sends real people, their visits and what they created under the names the command centre reads', async () => {
+    mockPrisma.$queryRaw.mockResolvedValue([
+      { actorId: REAL_USER, days: 4 },
+      { actorId: 'fixture-1', days: 30 },
+      { actorId: 'deleted-user', days: 9 },
+    ]);
+    mockPrisma.codingCanvas.count.mockResolvedValue(2);
+    mockPrisma.canvasTranscript.count.mockResolvedValue(3);
+    mockPrisma.canvasTextCoding.count.mockResolvedValue(10);
+    mockPrisma.canvasComputedNode.groupBy.mockResolvedValue([
+      { nodeType: 'wordcloud', _count: { id: 1 } },
+      { nodeType: 'stats', _count: { id: 2 } },
+    ]);
+
+    const { data } = (await getUsage()).body;
+    expect(data).toMatchObject({ activeUsers: 1, totalSessions: 4, totalActions: 18 });
+    expect(data.featureBreakdown).toContainEqual({ feature: 'analyses', uses: 3 });
+    for (const metric of ['activeUsers', 'totalSessions', 'totalActions', 'featureBreakdown']) {
+      expect(data.coverage[metric].status).toBe('partial');
+      expect(data.coverage[metric].limitations.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('sends no email address or name anywhere in the reply', async () => {
+    mockPrisma.auditLog.groupBy.mockImplementation(async (args: { by: string[] }) =>
+      args.by[0] === 'actorId' ? [{ actorId: REAL_USER, _count: { id: 6 } }] : [],
+    );
+
+    const res = await getUsage();
+    expect(res.status).toBe(200);
+    expect(res.body.data.topUsers).toEqual([{ userId: REAL_USER, actionCount: 6 }]);
+    expect(JSON.stringify(res.body)).not.toContain('@');
   });
 
   it('still credits an unattributed coding to the canvas owner', async () => {
