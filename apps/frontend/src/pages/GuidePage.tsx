@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { PUBLISHED_PRICES_USD } from '@qualcanvas/shared';
+import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
 
 interface GuideSection {
   id: string;
@@ -14,6 +15,7 @@ interface GuideSection {
 // screenshots must not be stretched into tall, blurry full-column pictures.
 const GUIDE_IMAGE_DIMENSIONS: Record<string, readonly [number, number]> = {
   '/guide/01-login.png': [1280, 800],
+  '/guide/01-login-dark.png': [1440, 900],
   '/guide/03-new-canvas-templates.png': [1440, 900],
   '/guide/05-toolbar.png': [1040, 86],
   '/guide/06-add-transcript.png': [1280, 800],
@@ -31,14 +33,15 @@ const GUIDE_IMAGE_DIMENSIONS: Record<string, readonly [number, number]> = {
 };
 
 function Screenshot({ src, alt, caption }: { src: string; alt: string; caption?: string }) {
-  const dimensions = GUIDE_IMAGE_DIMENSIONS[src];
-  const webpSrc = src.endsWith('.png') ? src.replace(/\.png$/, '.webp') : undefined;
+  const effectiveSrc = isQcWalkEaseEnabled() && src === '/guide/01-login.png' ? '/guide/01-login-dark.png' : src;
+  const dimensions = GUIDE_IMAGE_DIMENSIONS[effectiveSrc];
+  const webpSrc = effectiveSrc.endsWith('.png') ? effectiveSrc.replace(/\.png$/, '.webp') : undefined;
   return (
     <figure className="my-6">
       <picture>
         {webpSrc && <source srcSet={webpSrc} type="image/webp" />}
         <img
-          src={src}
+          src={effectiveSrc}
           alt={alt}
           width={dimensions?.[0]}
           height={dimensions?.[1]}
@@ -790,42 +793,86 @@ export default function GuidePage() {
       </a>
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur dark:border-gray-800 dark:bg-gray-900/95">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-4">
-            <Link
-              to="/"
-              className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-            >
-              &larr; Home
-            </Link>
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white">QualCanvas Guide</h1>
+        {isQcWalkEaseEnabled() ? (
+          <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+              <Link
+                to="/"
+                className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap px-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              >
+                &larr; Home
+              </Link>
+              <h1 className="truncate text-base sm:text-lg font-bold text-gray-900 dark:text-white">
+                QualCanvas Guide
+              </h1>
+            </div>
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <Link
+                to="/pricing"
+                className="hidden sm:inline-flex min-h-[44px] items-center px-2 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              >
+                Pricing
+              </Link>
+              <Link
+                to="/login?mode=register"
+                className="btn-primary inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap px-3.5 py-2 text-sm"
+              >
+                Get Started
+              </Link>
+              {/* Mobile sidebar toggle */}
+              <button
+                ref={contentsButton}
+                type="button"
+                aria-label="Guide contents"
+                aria-expanded={sidebarOpen}
+                aria-controls="guide-contents"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="lg:hidden flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/pricing"
-              className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-            >
-              Pricing
-            </Link>
-            <Link to="/login?mode=register" className="btn-primary px-4 py-1.5 text-sm">
-              Get Started
-            </Link>
-            {/* Mobile sidebar toggle */}
-            <button
-              ref={contentsButton}
-              type="button"
-              aria-label="Guide contents"
-              aria-expanded={sidebarOpen}
-              aria-controls="guide-contents"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
-            >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-              </svg>
-            </button>
+        ) : (
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div className="flex items-center gap-4">
+              <Link
+                to="/"
+                className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              >
+                &larr; Home
+              </Link>
+              <h1 className="text-lg font-bold text-gray-900 dark:text-white">QualCanvas Guide</h1>
+            </div>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/pricing"
+                className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+              >
+                Pricing
+              </Link>
+              <Link to="/login?mode=register" className="btn-primary px-4 py-1.5 text-sm">
+                Get Started
+              </Link>
+              {/* Mobile sidebar toggle */}
+              <button
+                ref={contentsButton}
+                type="button"
+                aria-label="Guide contents"
+                aria-expanded={sidebarOpen}
+                aria-controls="guide-contents"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                className="lg:hidden rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </header>
 
       <div className="mx-auto max-w-7xl flex">

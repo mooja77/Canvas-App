@@ -23,6 +23,7 @@ import CompetitorRow from '../components/marketing/CompetitorRow';
 import FAQ from '../components/marketing/FAQ';
 import CTAStripe from '../components/marketing/CTAStripe';
 import { trackEvent } from '../utils/analytics';
+import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
 import { PRICING_FAQS } from '../content/marketingFaqs';
 import toast from 'react-hot-toast';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -209,6 +210,9 @@ export default function PricingPage() {
     }
   };
 
+  const qcWalkEase = isQcWalkEaseEnabled();
+  const isCurrentPlan = (tier: string) => (qcWalkEase ? authenticated && plan === tier : plan === tier);
+
   // Shown in place of the upgrade button on whichever tier the user is already
   // on, so we never invite them to re-checkout a plan they already have (the
   // card also carries a "Current" badge via TierCardV2's isCurrent).
@@ -287,9 +291,9 @@ export default function PricingPage() {
             price="$0"
             audience="For trying it out"
             features={['2 canvases', '10 codes', 'CSV export', '4 analysis tools']}
-            isCurrent={plan === 'free'}
+            isCurrent={isCurrentPlan('free')}
             cta={
-              plan === 'free' ? (
+              isCurrentPlan('free') ? (
                 currentPlanCta
               ) : (
                 <button
@@ -308,10 +312,10 @@ export default function PricingPage() {
             pricePeriod={tierPrice('student', period).pricePeriod}
             audience="Verified academic email — for students"
             features={['5 canvases', 'AI auto-code', 'All 13 analysis tools', 'Ethics + cases']}
-            isCurrent={plan === 'student'}
+            isCurrent={isCurrentPlan('student')}
             footnote="Requires a verified academic email."
             cta={
-              plan === 'student' ? (
+              isCurrentPlan('student') ? (
                 currentPlanCta
               ) : (
                 <button
@@ -339,9 +343,9 @@ export default function PricingPage() {
                 'AI on your own key',
                 'CSV, Word & Excel export',
               ]}
-              isCurrent={plan === 'solo'}
+              isCurrent={isCurrentPlan('solo')}
               cta={
-                plan === 'solo' ? (
+                isCurrentPlan('solo') ? (
                   currentPlanCta
                 ) : (
                   <button
@@ -371,9 +375,9 @@ export default function PricingPage() {
               'Ethics + cases',
               '5 share codes',
             ]}
-            isCurrent={plan === 'pro'}
+            isCurrent={isCurrentPlan('pro')}
             cta={
-              plan === 'pro' ? (
+              isCurrentPlan('pro') ? (
                 currentPlanCta
               ) : (
                 <button
@@ -407,9 +411,9 @@ export default function PricingPage() {
               'Team admin',
               'Priority support',
             ]}
-            isCurrent={plan === 'team'}
+            isCurrent={isCurrentPlan('team')}
             cta={
-              plan === 'team' ? (
+              isCurrentPlan('team') ? (
                 currentPlanCta
               ) : (
                 <button
