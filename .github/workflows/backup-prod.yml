@@ -16,8 +16,8 @@ name: Backup prod Postgres to R2
 #   - R2_SECRET_ACCESS_KEY         Create API token with "Object Read & Write"
 #                                  on the qualcanvas-backups bucket only.
 #
-# Monthly restore drill: spin up a Postgres on staging, `aws s3 cp` the
-# latest dump down, `pg_restore`, verify a known canvas exists.
+# Monthly restore drill: spin up a Postgres on staging, download the
+# latest dump, `pg_restore`, verify a known canvas exists.
 
 on:
   schedule:
@@ -39,14 +39,44 @@ jobs:
   backup:
     name: Dump + upload to R2
     runs-on: [self-hosted, linux, jms-ci]
-    timeout-minutes: 30
+    timeout-minutes: 180 # waiting for a free slot on the shared server counts, so each step has its own limit
     env:
       PG_DUMP_FILE: backup-${{ github.run_id }}.dump
+      BUCKET: qualcanvas-backups
     steps:
-      - name: Install Postgres 18 client
+      # First, so a missing tool, key or bucket stops the job before anything else runs.
+      - name: Check the tools and the bucket
+        timeout-minutes: 2
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          for tool in curl sha256sum cmp; do
+            command -v "$tool" >/dev/null || { echo "::error::$tool is not installed on this runner"; exit 1; }
+          done
+          for name in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY CLOUDFLARE_ACCOUNT_ID; do
+            [ -n "${!name}" ] || { echo "::error::$name is not set"; exit 1; }
+          done
+          # The keys go to curl on its input, so they are never on a command line.
+          cat > "$RUNNER_TEMP/r2.sh" <<'EOF'
+          r2() {
+            printf 'user = "%s:%s"\n' "$R2_ACCESS_KEY_ID" "$R2_SECRET_ACCESS_KEY" |
+              curl --config - --aws-sigv4 'aws:amz:auto:s3' --silent --show-error --connect-timeout 10 --max-time 300 "$@"
+          }
+          base="${R2_ENDPOINT:-https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com}/$BUCKET"
+          EOF
+          . "$RUNNER_TEMP/r2.sh"
+          code=$(r2 --output /dev/null --write-out '%{http_code}' "$base?list-type=2&max-keys=1&prefix=prod%2F" || true)
+          [ "$code" = 200 ] || { echo "::error::The bucket answered HTTP $code"; exit 1; }
+
+      - name: Install Postgres 18 client if missing
+        timeout-minutes: 10
         # Railway's Postgres is pinned to 18.x; pg_dump's major version must
         # match-or-exceed the server's. Bump this if Railway upgrades again.
         run: |
+          if [ -x /usr/lib/postgresql/18/bin/pg_dump ]; then exit 0; fi
           sudo sh -c 'echo "deb https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
           curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /etc/apt/keyrings/postgresql.gpg
           sudo sh -c 'echo "deb [signed-by=/etc/apt/keyrings/postgresql.gpg] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
@@ -54,6 +84,7 @@ jobs:
           sudo apt-get install -y -qq postgresql-client-18
 
       - name: pg_dump prod
+        timeout-minutes: 15
         env:
           DATABASE_URL: ${{ secrets.DATABASE_PUBLIC_URL }}
         run: |
@@ -72,27 +103,26 @@ jobs:
             --file="$PG_DUMP_FILE"
           ls -lh "$PG_DUMP_FILE"
 
-      - name: Upload to R2 via aws-cli (S3-compatible)
+      - name: Upload to R2 and read it back
+        timeout-minutes: 15
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: auto
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::R2 credentials (R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY / CLOUDFLARE_ACCOUNT_ID) not all set" >&2
-            exit 1
-          fi
-          DATESTAMP=$(date -u +%Y%m%dT%H%M%SZ)
-          OBJECT_KEY="prod/qualcanvas-$DATESTAMP-$GITHUB_RUN_ID.dump"
-          aws s3 cp "$PG_DUMP_FILE" "s3://qualcanvas-backups/$OBJECT_KEY" \
-            --endpoint-url "https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
-          echo "Uploaded to R2: $OBJECT_KEY ($(stat -c%s "$PG_DUMP_FILE") bytes)"
-          # Surface the key in the GHA summary for easy retrieval.
-          echo "### Backup uploaded" >> "$GITHUB_STEP_SUMMARY"
-          echo "Object: \`$OBJECT_KEY\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "Size: \`$(stat -c%s "$PG_DUMP_FILE") bytes\`" >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          . "$RUNNER_TEMP/r2.sh"
+          key="prod/qualcanvas-$(date -u +%Y%m%dT%H%M%SZ)-$GITHUB_RUN_ID.dump"
+          r2 --fail --retry 3 --output /dev/null --upload-file "$PG_DUMP_FILE" \
+            -H "x-amz-content-sha256: $(sha256sum "$PG_DUMP_FILE" | cut -d' ' -f1)" "$base/$key"
+          r2 --fail --retry 3 --output "$PG_DUMP_FILE.saved" "$base/$key"
+          cmp "$PG_DUMP_FILE" "$PG_DUMP_FILE.saved"
+          # Opens, and has tables with data in it. The list itself stays out of the log.
+          tables=$(/usr/lib/postgresql/18/bin/pg_restore --list "$PG_DUMP_FILE.saved" | grep -c ' TABLE DATA ' || true)
+          [ "$tables" -gt 0 ] || { echo "::error::The saved copy has no tables"; exit 1; }
+          echo "Saved $key ($(stat -c%s "$PG_DUMP_FILE.saved") bytes). It reads back identical and opens."
+          echo "Backup saved: \`$key\`, $(stat -c%s "$PG_DUMP_FILE.saved") bytes" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Always cleanup dump file
         if: always()
-        run: rm -f "$PG_DUMP_FILE"
+        run: rm -f "$PG_DUMP_FILE" "$PG_DUMP_FILE.saved" "$RUNNER_TEMP/r2.sh"
