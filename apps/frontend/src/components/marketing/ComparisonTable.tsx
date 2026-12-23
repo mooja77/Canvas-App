@@ -58,6 +58,20 @@ export default function ComparisonTable({ columns, groups, className = '' }: Com
   );
 }
 
+function renderCellValue(value: ReactNode): ReactNode {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (trimmed === '—' || trimmed === '–') {
+      return (
+        <span aria-label="Not included" className="text-gray-400 dark:text-gray-500">
+          No
+        </span>
+      );
+    }
+  }
+  return value;
+}
+
 function Group({ group, columnCount }: { group: ComparisonGroup; columnCount: number }) {
   return (
     <>
@@ -74,7 +88,7 @@ function Group({ group, columnCount }: { group: ComparisonGroup; columnCount: nu
           <td className="py-3 px-4 text-gray-800 dark:text-gray-200 font-medium">{row.feature}</td>
           {row.values.map((value, vidx) => (
             <td key={vidx} className="py-3 px-4 text-center text-gray-600 dark:text-gray-400">
-              {value}
+              {renderCellValue(value)}
             </td>
           ))}
         </tr>
