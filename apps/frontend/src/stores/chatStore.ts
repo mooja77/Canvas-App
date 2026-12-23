@@ -10,7 +10,7 @@ interface ChatState {
   error: string | null;
 
   loadHistory: (canvasId: string) => Promise<void>;
-  sendMessage: (canvasId: string, message: string) => Promise<void>;
+  sendMessage: (canvasId: string, message: string) => Promise<boolean>;
   indexCanvas: (canvasId: string) => Promise<void>;
   clearMessages: () => void;
 }
@@ -50,8 +50,10 @@ export const useChatStore = create<ChatState>((set, _get) => ({
         messages: [...s.messages, assistantMsg],
         loading: false,
       }));
+      return true;
     } catch (err: unknown) {
       set({ loading: false, error: apiErrorMessage(err, 'Could not send your message. Try again.') });
+      return false;
     }
   },
 

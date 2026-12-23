@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useEscapeToClose } from '../../../hooks/useEscapeToClose';
 import { useFocusTrap } from '../../../hooks/useFocusTrap';
 
@@ -10,8 +10,12 @@ interface Props {
 export default function TranscriptUploadModal({ onSubmit, onClose }: Props) {
   // Keep Tab inside the dialog and give focus back to the trigger on close.
   const dialogRef = useRef<HTMLDivElement>(null);
+  const typed = useRef(false);
+  const closeUnlessTyped = useCallback(() => {
+    if (!typed.current) onClose();
+  }, [onClose]);
   useFocusTrap(dialogRef);
-  useEscapeToClose(onClose);
+  useEscapeToClose(closeUnlessTyped);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -30,7 +34,9 @@ export default function TranscriptUploadModal({ onSubmit, onClose }: Props) {
   return (
     <div
       className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={closeUnlessTyped}
+      onInput={() => { typed.current = true; }}
+      onChange={() => { typed.current = true; }}
     >
       <div
         ref={dialogRef}

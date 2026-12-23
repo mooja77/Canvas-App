@@ -33,7 +33,8 @@ export default function ResearchAssistantPanel({ onClose }: ResearchAssistantPan
     if (!input.trim() || !canvasId || loading) return;
     const msg = input.trim();
     setInput('');
-    await sendMessage(canvasId, msg);
+    const ok = await sendMessage(canvasId, msg);
+    if (!ok) setInput((cur) => cur || msg);
     inputRef.current?.focus();
   };
 
