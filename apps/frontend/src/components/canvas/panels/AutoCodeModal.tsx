@@ -99,7 +99,10 @@ export default function AutoCodeModal({ onClose }: AutoCodeModalProps) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       toast.error(
-        apiErrorMessage(err, "We couldn't run auto-coding just now. Check your search pattern and click Auto-Code again."),
+        apiErrorMessage(
+          err,
+          "We couldn't run auto-coding just now. Check your search pattern and click Auto-Code again.",
+        ),
       );
     } finally {
       setLoading(false);

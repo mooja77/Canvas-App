@@ -164,7 +164,9 @@ export default function PricingPage() {
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(apiErrorMessage(err, "We couldn't open checkout just now. Nothing was charged. Try again in a moment."));
+      toast.error(
+        apiErrorMessage(err, "We couldn't open checkout just now. Nothing was charged. Try again in a moment."),
+      );
     } finally {
       setLoading(false);
     }

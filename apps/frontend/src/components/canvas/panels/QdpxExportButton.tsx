@@ -14,7 +14,9 @@ export default function QdpxExportButton({ canvasId }: QdpxExportButtonProps) {
 
   const handleExport = async () => {
     if (effectivePlan === 'free') {
-      toast.error('NVivo / ATLAS.ti (.qdpx) export is available on Student, Pro, and Team plans. Visit Pricing to upgrade.');
+      toast.error(
+        'NVivo / ATLAS.ti (.qdpx) export is available on Student, Pro, and Team plans. Visit Pricing to upgrade.',
+      );
       return;
     }
     setExporting(true);

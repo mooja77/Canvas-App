@@ -57,7 +57,9 @@ export default function ResetPasswordPage() {
       toast.success('Password reset successfully!');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(apiErrorMessage(err, "We couldn't reset your password right now. Try again, or request a new reset link."));
+      toast.error(
+        apiErrorMessage(err, "We couldn't reset your password right now. Try again, or request a new reset link."),
+      );
     } finally {
       setLoading(false);
     }
