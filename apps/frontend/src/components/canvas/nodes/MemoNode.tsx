@@ -9,6 +9,7 @@ import CrossCanvasRefBadge from '../CrossCanvasRefBadge';
 import ConfirmDialog from '../ConfirmDialog';
 import { reportNodeSaveError } from './nodeSave';
 import { useFocusTrap } from '../../../hooks/useFocusTrap';
+import { useKeptForm } from '../../../hooks/useKeptForm';
 
 export interface MemoNodeData {
   memoId: string;
@@ -144,6 +145,18 @@ function MemoNode({ data, id, selected }: NodeProps) {
   const [editTitle, setEditTitle] = useState(nodeData.title || '');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [saving, setSaving] = useState(false);
+  const changed = editContent !== nodeData.content || editTitle !== (nodeData.title || '');
+  const clearMemoDraft = useKeptForm(
+    `kept:memo:${nodeData.memoId}`,
+    { editContent, editTitle },
+    (v) => {
+      setEditContent(v.editContent);
+      setEditTitle(v.editTitle);
+      setEditing(true);
+    },
+    editing && changed,
+    'memory',
+  );
   const { collapsed, toggleCollapsed } = useNodeCollapsed(id, nodeData.collapsed);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -182,6 +195,7 @@ function MemoNode({ data, id, selected }: NodeProps) {
     setSaving(true);
     try {
       await updateMemo(nodeData.memoId, updates);
+      clearMemoDraft();
       setEditing(false);
     } catch (err) {
       // Keep the editor open so the typed text is not thrown away.
@@ -318,7 +332,7 @@ function MemoNode({ data, id, selected }: NodeProps) {
             className="nodrag nopan nowheel fixed inset-0 z-[10000] flex items-center justify-center bg-black/50 p-4"
             onKeyDown={(event) => {
               event.stopPropagation();
-              if (event.key === 'Escape' && !saving) {
+              if (event.key === 'Escape' && !saving && !changed) {
                 event.preventDefault();
                 setEditing(false);
               }
@@ -398,7 +412,10 @@ function MemoNode({ data, id, selected }: NodeProps) {
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => setEditing(false)}
+                  onClick={() => {
+                    clearMemoDraft();
+                    setEditing(false);
+                  }}
                   className="min-h-11 min-w-11 rounded-lg border border-gray-400 px-4 text-sm hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
                 >
                   Cancel

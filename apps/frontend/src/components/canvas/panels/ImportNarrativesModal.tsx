@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { apiErrorMessage, createWiseShiftBridge } from '../../../services/api';
 import { useCanvasStore } from '../../../stores/canvasStore';
 import { useEscapeToClose } from '../../../hooks/useEscapeToClose';
@@ -21,8 +21,12 @@ interface Props {
 export default function ImportNarrativesModal({ onClose }: Props) {
   // Keep Tab inside the dialog and give focus back to the trigger on close.
   const dialogRef = useRef<HTMLDivElement>(null);
+  const typed = useRef(false);
+  const closeUnlessTyped = useCallback(() => {
+    if (!typed.current) onClose();
+  }, [onClose]);
   useFocusTrap(dialogRef);
-  useEscapeToClose(onClose);
+  useEscapeToClose(closeUnlessTyped);
   const { importNarratives } = useCanvasStore();
 
   // WISEShift connection settings
@@ -124,7 +128,9 @@ export default function ImportNarrativesModal({ onClose }: Props) {
   return (
     <div
       className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={closeUnlessTyped}
+      onInput={() => { typed.current = true; }}
+      onChange={() => { typed.current = true; }}
     >
       <div
         ref={dialogRef}
