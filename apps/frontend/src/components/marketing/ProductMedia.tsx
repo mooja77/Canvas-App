@@ -125,6 +125,7 @@ export function ProductClip({ videoSrc, posterStem, alt, label, priority = false
   }
 
   const webmSrc = videoSrc.endsWith('.mp4') ? videoSrc.replace(/\.mp4$/, '.webm') : undefined;
+  const pauseTopRight = import.meta.env.VITE_VIDEO_PAUSE_TOP_RIGHT_ENABLED === 'true';
 
   return (
     <div className={`relative overflow-hidden ${className}`}>
@@ -148,7 +149,10 @@ export function ProductClip({ videoSrc, posterStem, alt, label, priority = false
         onClick={togglePlayback}
         aria-label={playing ? `Pause ${label}` : `Play ${label}`}
         aria-pressed={!playing}
-        className="
+        className={
+          pauseTopRight
+            ? 'absolute top-3 right-3 inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-3 rounded-full bg-ink-950/85 hover:bg-ink-950 text-white text-xs font-medium ring-1 ring-white/20 shadow-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2'
+            : `
           absolute bottom-3 right-3
           inline-flex items-center justify-center gap-1.5
           min-h-[44px] min-w-[44px] px-3
@@ -158,7 +162,8 @@ export function ProductClip({ videoSrc, posterStem, alt, label, priority = false
           ring-1 ring-white/20 shadow-md
           transition-colors duration-150
           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2
-        "
+        `
+        }
       >
         {playing ? (
           <>
