@@ -82,6 +82,7 @@ jobs:
           VITE_TEAM_FIRST_RUN_PLAIN_UX: ${{ vars.VITE_TEAM_FIRST_RUN_PLAIN_UX }}
           VITE_LEGAL_PAGES_44PX_ENABLED: ${{ vars.VITE_LEGAL_PAGES_44PX_ENABLED }}
           VITE_VIDEO_PAUSE_TOP_RIGHT_ENABLED: ${{ vars.VITE_VIDEO_PAUSE_TOP_RIGHT_ENABLED }}
+          VITE_MOBILE_FIRST_RUN_ENABLED: ${{ vars.VITE_MOBILE_FIRST_RUN_ENABLED }}
       - name: Publish to Cloudflare Pages
         run: |
           # wrangler auto-detects the git commit message and sends it to the
