@@ -68,6 +68,13 @@ describe('QC-EASE-FIX (VITE_QC_WALK_EASE_ENABLED)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.unstubAllEnvs();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
     authState.authenticated = false;
     authState.plan = 'free';
     mockSearchParams = new URLSearchParams();
@@ -76,6 +83,7 @@ describe('QC-EASE-FIX (VITE_QC_WALK_EASE_ENABLED)', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it('defaults VITE_QC_WALK_EASE_ENABLED to OFF and preserves existing behavior', () => {
@@ -120,7 +128,9 @@ describe('QC-EASE-FIX (VITE_QC_WALK_EASE_ENABLED)', () => {
 
     render(<PricingPage />);
     expect(screen.queryByRole('button', { name: 'Current plan' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Start free' })).toBeEnabled();
+    // The first "Start free" is on the Free plan card; the second is at the foot of the page.
+    expect(screen.getAllByRole('button', { name: 'Start free' })[0]).toBeEnabled();
+    expect(screen.getAllByRole('button', { name: 'Start free' })).toHaveLength(2);
     cleanup();
 
     authState.authenticated = true;

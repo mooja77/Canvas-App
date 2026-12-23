@@ -80,7 +80,7 @@ describe('Mobile touch targets and plain 404 wording', () => {
     render(<PricingPage />);
     expect(screen.getByRole('button', { name: 'Monthly' }).className).not.toContain('min-h-[44px]');
     expect(screen.getByRole('button', { name: /Annual/i }).className).not.toContain('min-h-[44px]');
-    expect(screen.getByRole('button', { name: 'Start free' }).className).not.toContain('min-h-[44px]');
+    expect(screen.getAllByRole('button', { name: 'Start free' })[0].className).not.toContain('min-h-[44px]');
   });
 
   it('applies 44px targets on ForgotPasswordPage and PricingPage when VITE_QC_WALK_EASE_ENABLED is ON', () => {
@@ -95,7 +95,7 @@ describe('Mobile touch targets and plain 404 wording', () => {
     const { container } = render(<PricingPage />);
     expect(screen.getByRole('button', { name: 'Monthly' }).className).toContain('min-h-[44px]');
     expect(screen.getByRole('button', { name: /Annual/i }).className).toContain('min-h-[44px]');
-    expect(screen.getByRole('button', { name: 'Start free' }).className).toContain('min-h-[44px]');
+    expect(screen.getAllByRole('button', { name: 'Start free' })[0].className).toContain('min-h-[44px]');
     expect(container.querySelector('.pt-8.sm\\:pt-16')).not.toBeNull();
   });
 
