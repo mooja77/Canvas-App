@@ -54,7 +54,7 @@ describe('TrustPage plain UX switch', () => {
     expect(screen.getByText('Google OAuth 2.0 (no data sharing — identity only)')).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Last updated: 2026-07-18. This page is informational and does not constitute a contract. For binding commitments, see the DPA + Subscription Agreement.',
+        'Last updated: 2026-07-18. See the DPA and Subscription Agreement for full terms.',
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText('Ready to try QualCanvas?')).not.toBeInTheDocument();

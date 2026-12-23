@@ -244,7 +244,7 @@ export default function TrustPage() {
         <p className="mt-12 text-xs text-gray-600 dark:text-gray-400">
           {plainUx
             ? 'Last updated: 2026-07-18. Contract terms are in our DPA and Subscription Agreement.'
-            : 'Last updated: 2026-07-18. This page is informational and does not constitute a contract. For binding commitments, see the DPA + Subscription Agreement.'}
+            : 'Last updated: 2026-07-18. See the DPA and Subscription Agreement for full terms.'}
         </p>
       </main>
     </div>
