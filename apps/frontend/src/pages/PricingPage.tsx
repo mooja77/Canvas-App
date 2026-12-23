@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import {
   isAcademicEmail,
@@ -26,6 +26,7 @@ import { trackEvent } from '../utils/analytics';
 import { PRICING_FAQS } from '../content/marketingFaqs';
 import toast from 'react-hot-toast';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { isUpgradePathPlainUxEnabled } from '../utils/nextPlan';
 
 function getPriceIds() {
   return {
@@ -127,6 +128,10 @@ export default function PricingPage() {
 
   const priceIds = getPriceIds();
   const soloEnabled = Boolean(priceIds.solo.monthly);
+  // Set by the upgrade dialog. It only marks a card; checkout still needs a press.
+  const [searchParams] = useSearchParams();
+  const selectedPlan = isUpgradePathPlainUxEnabled() ? searchParams.get('plan') : null;
+  const isSelected = (tier: string) => selectedPlan === tier && plan !== tier;
 
   const handleUpgrade = async (tier: 'student' | 'solo' | 'pro' | 'team') => {
     trackEvent('cta_clicked', {
@@ -309,6 +314,7 @@ export default function PricingPage() {
             audience="Verified academic email — for students"
             features={['5 canvases', 'AI auto-code', 'All 13 analysis tools', 'Ethics + cases']}
             isCurrent={plan === 'student'}
+            isSelected={isSelected('student')}
             footnote="Requires a verified academic email."
             cta={
               plan === 'student' ? (
@@ -340,6 +346,7 @@ export default function PricingPage() {
                 'CSV, Word & Excel export',
               ]}
               isCurrent={plan === 'solo'}
+              isSelected={isSelected('solo')}
               cta={
                 plan === 'solo' ? (
                   currentPlanCta
@@ -372,6 +379,7 @@ export default function PricingPage() {
               '5 share codes',
             ]}
             isCurrent={plan === 'pro'}
+            isSelected={isSelected('pro')}
             cta={
               plan === 'pro' ? (
                 currentPlanCta
@@ -408,6 +416,7 @@ export default function PricingPage() {
               'Priority support',
             ]}
             isCurrent={plan === 'team'}
+            isSelected={isSelected('team')}
             cta={
               plan === 'team' ? (
                 currentPlanCta

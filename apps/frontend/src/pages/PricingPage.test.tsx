@@ -25,6 +25,7 @@ const authState = {
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
+  useSearchParams: () => [new URLSearchParams(), vi.fn()],
   // PageShell's SiteHeader + SiteFooter use Link; stub as anchor so tests
   // don't need a full router.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

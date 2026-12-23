@@ -22,6 +22,9 @@ FROM build-shared AS build-frontend
 WORKDIR /app
 
 COPY apps/frontend/ apps/frontend/
+# Off unless set to true.
+ARG VITE_UPGRADE_PATH_PLAIN_UX_ENABLED=""
+ENV VITE_UPGRADE_PATH_PLAIN_UX_ENABLED=$VITE_UPGRADE_PATH_PLAIN_UX_ENABLED
 RUN npm run build -w apps/frontend
 
 # ─── Stage 4: Build backend ───

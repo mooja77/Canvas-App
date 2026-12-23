@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PLAN_LIMITS, PUBLISHED_PRICES_USD, formatUsdAmount } from '@qualcanvas/shared';
+import { PLAN_LABELS } from '@qualcanvas/shared';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useAuthStore } from '../stores/authStore';
+import { isUpgradePathPlainUxEnabled, nextPlanFor, nextPlanLine } from '../utils/nextPlan';
 
 interface PlanLimitDetail {
   error: string;
@@ -10,18 +12,6 @@ interface PlanLimitDetail {
   current: number;
   max: number;
   upgrade: boolean;
-}
-
-export function isUpgradePathPlainUxEnabled(): boolean {
-  return import.meta.env.VITE_UPGRADE_PATH_PLAIN_UX_ENABLED === 'true';
-}
-
-function resolveTargetPlan(detail: PlanLimitDetail): { id: 'solo' | 'pro' | 'team'; label: string } {
-  if (detail.limit === 'intercoder') return { id: 'team', label: 'Team' };
-  if (detail.limit === 'maxCanvases' && detail.current >= PLAN_LIMITS.solo.maxCanvases) {
-    return { id: 'pro', label: 'Pro' };
-  }
-  return { id: 'solo', label: 'Solo' };
 }
 
 export default function UpgradePrompt() {
@@ -34,6 +24,7 @@ export default function UpgradePrompt() {
   // Without it the trap initialises once against a null ref and never engages.
   useFocusTrap(dialogRef, show && !!detail);
   const navigate = useNavigate();
+  const { plan, effectivePlan, email } = useAuthStore();
   const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -98,12 +89,8 @@ export default function UpgradePrompt() {
   if (!show || !detail) return null;
 
   const plainUx = isUpgradePathPlainUxEnabled();
-  const showPaidPitch = !plainUx || detail.upgrade !== false;
-  const targetPlan = resolveTargetPlan(detail);
-  const soloPrice = formatUsdAmount(PUBLISHED_PRICES_USD.solo.monthly);
-  const studentPrice = formatUsdAmount(PUBLISHED_PRICES_USD.student.monthly);
-  const proPrice = formatUsdAmount(PUBLISHED_PRICES_USD.pro.monthly);
-  const analysisCount = PLAN_LIMITS.student.allowedAnalysisTypes.length;
+  // Null when no higher plan lifts this limit: then the reason stands alone.
+  const nextPlan = plainUx ? nextPlanFor(detail, [plan, effectivePlan], email) : null;
 
   return (
     <div
@@ -158,23 +145,21 @@ export default function UpgradePrompt() {
               Student, Pro, and Team plans" — so a verified student was quoted
               $15 for what Student includes at $5. Every claim below is
               tier-labelled and pinned to PLAN_LIMITS by UpgradePrompt.test.tsx. */}
-          {showPaidPitch && (
+          {plainUx && nextPlan && (
+            <p className="bg-brand-50 dark:bg-brand-900/20 rounded-lg p-4 mb-6 text-left text-sm font-medium text-brand-800 dark:text-brand-200">
+              {nextPlanLine(nextPlan, detail.limit)}
+            </p>
+          )}
+          {!plainUx && (
             <div className="bg-brand-50 dark:bg-brand-900/20 rounded-lg p-4 mb-6 text-left">
-              {plainUx ? (
-                <p className="text-sm font-medium text-brand-800 dark:text-brand-200 mb-2">
-                  Solo is ${soloPrice}/month ({PLAN_LIMITS.solo.maxCanvases} canvases, unlimited transcripts and codes,
-                  all {analysisCount} analyses, file upload, AI on your own key). Verified students pay $
-                  {studentPrice}/month. Pro (${proPrice}/month) adds unlimited canvases and share codes.
-                </p>
-              ) : (
-                <p className="text-sm font-medium text-brand-800 dark:text-brand-200 mb-2">
-                  Paid plans start at $5/mo — Student, with a verified academic email. Pro is $15/mo ($12 on annual
-                  billing).
-                </p>
-              )}
+              <p className="text-sm font-medium text-brand-800 dark:text-brand-200 mb-2">
+                Paid plans start at $5/mo — Student, with a verified academic email. Pro is $15/mo ($12 on annual
+                billing).
+              </p>
               <ul className="text-sm text-brand-700 dark:text-brand-300 space-y-1">
                 <li>
-                  All 13 analysis tools, auto-code, ethics and cases — <span className="font-medium">Student and up</span>
+                  All 13 analysis tools, auto-code, ethics and cases —{' '}
+                  <span className="font-medium">Student and up</span>
                 </li>
                 <li>
                   CSV, PNG, HTML, Markdown, Word, Excel and QDPX exports —{' '}
@@ -199,15 +184,15 @@ export default function UpgradePrompt() {
             >
               {plainUx ? 'Not now' : 'Maybe Later'}
             </button>
-            {showPaidPitch && (
+            {(!plainUx || nextPlan) && (
               <button
                 onClick={() => {
                   setShow(false);
-                  navigate(plainUx ? `/pricing?plan=${targetPlan.id}` : '/pricing');
+                  navigate(nextPlan ? `/pricing?plan=${nextPlan}` : '/pricing');
                 }}
                 className="flex-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-medium transition-colors"
               >
-                {plainUx ? `View ${targetPlan.label} plan` : 'View Plans'}
+                {nextPlan ? `View ${PLAN_LABELS[nextPlan]} plan` : 'View Plans'}
               </button>
             )}
           </div>

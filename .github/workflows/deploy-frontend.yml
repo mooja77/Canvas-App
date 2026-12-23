@@ -55,6 +55,8 @@ jobs:
           # Repository variable. Unset is off; set it to 1 together with the same
           # setting on the backend, then redeploy.
           VITE_QC_TRIAL_CONFIRM_ENABLED: ${{ vars.QC_TRIAL_CONFIRM_ENABLED }}
+          # Repository variable. Off unless set to true.
+          VITE_UPGRADE_PATH_PLAIN_UX_ENABLED: ${{ vars.VITE_UPGRADE_PATH_PLAIN_UX_ENABLED }}
           # Frontend error monitoring. The DSN is public-by-design (it ships in
           # the client bundle); main.tsx only inits Sentry when this is present,
           # so without it frontend errors were never captured. VITE_GIT_SHA tags
