@@ -15,7 +15,7 @@ const DB_URL = vi.hoisted(() => {
 import { randomUUID } from 'crypto';
 import { prisma } from '../../lib/prisma.js';
 import { resetPasswordWithToken } from '../../lib/accountClaim.js';
-import { answerAccessReview, getAccessReview, isAccessPaused } from '../../lib/accessHold.js';
+import { answerAccessReview, getAccessReview, isAccessPaused, reviewAccess } from '../../lib/accessHold.js';
 
 describe.skipIf(!DB_URL)('password reset on Postgres', () => {
   const made: string[] = [];
@@ -127,6 +127,18 @@ describe.skipIf(!DB_URL)('password reset on Postgres', () => {
     expect(await answerAccessReview(owner, 'yes')).toBe(false);
     expect((await grants()).collaborators).toEqual([]);
     expect(await prisma.accessHold.count({ where: { userId: owner, answer: 'no' } })).toBe(1);
+  });
+
+  it('two pages asking at once pause late access once, and Yes restores it', async () => {
+    await reset();
+    await prisma.canvasShare.create({
+      data: { canvasId, shareCode: randomUUID(), createdBy: owner, expiresAt: new Date('2027-05-04') },
+    });
+    const asked = await Promise.all([reviewAccess(owner), reviewAccess(owner)]);
+    expect(asked.map((review) => review?.shareLinks)).toEqual([2, 2]);
+    expect((await grants()).shares).toEqual([]);
+    expect(await answerAccessReview(owner, 'yes')).toBe(true);
+    expect((await grants()).shares).toHaveLength(2);
   });
 
   it('a link used twice together works once', async () => {

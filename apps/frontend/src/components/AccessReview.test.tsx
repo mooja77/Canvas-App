@@ -35,6 +35,8 @@ describe('AccessReview', () => {
     expect(screen.getByText('sam@example.com')).toBeInTheDocument();
     expect(screen.getByText('2 people, 1 share link, 1 AI key')).toBeInTheDocument();
     expect(screen.queryByText(/connected account/)).not.toBeInTheDocument();
+    // Google sign-in sets no password, so none is mentioned.
+    expect(screen.queryByText(/new password/)).not.toBeInTheDocument();
   });
 
   it('Yes is one press', async () => {
@@ -88,7 +90,9 @@ describe('after a password reset', () => {
   it('asks the question when the server says so, then opens the canvases', async () => {
     const user = { id: 'u1', email: 'owner@example.com', name: 'Owner', role: 'researcher', plan: 'team' };
     await setNewPassword({ accessReview: review, user: { ...user, emailVerified: true } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Yes, keep everything' }));
+    const yes = await screen.findByRole('button', { name: 'Yes, keep everything' });
+    expect(screen.getByText(/Your new password is saved\./)).toBeInTheDocument();
+    fireEvent.click(yes);
     expect(await screen.findByText('Canvases')).toBeInTheDocument();
     expect(useAuthStore.getState()).toMatchObject({ authenticated: true, userId: 'u1', emailVerified: true });
   });

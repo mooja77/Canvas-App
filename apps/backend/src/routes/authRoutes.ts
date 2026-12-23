@@ -84,6 +84,15 @@ authRoutes.post('/auth', authLimiter, async (req, res, next) => {
     }
 
     const jwt = signResearcherToken(access.id, access.role);
+    // The code may have been replaced while it was being checked. This writes
+    // nothing new, but waits for a change in progress and then misses.
+    const unchanged = await prisma.dashboardAccess.updateMany({
+      where: { id: access.id, accessCode: sha256Index },
+      data: { accessCode: sha256Index },
+    });
+    if (unchanged.count !== 1) {
+      return res.status(401).json({ success: false, error: 'Invalid dashboard code' });
+    }
 
     logAudit({
       action: 'auth.success',

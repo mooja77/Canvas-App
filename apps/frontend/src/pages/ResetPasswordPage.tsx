@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
     );
   }
 
-  if (review) return <AccessReview review={review} onDone={() => navigate('/canvas')} />;
+  if (review) return <AccessReview passwordSaved review={review} onDone={() => navigate('/canvas')} />;
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 px-4">

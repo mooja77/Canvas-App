@@ -1,5 +1,6 @@
 import type { CanvasOwnerPlan } from '@qualcanvas/shared';
 import { getPlanLimits, serializePlanLimits } from '../config/plans.js';
+import { isProTrialActive } from '../lib/trialConfirmCore.js';
 
 /**
  * The plan that governs a canvas is its OWNER's, never the requester's.
@@ -33,16 +34,11 @@ export const OWNER_PLAN_INCLUDE = {
 } as const;
 
 /**
- * Same overlay as middleware/auth.ts: a verified Free user inside their trial
- * window is treated as Pro. Paid plans ignore it.
+ * Same overlay as middleware/auth.ts, from the same function: a Free user
+ * inside their trial window is treated as Pro. Paid plans ignore it.
  */
 export function effectivePlanOf(user: OwnerPlanUser): string {
-  const trialActive =
-    user.emailVerified === true &&
-    user.plan === 'free' &&
-    user.trialEndsAt instanceof Date &&
-    user.trialEndsAt.getTime() > Date.now();
-  return trialActive ? 'pro' : user.plan;
+  return isProTrialActive(user) ? 'pro' : user.plan;
 }
 
 /**

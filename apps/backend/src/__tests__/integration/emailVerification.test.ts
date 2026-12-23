@@ -10,11 +10,12 @@ const { mockPrisma, tx } = vi.hoisted(() => {
   const tx = {
     user: { update: vi.fn(), updateMany: vi.fn() },
     dashboardAccess: { updateMany: vi.fn() },
-    canvasCollaborator: { deleteMany: vi.fn() },
-    canvasShare: { deleteMany: vi.fn() },
-    teamMember: { deleteMany: vi.fn() },
-    userAiConfig: { deleteMany: vi.fn() },
-    integration: { deleteMany: vi.fn() },
+    canvasCollaborator: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn() },
+    canvasShare: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn() },
+    teamMember: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn() },
+    userAiConfig: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn() },
+    integration: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn() },
+    accessHold: { create: vi.fn() },
   };
   const mockPrisma = {
     user: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
@@ -352,7 +353,8 @@ describe('email verification asks before it acts', () => {
       expect(tx.canvasCollaborator.deleteMany).toHaveBeenCalled();
       expect(tx.canvasShare.deleteMany).toHaveBeenCalled();
       expect(tx.teamMember.deleteMany).toHaveBeenCalled();
-      expect(tx.userAiConfig.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-pending' } });
+      expect(tx.userAiConfig.findMany).toHaveBeenCalledWith({ where: { userId: 'user-pending' } });
+      expect(tx.userAiConfig.deleteMany).toHaveBeenCalled();
       expect(mockPrisma.emailPreference.updateMany).toHaveBeenCalledWith({
         where: { userId: 'user-pending' },
         data: expect.objectContaining({ lifecycle: false, productUpdates: false, unsubscribedAt: expect.any(Date) }),

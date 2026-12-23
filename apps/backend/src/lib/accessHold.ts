@@ -5,8 +5,8 @@ import { prisma } from './prisma.js';
  * Pausing who and what can reach an account, until its owner answers
  * "Did you set up this workspace?".
  *
- * A password reset on an account whose address is not confirmed proves the
- * inbox, not who set the workspace up. It may be the owner, who changed address
+ * A password reset or a Google sign-in on an account whose address is not
+ * confirmed proves the inbox, not who set the workspace up. It may be the owner, who changed address
  * a minute ago and has a team. So the grants are moved out of the live tables
  * into one AccessHold row: every check in the app then refuses them with no
  * special case, and nothing is lost.
@@ -45,8 +45,17 @@ function grantsOf(userId: string) {
   };
 }
 
-/** Move everything that lets others in, or data out, into a hold. Returns whether there was anything. */
-export async function pauseAccess(tx: Prisma.TransactionClient, userId: string): Promise<boolean> {
+/**
+ * Move everything that lets others in, or data out, into a hold. Returns whether
+ * there was anything. Rows are deleted by the ids just read, so one added in
+ * between is left for reviewAccess and never lost.
+ */
+async function moveAccessToHold(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  answer: 'no' | null,
+  keepEmpty: boolean,
+): Promise<boolean> {
   const where = grantsOf(userId);
   const held: HeldAccess = {
     collaborators: await tx.canvasCollaborator.findMany({ where: where.collaborators }),
@@ -55,15 +64,61 @@ export async function pauseAccess(tx: Prisma.TransactionClient, userId: string):
     aiConfigs: await tx.userAiConfig.findMany({ where: where.own }),
     integrations: await tx.integration.findMany({ where: where.own }),
   };
-  await tx.canvasCollaborator.deleteMany({ where: where.collaborators });
-  await tx.canvasShare.deleteMany({ where: where.shares });
-  await tx.teamMember.deleteMany({ where: where.members });
-  await tx.userAiConfig.deleteMany({ where: where.own });
-  await tx.integration.deleteMany({ where: where.own });
+  const read = (rows: { id?: string }[]) => ({ where: { id: { in: rows.map((row) => row.id as string) } } });
+  await tx.canvasCollaborator.deleteMany(read(held.collaborators));
+  await tx.canvasShare.deleteMany(read(held.shares));
+  await tx.teamMember.deleteMany(read(held.members));
+  await tx.userAiConfig.deleteMany(read(held.aiConfigs));
+  await tx.integration.deleteMany(read(held.integrations));
 
-  if (Object.values(held).every((rows) => rows.length === 0)) return false;
-  await tx.accessHold.create({ data: { userId, data: JSON.stringify(held) } });
-  return true;
+  const found = Object.values(held).some((rows) => rows.length > 0);
+  if (found || keepEmpty) {
+    await tx.accessHold.create({
+      data: { userId, data: JSON.stringify(held), answer, answeredAt: answer && new Date() },
+    });
+  }
+  return found;
+}
+
+/**
+ * Pause access as an account changes hands. A hold is kept even when there was
+ * nothing to pause, so the next look (reviewAccess) also catches a request that
+ * was already running. Pass 'no' when the owner has already answered: it all
+ * goes off, the record is kept, and nothing is asked.
+ */
+export function pauseAccess(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  answer: 'no' | null = null,
+): Promise<boolean> {
+  return moveAccessToHold(tx, userId, answer, answer === null);
+}
+
+/** Wait for any other pause or answer on this account to finish. Changes nothing. */
+async function lockAccount(tx: Prisma.TransactionClient, userId: string): Promise<void> {
+  await tx.user.updateMany({ where: { id: userId }, data: { id: userId } });
+}
+
+/**
+ * The question for a signed-in owner, or null. Someone else's request that
+ * passed its sign-in check just before the pause can add access just after it;
+ * that is moved into the hold here. If there turns out to be nothing at all,
+ * the hold is closed and nothing is asked.
+ */
+export async function reviewAccess(userId: string): Promise<AccessReview | null> {
+  if (!(await isAccessPaused(userId))) return null;
+  await prisma.$transaction(async (tx) => {
+    await lockAccount(tx, userId);
+    if (await tx.accessHold.findFirst({ where: { userId, answer: null }, select: { id: true } })) {
+      await moveAccessToHold(tx, userId, null, false);
+    }
+  });
+  const review = await getAccessReview(userId);
+  if (review && review.people.length + review.shareLinks + review.connections === 0 && !review.aiKey) {
+    await answerAccessReview(userId, 'yes');
+    return null;
+  }
+  return review;
 }
 
 /** Is this account waiting for an answer? */
@@ -92,7 +147,12 @@ export async function getAccessReview(userId: string, db: Db = prisma): Promise<
 /** Record the answer. False when there was nothing left to answer (a second press). */
 export async function answerAccessReview(userId: string, answer: 'yes' | 'no'): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
-    const holds = await tx.accessHold.findMany({ where: { userId, answer: null } });
+    await lockAccount(tx, userId);
+    // Newest first: restoring skips duplicates, so the latest key or role wins.
+    const holds = await tx.accessHold.findMany({
+      where: { userId, answer: null },
+      orderBy: { createdAt: 'desc' },
+    });
     const taken = await tx.accessHold.updateMany({
       where: { id: { in: holds.map((hold) => hold.id) }, answer: null },
       data: { answer, answeredAt: new Date() },
@@ -101,6 +161,7 @@ export async function answerAccessReview(userId: string, answer: 'yes' | 'no'): 
     if (taken.count !== holds.length) throw new Error('Access review changed while it was being answered');
 
     if (answer === 'no') {
+      await moveAccessToHold(tx, userId, 'no', false);
       // Optional email was agreed to by whoever set the workspace up.
       await tx.emailPreference.updateMany({
         where: { userId },

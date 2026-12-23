@@ -15,6 +15,7 @@ import { getAuthId, getAuthUserId, getOwnedCanvas, safeJsonParse } from '../util
 import { checkCanvasLimit, checkShareLimit } from '../middleware/planLimits.js';
 import { getPlanLimits } from '../config/plans.js';
 import { remapComputedConfig } from '../utils/cloneConfig.js';
+import { requireVerifiedEmail } from '../lib/trialConfirmSwitch.js';
 
 export const shareRoutes = Router();
 export const canvasPublicRoutes = Router();
@@ -93,7 +94,9 @@ function resolveExpiry(body: unknown): Date | null {
 shareRoutes.post('/canvas/:id/share', validateParams(canvasIdParam), checkShareLimit(), async (req, res, next) => {
   try {
     const dashboardAccessId = getAuthId(req);
-    await getOwnedCanvas(req.params.id, dashboardAccessId, getAuthUserId(req), { requireOwner: true });
+    const userId = getAuthUserId(req);
+    await requireVerifiedEmail(req, 'share a canvas publicly');
+    await getOwnedCanvas(req.params.id, dashboardAccessId, userId, { requireOwner: true });
 
     const expiresAt = resolveExpiry(req.body);
 

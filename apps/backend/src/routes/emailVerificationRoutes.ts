@@ -17,6 +17,8 @@ import {
   VerificationTokenAlreadyUsedError,
 } from '../lib/accountClaim.js';
 import { releaseUnusedSeats } from '../utils/seats.js';
+import { matchVerificationToken } from '../lib/trialConfirmSwitch.js';
+import { grantOneTimeTrial } from '../lib/oneTimeTrial.js';
 
 /**
  * Email verification that asks before it acts.
@@ -60,9 +62,9 @@ import { releaseUnusedSeats } from '../utils/seats.js';
  *
  *  4. "No" hands the account to the inbox owner the same way a Google sign-in
  *     does (lib/accountClaim.ts): every session, the password, reset/verify
- *     links, the access code, collaborators, share links, team members and a
- *     bring-your-own AI key are revoked. Marketing consent given at sign-up is
- *     withdrawn: the person who ticked it was not the owner of the address.
+ *     links and the access code are revoked, and collaborators, share links,
+ *     team members and a bring-your-own AI key are switched off. Marketing
+ *     consent given at sign-up is withdrawn: the person who ticked it was not the owner of the address.
  *     The owner can later use Google sign-in or "Forgot password" on this
  *     address, or ignore it. Each outcome is written to the audit log.
  */
@@ -72,27 +74,23 @@ type VerifyUser = NonNullable<Awaited<ReturnType<typeof prisma.user.findUnique>>
 
 const LINK_UNUSABLE = 'This link has already been used or has expired. If you already confirmed, just sign in.';
 
-function tokenMatches(user: VerifyUser, token: string): boolean {
-  if (!user.verificationTokenHash || !user.verificationTokenExpiry) return false;
-  if (user.verificationTokenExpiry < new Date()) return false;
-  const a = Buffer.from(user.verificationTokenHash);
-  const b = Buffer.from(sha256(token));
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
 /**
  * Look up the account a verification link belongs to. Every failure returns the
  * same message, so the endpoint does not reveal whether an address has an
  * account or whether it is verified.
  */
-async function resolveLink(body: unknown): Promise<{ user: VerifyUser; token: string } | { error: string }> {
+async function resolveLink(
+  body: unknown,
+): Promise<{ user: VerifyUser; token: string; consumeDbHash: string } | { error: string }> {
   const { email, token } = (body ?? {}) as { email?: unknown; token?: unknown };
   if (typeof email !== 'string' || !email || typeof token !== 'string' || !token || token.length > 256) {
     return { error: 'Invalid verification link. Please check your email and try again.' };
   }
   const user = await prisma.user.findUnique({ where: { email: email.toLowerCase().trim() } });
-  if (!user || user.emailVerified || !tokenMatches(user, token)) return { error: LINK_UNUSABLE };
-  return { user, token };
+  if (!user || user.emailVerified) return { error: LINK_UNUSABLE };
+  const consumeDbHash = matchVerificationToken(user, token);
+  if (!consumeDbHash) return { error: LINK_UNUSABLE };
+  return { user, token, consumeDbHash };
 }
 
 /**
@@ -154,8 +152,8 @@ emailVerificationRoutes.post('/auth/verify-email', authLimiter, async (req, res,
 
     const link = await resolveLink(req.body);
     if ('error' in link) return res.status(400).json({ success: false, error: link.error });
-    const { user, token } = link;
-    const tokenHash = sha256(token);
+    const { user, consumeDbHash } = link;
+    const tokenHash = consumeDbHash;
     const ip = hashedIp(req);
 
     if (decision === 'yes') {
@@ -194,6 +192,8 @@ emailVerificationRoutes.post('/auth/verify-email', authLimiter, async (req, res,
       }
 
       const preference = await prisma.emailPreference.findUnique({ where: { userId: user.id } });
+      // Before the account is confirmed: afterwards it no longer qualifies.
+      await grantOneTimeTrial(user.id);
       // Compare-and-set: the token acts once, even under concurrent submits.
       const now = new Date();
       const consumed = await prisma.user.updateMany({
@@ -256,15 +256,18 @@ emailVerificationRoutes.post('/auth/verify-email', authLimiter, async (req, res,
     const freshAccessCode = await mintReplacementAccessCode();
     let claim;
     try {
-      claim = await claimUnverifiedAccount(user, freshAccessCode, null, { consumeVerificationTokenHash: tokenHash });
+      claim = await claimUnverifiedAccount(user, freshAccessCode, null, {
+        consumeVerificationTokenHash: tokenHash,
+        disowned: decision === 'no',
+      });
     } catch (error) {
       if (error instanceof VerificationTokenAlreadyUsedError) {
         return res.status(400).json({ success: false, error: LINK_UNUSABLE });
       }
       throw error;
     }
-    // Revoked team members and coder grants free paid seats: credit them
-    // back (best effort; never throws, reconciliation retries).
+    // After "no", switched-off coders free paid seats: credit them back (best
+    // effort; never throws). Does nothing while the question is still open.
     void releaseUnusedSeats(user.id);
 
     if (decision === 'no') {

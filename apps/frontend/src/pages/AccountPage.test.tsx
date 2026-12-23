@@ -46,6 +46,7 @@ vi.mock('../stores/authStore', () => ({
 
 // Mock APIs
 const mockGetMe = vi.fn();
+const mockAnswerAccessReview = vi.fn();
 const mockGetSchedules = vi.fn().mockResolvedValue({ data: { data: [] } });
 const mockGetSettings = vi.fn();
 const mockGetPreferences = vi.fn();
@@ -61,6 +62,7 @@ vi.mock('../services/api', () => ({
     updateProfile: vi.fn(),
     changePassword: vi.fn(),
     deleteAccount: vi.fn(),
+    answerAccessReview: (...args: unknown[]) => mockAnswerAccessReview(...args),
   },
   billingApi: {
     createPortal: vi.fn(),
@@ -90,6 +92,8 @@ vi.mock('react-hot-toast', () => ({
 }));
 
 import AccountPage from './AccountPage';
+import toast from 'react-hot-toast';
+import { reportApi } from '../services/api';
 
 const mockProfile = {
   user: {
@@ -248,6 +252,43 @@ describe('AccountPage', () => {
         },
       },
     });
+  });
+
+  it('shows the server’s reason when a report schedule cannot be added or switched on', async () => {
+    const refused = { response: { data: { error: 'Please confirm your email first.' } } };
+    vi.mocked(reportApi.createSchedule).mockRejectedValue(refused);
+    vi.mocked(reportApi.updateSchedule).mockRejectedValue(refused);
+    mockGetSchedules.mockResolvedValue({ data: { data: [{ id: 's1', frequency: 'weekly', enabled: false }] } });
+    render(<AccountPage />);
+    const add = await screen.findByRole('button', { name: 'Add Schedule' });
+    await waitFor(() => expect(add).toBeEnabled());
+    fireEvent.click(add);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    fireEvent.click(await screen.findByRole('switch', { name: 'Send the weekly report' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(toast.error).mock.calls).toEqual([
+      ['Please confirm your email first.'],
+      ['Please confirm your email first.'],
+    ]);
+  });
+
+  it('asks who set the workspace up before showing the account, then loads it fresh', async () => {
+    const accessReview = {
+      people: [{ name: 'Sam Lee', email: 'sam@example.com' }],
+      shareLinks: 0,
+      aiKey: true,
+      connections: 0,
+    };
+    mockGetMe.mockResolvedValueOnce({ data: { data: { ...mockProfile, accessReview } } });
+    mockAnswerAccessReview.mockResolvedValue({});
+    render(<AccountPage />);
+    const yes = await screen.findByRole('button', { name: 'Yes, keep everything' });
+    expect(screen.getByText('1 person, 1 AI key')).toBeInTheDocument();
+    expect(screen.queryByText('Profile')).not.toBeInTheDocument();
+    fireEvent.click(yes);
+    expect(await screen.findByText('Profile')).toBeInTheDocument();
+    expect(mockAnswerAccessReview).toHaveBeenCalledWith('yes');
+    expect(mockGetMe).toHaveBeenCalledTimes(2);
   });
 
   it('renders user profile section', async () => {

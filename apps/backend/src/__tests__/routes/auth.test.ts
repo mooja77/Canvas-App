@@ -23,7 +23,7 @@ const { mockPrisma } = vi.hoisted(() => {
     canvasTranscript: { count: vi.fn() },
     canvasQuestion: { count: vi.fn() },
     canvasShare: { count: vi.fn() },
-    accessHold: { findMany: vi.fn().mockResolvedValue([]) },
+    accessHold: { findFirst: vi.fn().mockResolvedValue(null), findMany: vi.fn().mockResolvedValue([]) },
     emailPreference: {
       findUnique: vi.fn().mockResolvedValue(null),
       create: vi.fn().mockResolvedValue({}),

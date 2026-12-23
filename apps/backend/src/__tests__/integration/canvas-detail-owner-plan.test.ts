@@ -189,4 +189,30 @@ describe('GET /canvas/:id reports the OWNER plan (M6)', () => {
     expect(res.body.data.name).toBe('Shared canvas');
     expect(res.body.data.ownerPlan.effectivePlan).toBe('free');
   });
+
+  it('gives an unconfirmed owner in their trial Pro on the canvas only when the trial switch is on', async () => {
+    const inTrial = { plan: 'free', emailVerified: false, trialEndsAt: new Date(Date.now() + 86_400_000) };
+    mockPrisma.codingCanvas.findUnique.mockResolvedValue({ ...canvasOwnedBy('free'), user: inTrial });
+    const jwt = signedInAs(ownerId, 'free', ownerAccessId);
+    mockPrisma.user.findUnique.mockResolvedValue({
+      ...inTrial,
+      id: ownerId,
+      role: 'researcher',
+      sessionsInvalidAt: null,
+      dashboardAccess: { id: ownerAccessId },
+    });
+    const read = () => request(app).get(`/api/canvas/${canvasId}`).set('Authorization', `Bearer ${jwt}`);
+
+    const off = await read();
+    expect(off.headers['x-user-plan']).toBe('free');
+    expect(off.body.data.ownerPlan.effectivePlan).toBe('free');
+
+    vi.stubEnv('QC_TRIAL_CONFIRM_ENABLED', '1');
+    const on = await read();
+    vi.unstubAllEnvs();
+    // The account plan and the canvas plan have to agree.
+    expect(on.headers['x-user-plan']).toBe('pro');
+    expect(on.body.data.ownerPlan.effectivePlan).toBe('pro');
+    expect(on.body.data.ownerPlan.limits.maxCodes).toBe(null);
+  });
 });

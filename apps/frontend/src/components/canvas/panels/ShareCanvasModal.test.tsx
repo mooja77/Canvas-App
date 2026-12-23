@@ -82,6 +82,18 @@ describe('ShareCanvasModal', () => {
     });
   });
 
+  it.each([
+    [{ response: { data: { error: 'Please confirm your email first.' } } }, 'Please confirm your email first.'],
+    [new Error('offline'), 'Failed to generate share code'],
+  ])('says why a share code could not be made (%#)', async (failure, message) => {
+    mockCanvasApi.shareCanvas.mockRejectedValue(failure);
+    render(<ShareCanvasModal onClose={onClose} />);
+    const button = screen.getByRole('button', { name: 'Generate Share Code' });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+    await waitFor(() => expect(mockToast.error).toHaveBeenCalledWith(message));
+  });
+
   it('shows "Generate Share Code" button', () => {
     render(<ShareCanvasModal onClose={onClose} />);
     expect(screen.getByText('Generate Share Code')).toBeInTheDocument();

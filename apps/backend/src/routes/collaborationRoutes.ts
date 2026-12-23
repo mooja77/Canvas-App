@@ -5,6 +5,7 @@ import { getAuthId, getAuthUserId, getOwnedCanvas } from '../utils/routeHelpers.
 import { getPlanLimits, allowanceMessage } from '../config/plans.js';
 import { validateParams, canvasIdParam, canvasIdUserIdParams } from '../middleware/validation.js';
 import { revokeCanvasAccess } from '../lib/socket.js';
+import { requireVerifiedEmail } from '../lib/trialConfirmSwitch.js';
 import {
   canvasOwnerUserId,
   ensureSeatFor,
@@ -22,6 +23,7 @@ collaborationRoutes.post('/canvas/:id/collaborators', validateParams(canvasIdPar
   try {
     const dashboardAccessId = getAuthId(req);
     const userId = getAuthUserId(req);
+    await requireVerifiedEmail(req, 'invite collaborators');
     const canvas = await getOwnedCanvas(req.params.id, dashboardAccessId, userId, { requireOwner: true });
 
     const { userId: bodyUserId, email, role } = req.body;

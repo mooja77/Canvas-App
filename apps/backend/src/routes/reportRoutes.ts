@@ -4,6 +4,7 @@ import { AppError } from '../middleware/errorHandler.js';
 import { getAuthUserId } from '../utils/routeHelpers.js';
 import { validate, validateParams } from '../middleware/validation.js';
 import { generateReport } from '../utils/reportGenerator.js';
+import { requireVerifiedEmail } from '../lib/trialConfirmSwitch.js';
 import { z } from 'zod';
 
 export const reportRoutes = Router();
@@ -37,6 +38,7 @@ function requireUserId(req: import('express').Request): string {
 reportRoutes.post('/reports/schedule', validate(createScheduleSchema), async (req, res, next) => {
   try {
     const userId = requireUserId(req);
+    await requireVerifiedEmail(req, 'schedule report emails');
     const { canvasId, frequency, dayOfWeek } = req.body;
 
     if (canvasId) {
@@ -109,6 +111,9 @@ reportRoutes.put(
   async (req, res, next) => {
     try {
       const userId = requireUserId(req);
+      if (req.body.enabled === true) {
+        await requireVerifiedEmail(req, 'enable report emails');
+      }
       const { id } = req.params;
 
       const schedule = await prismaReportSchedule.findUnique({ where: { id } });

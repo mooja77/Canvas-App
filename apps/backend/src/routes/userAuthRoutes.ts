@@ -14,6 +14,8 @@ import { sha256 } from '../utils/hashing.js';
 import { nanoid } from 'nanoid';
 import { AppError } from '../middleware/errorHandler.js';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../lib/email.js';
+import { isProTrialActive, issueVerificationToken } from '../lib/trialConfirmSwitch.js';
+import { grantOneTimeTrial } from '../lib/oneTimeTrial.js';
 import { isEligibleForTrialEndedNotice, notifyExpiredTrialForUser } from '../lib/trialExpiryNotice.js';
 import { logError } from '../lib/logger.js';
 import { trackActivationEvent } from '../lib/jms-events.js';
@@ -23,7 +25,7 @@ import {
   resetPasswordWithToken,
   VerificationTokenAlreadyUsedError,
 } from '../lib/accountClaim.js';
-import { answerAccessReview, getAccessReview } from '../lib/accessHold.js';
+import { answerAccessReview, getAccessReview, reviewAccess } from '../lib/accessHold.js';
 import { deviceSummary } from '../utils/deviceSummary.js';
 import { releaseUnusedSeats } from '../utils/seats.js';
 import { ENTITLED_SUBSCRIPTION_STATUSES } from '../lib/subscriptionStatus.js';
@@ -167,8 +169,11 @@ userAuthRoutes.post('/auth/signup', authLimiter, async (req, res, next) => {
       mintAccessCodeCredential(),
     ]);
     const initialEmailOptIn = marketingConsent === true;
-    const verifyToken = crypto.randomBytes(32).toString('hex');
-    const verifyExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    const {
+      token: verifyToken,
+      dbHash: verifyTokenHash,
+      expiresAt: verifyExpiry,
+    } = issueVerificationToken({ email: normalizedEmail });
 
     // Create the account, verification state, consent record and linked
     // DashboardAccess together so registration cannot persist only a subset.
@@ -180,7 +185,7 @@ userAuthRoutes.post('/auth/signup', authLimiter, async (req, res, next) => {
           name: name.trim(),
           plan: 'free',
           trialEndsAt: trialEndDate(),
-          verificationTokenHash: sha256(verifyToken),
+          verificationTokenHash: verifyTokenHash,
           verificationTokenExpiry: verifyExpiry,
           signupDevice: deviceSummary(req.headers['user-agent']),
           emailPreference: {
@@ -303,6 +308,7 @@ userAuthRoutes.post('/auth/email-login', authLimiter, async (req, res, next) => 
       ip: hashedIp,
       path: '/api/auth/email-login',
     });
+    await grantOneTimeTrial(user.id);
 
     const jwt = signUserToken(user.id, user.role, currentPlan);
     // The password may have been changed while it was being checked. This
@@ -433,16 +439,14 @@ userAuthRoutes.post('/auth/google', authLimiter, async (req, res, next) => {
     } else {
       if (!user.emailVerified) {
         // Google has just proven this person owns the address; whoever set the
-        // password never did. Keep the research, revoke every credential and
-        // grant the unproven party could still use. See lib/accountClaim.ts.
+        // password never did. Keep the research, revoke every credential, and
+        // pause other people's access until the owner says whether they set the
+        // workspace up (/auth/me carries the question). See lib/accountClaim.ts.
         const preference = await prisma.emailPreference.findUnique({ where: { userId: user.id } });
         const freshAccessCode = await mintAccessCodeCredential();
         const claim = await claimUnverifiedAccount(user, freshAccessCode, preference?.lifecycle ? new Date() : null);
         user = claim.user;
         accountSecured = true;
-        // Revoked team members and coder grants free paid seats: credit them
-        // back (best effort; never throws, reconciliation retries).
-        void releaseUnusedSeats(user.id);
         logAudit({
           action: 'auth.unverified_account_claimed',
           resource: 'user',
@@ -672,10 +676,17 @@ userAuthRoutes.post('/auth/resend-verification', auth, async (req, res, next) =>
       return res.json({ success: true, message: 'Email is already verified' });
     }
 
-    // Generate new verification token
-    const verifyToken = crypto.randomBytes(32).toString('hex');
-    const verifyTokenHash = sha256(verifyToken);
-    const verifyExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    // Generate new verification token (when QC_TRIAL_CONFIRM_ENABLED=1 this
+    // preserves the user's v2 epoch so earlier unexpired links keep working).
+    const {
+      token: verifyToken,
+      dbHash: verifyTokenHash,
+      expiresAt: verifyExpiry,
+    } = issueVerificationToken({
+      email: user.email,
+      existingDbHash: user.verificationTokenHash,
+      existingExpiry: user.verificationTokenExpiry,
+    });
 
     await prisma.user.update({
       where: { id: user.id },
@@ -725,6 +736,8 @@ userAuthRoutes.get('/auth/me', auth, async (req, res, next) => {
         method: 'GET',
       });
       user.plan = validPlan;
+      const grantedTrialEndsAt = await grantOneTimeTrial(user.id);
+      if (grantedTrialEndsAt) user.trialEndsAt = grantedTrialEndsAt;
 
       // Count resources for usage.
       //
@@ -755,9 +768,10 @@ userAuthRoutes.get('/auth/me', auth, async (req, res, next) => {
       // active trialEndsAt are effectively on Pro until expiry. The frontend
       // uses effectivePlan for UI gating (what features to show) and
       // trialEndsAt to render a countdown banner.
-      const trialActive =
-        user.emailVerified && user.plan === 'free' && user.trialEndsAt && user.trialEndsAt.getTime() > Date.now();
+      const trialActive = isProTrialActive(user);
       const effectivePlan = trialActive ? 'pro' : user.plan;
+      // The auth middleware set this before a trial granted just above.
+      res.setHeader('X-User-Plan', effectivePlan);
 
       // Only expose trialEndsAt for accounts that have never held a Stripe
       // subscription and are not grandfathered legacyPricing users, so a
@@ -793,7 +807,7 @@ userAuthRoutes.get('/auth/me', auth, async (req, res, next) => {
               }
             : null,
           usage: { canvasCount, totalTranscripts, totalCodes, totalShares, legacyCanvasCount },
-          accessReview: await getAccessReview(user.id),
+          accessReview: await reviewAccess(user.id),
           authType: 'email',
         },
       });
@@ -854,8 +868,11 @@ userAuthRoutes.post('/auth/link-account', auth, async (req, res, next) => {
     }
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
-    const verifyToken = crypto.randomBytes(32).toString('hex');
-    const verifyExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const {
+      token: verifyToken,
+      dbHash: verifyTokenHash,
+      expiresAt: verifyExpiry,
+    } = issueVerificationToken({ email: normalizedEmail });
 
     const user = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const newUser = await tx.user.create({
@@ -865,7 +882,7 @@ userAuthRoutes.post('/auth/link-account', auth, async (req, res, next) => {
           name: name?.trim() || access.name,
           plan: 'pro', // Grandfathered
           legacyPricing: true,
-          verificationTokenHash: sha256(verifyToken),
+          verificationTokenHash: verifyTokenHash,
           verificationTokenExpiry: verifyExpiry,
           signupDevice: deviceSummary(req.headers['user-agent']),
           emailPreference: {
@@ -951,11 +968,15 @@ userAuthRoutes.put('/auth/profile', auth, async (req, res, next) => {
         if (existing && existing.id !== userId) {
           return res.status(409).json({ success: false, error: 'Email already in use' });
         }
-        const verifyToken = crypto.randomBytes(32).toString('hex');
+        const {
+          token: verifyToken,
+          dbHash: verifyTokenHash,
+          expiresAt: verifyExpiry,
+        } = issueVerificationToken({ email: normalizedEmail });
         updateData.email = normalizedEmail;
         updateData.emailVerified = false;
-        updateData.verificationTokenHash = sha256(verifyToken);
-        updateData.verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        updateData.verificationTokenHash = verifyTokenHash;
+        updateData.verificationTokenExpiry = verifyExpiry;
         updateData.sessionsInvalidAt = new Date();
         updateData.pendingVerificationToken = verifyToken;
         emailChanged = true;

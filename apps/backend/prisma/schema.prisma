@@ -136,7 +136,7 @@ model CanvasTemplate {
   @@index([createdBy])
 }
 
-// Access paused after a password reset until the owner answers "Did you set up
+// Access paused after a password reset or Google sign-in until the owner answers "Did you set up
 // this workspace?" (src/lib/accessHold.ts). `data` is the removed rows as JSON;
 // provider keys inside it stay encrypted. answer: null | yes | no.
 model AccessHold {

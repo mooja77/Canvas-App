@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { renderEmailWithJmsFooter, type EmailFooterOptions } from './emailFooter.js';
+import { verificationLinkExpiryLabel } from './trialConfirmCore.js';
 
 const smtpHost = process.env.SMTP_HOST;
 const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 465;
@@ -155,7 +156,7 @@ export async function sendVerificationEmail(to: string, verifyLink: string): Pro
             <td style="padding: 40px;">
               <h2 style="margin: 0 0 16px; color: #1a1a2e; font-size: 20px; font-weight: 600;">Verify Your Email</h2>
               <p style="margin: 0 0 16px; color: #4a4a68; font-size: 15px; line-height: 1.6;">
-                Someone created a QualCanvas account with this email address. The button below opens a page that shows when the account was created and asks whether it was you. Nothing changes until you answer. This link expires in <strong>24 hours</strong>.
+                Someone created a QualCanvas account with this email address. The button below opens a page that shows when the account was created and asks whether it was you. Nothing changes until you answer. This link expires in <strong>${verificationLinkExpiryLabel()}</strong>.
               </p>
               <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 28px 0;">
                 <tr>

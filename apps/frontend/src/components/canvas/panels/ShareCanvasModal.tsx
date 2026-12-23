@@ -217,8 +217,10 @@ export default function ShareCanvasModal({ onClose }: Props) {
       const newShare = res.data.data;
       setShares((prev) => [newShare, ...prev]);
       toast.success('Share code created');
-    } catch {
-      toast.error('Failed to generate share code');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      // The server says why, for example when the email is not confirmed yet.
+      toast.error(err?.response?.data?.error || 'Failed to generate share code');
     } finally {
       setGenerating(false);
     }

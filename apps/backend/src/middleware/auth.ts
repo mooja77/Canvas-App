@@ -3,6 +3,7 @@ import { prisma } from '../lib/prisma.js';
 import { AppError } from './errorHandler.js';
 import { sha256, verifyAccessCode } from '../utils/hashing.js';
 import { verifyToken, isUserPayload, isLegacyPayload, tokenIssuedAtMs } from '../utils/jwt.js';
+import { isProTrialActive } from '../lib/trialConfirmSwitch.js';
 
 export async function auth(req: Request, res: Response, next: NextFunction) {
   // Auth sources, in priority order:
@@ -51,11 +52,7 @@ export async function auth(req: Request, res: Response, next: NextFunction) {
         // the user actually pays, so a stale trialEndsAt can't accidentally
         // promote someone after they've cancelled. Paid users (plan='pro'
         // or 'team') ignore this overlay entirely.
-        const trialActive =
-          user.emailVerified === true &&
-          user.plan === 'free' &&
-          user.trialEndsAt instanceof Date &&
-          user.trialEndsAt.getTime() > Date.now();
+        const trialActive = isProTrialActive(user);
         const effectivePlan = trialActive ? 'pro' : user.plan;
 
         req.userId = user.id;

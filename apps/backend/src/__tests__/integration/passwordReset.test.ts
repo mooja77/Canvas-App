@@ -44,6 +44,7 @@ const { db, prismaFake } = vi.hoisted(() => {
       return row[key] === want;
     });
   }
+  const newestFirst = (rows: Row[], yes: boolean) => (yes ? rows.reverse() : rows);
   // The unique indexes the restore can meet.
   const taken: Record<string, (a: Row, b: Row) => boolean> = {
     canvasCollaborator: (a, b) => a.canvasId === b.canvasId && a.userId === b.userId,
@@ -59,8 +60,9 @@ const { db, prismaFake } = vi.hoisted(() => {
         ...(include?.subscription ? { subscription: null } : {}),
       };
     },
-    findMany: async ({ where, select }: { where: Row; select?: Row }) =>
-      structuredClone(db[name].filter((r) => matches(r, where))).map((r) =>
+    // Rows are kept in the order they were made, so newest first is reversed.
+    findMany: async ({ where, select, orderBy }: { where: Row; select?: Row; orderBy?: Row }) =>
+      newestFirst(structuredClone(db[name].filter((r) => matches(r, where))), orderBy?.createdAt === 'desc').map((r) =>
         select ? Object.fromEntries(Object.keys(select).map((key) => [key, r[key]])) : r,
       ),
     findFirst: async ({ where }: { where: Row }) => db[name].find((r) => matches(r, where)) ?? null,
@@ -105,6 +107,16 @@ const { db, prismaFake } = vi.hoisted(() => {
   return { db, prismaFake };
 });
 
+vi.hoisted(() => {
+  process.env.GOOGLE_CLIENT_ID = 'test-google-client-id';
+});
+vi.mock('google-auth-library', () => ({
+  OAuth2Client: class {
+    verifyIdToken = async () => ({
+      getPayload: () => ({ email: 'owner@example.com', name: 'Owner', sub: 'g-1', email_verified: true }),
+    });
+  },
+}));
 vi.mock('../../lib/prisma.js', () => ({ prisma: prismaFake }));
 vi.mock('../../middleware/authLimiter.js', () => ({
   authLimiter: (_req: Request, _res: Response, next: NextFunction) => next(),
@@ -129,8 +141,11 @@ import request from 'supertest';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { io as connect, type Socket } from 'socket.io-client';
+import { prisma } from '../../lib/prisma.js';
 import { logAudit } from '../../middleware/auditLog.js';
 import { releaseUnusedSeats } from '../../utils/seats.js';
+import { emailVerificationRoutes } from '../../routes/emailVerificationRoutes.js';
+import { authRoutes } from '../../routes/authRoutes.js';
 import { userAuthRoutes } from '../../routes/userAuthRoutes.js';
 import { errorHandler } from '../../middleware/errorHandler.js';
 import { signUserToken } from '../../utils/jwt.js';
@@ -146,7 +161,9 @@ const oldCode = randomBytes(12).toString('hex');
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
+app.use('/api', authRoutes);
 app.use('/api', userAuthRoutes);
+app.use('/api', emailVerificationRoutes);
 app.use(errorHandler);
 
 async function seed(emailVerified: boolean) {
@@ -220,22 +237,22 @@ const reset = (token: string) =>
   request(app).post('/api/auth/reset-password').send({ email: EMAIL, token, newPassword });
 const signIn = (password: string) => request(app).post('/api/auth/email-login').send({ email: EMAIL, password });
 
+const GRANTS = ['userAiConfig', 'integration', 'canvasShare', 'canvasCollaborator', 'teamMember'] as const;
+const onlyOthers = () => {
+  expect(ids('userAiConfig')).toEqual(['a2']);
+  expect(ids('integration')).toEqual(['i2']);
+  expect(ids('canvasShare')).toEqual(['s2']);
+  expect(ids('canvasCollaborator')).toEqual(['k2']);
+  expect(ids('teamMember')).toEqual(['m1']);
+  expect(ids('codingCanvas')).toEqual(['c1', 'c2']);
+};
+const me = (cookie: string[]) => request(app).get('/api/auth/me').set('Cookie', cookie);
+const answer = (cookie: string[], value: unknown) =>
+  request(app).post('/api/auth/access-review').set('Cookie', cookie).send({ answer: value });
+const cookieOf = (res: request.Response) => res.headers['set-cookie'] as unknown as string[];
+
 describe('password reset', () => {
   beforeEach(() => vi.clearAllMocks());
-
-  const GRANTS = ['userAiConfig', 'integration', 'canvasShare', 'canvasCollaborator', 'teamMember'] as const;
-  const onlyOthers = () => {
-    expect(ids('userAiConfig')).toEqual(['a2']);
-    expect(ids('integration')).toEqual(['i2']);
-    expect(ids('canvasShare')).toEqual(['s2']);
-    expect(ids('canvasCollaborator')).toEqual(['k2']);
-    expect(ids('teamMember')).toEqual(['m1']);
-    expect(ids('codingCanvas')).toEqual(['c1', 'c2']);
-  };
-  const me = (cookie: string[]) => request(app).get('/api/auth/me').set('Cookie', cookie);
-  const answer = (cookie: string[], value: unknown) =>
-    request(app).post('/api/auth/access-review').set('Cookie', cookie).send({ answer: value });
-  const cookieOf = (res: request.Response) => res.headers['set-cookie'] as unknown as string[];
 
   it('address not confirmed: old sign-ins end, access pauses, and the reply asks who set it up', async () => {
     await seed(false);
@@ -299,6 +316,18 @@ describe('password reset', () => {
     expect(ids('canvasShare')).toEqual(['s2', 's1']);
   });
 
+  it('Yes keeps the newest AI key and role when the question was seen again in between', async () => {
+    await seed(false);
+    const cookie = cookieOf(await reset(await requestReset()));
+    db.userAiConfig.push({ id: 'newer', userId: 'u1' });
+    db.canvasCollaborator.push({ id: 'again', canvasId: 'c1', userId: 'u2', role: 'viewer', invitedBy: 'u1' });
+    expect((await me(cookie)).body.data.accessReview.people).toHaveLength(1);
+    onlyOthers();
+    expect((await answer(cookie, 'yes')).status).toBe(200);
+    expect(ids('userAiConfig')).toEqual(['a2', 'newer']);
+    expect(ids('canvasCollaborator')).toEqual(['k2', 'again']);
+  });
+
   it('No leaves it all off, keeps the record, stops optional email and frees the seats', async () => {
     await seed(false);
     const cookie = cookieOf(await reset(await requestReset()));
@@ -319,8 +348,43 @@ describe('password reset', () => {
     Object.assign(db, { canvasShare: [], canvasCollaborator: [], teamMember: [], userAiConfig: [], integration: [] });
     const res = await reset(await requestReset());
     expect(res.body.data).toBeUndefined();
-    expect(db.accessHold).toHaveLength(0);
-    expect((await signIn(newPassword)).body.data.user.emailVerified).toBe(true);
+    const signedIn = await signIn(newPassword);
+    expect(signedIn.body.data.user.emailVerified).toBe(true);
+    expect((await me(cookieOf(signedIn))).body.data.accessReview).toBeNull();
+    expect(db.accessHold).toMatchObject([{ answer: 'yes' }]);
+  });
+
+  it.each(['yes', 'no'] as const)('access added by a request already running is paused too, then %s', async (reply) => {
+    await seed(false);
+    const cookie = cookieOf(await reset(await requestReset()));
+    db.canvasShare.push({ id: 'late', canvasId: 'c1' });
+    db.canvasCollaborator.push({ id: 'late', canvasId: 'c1', userId: 'u3', role: 'editor', invitedBy: 'u1' });
+    const { accessReview } = (await me(cookie)).body.data;
+    expect(accessReview.shareLinks).toBe(2);
+    expect(accessReview.people).toHaveLength(2);
+    onlyOthers();
+    db.canvasShare.push({ id: 'later', canvasId: 'c1' });
+    await answer(cookie, reply);
+    expect(ids('canvasShare').sort()).toEqual(reply === 'yes' ? ['late', 'later', 's1', 's2'] : ['s2']);
+    expect(ids('canvasCollaborator').sort()).toEqual(reply === 'yes' ? ['k1', 'k2', 'late'] : ['k2']);
+  });
+
+  it('a share link added between the read and the delete is not lost', async () => {
+    await seed(false);
+    const token = await requestReset();
+    const read = prisma.canvasShare.findMany.bind(prisma.canvasShare) as (args: unknown) => Promise<unknown>;
+    const spy = vi.spyOn(prisma.canvasShare, 'findMany').mockImplementationOnce((async (args: unknown) => {
+      const rows = await read(args);
+      db.canvasShare.push({ id: 'between', canvasId: 'c1' });
+      return rows;
+    }) as never);
+    const cookie = cookieOf(await reset(token));
+    spy.mockRestore();
+    expect(ids('canvasShare')).toEqual(['s2', 'between']);
+    expect((await me(cookie)).body.data.accessReview.shareLinks).toBe(2);
+    onlyOthers();
+    await answer(cookie, 'yes');
+    expect(ids('canvasShare').sort()).toEqual(['between', 's1', 's2']);
   });
 
   it('a sign-in that started before the reset does not finish after it', async () => {
@@ -421,5 +485,103 @@ describe('password reset', () => {
       await closed;
       expect(elsewhere.connected).toBe(true);
     });
+  });
+});
+
+describe('other ways the address is confirmed ask the same question', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const google = () => request(app).post('/api/auth/google').send({ credential: 'google-token' });
+  const verify = (decision: string) => {
+    Object.assign(db.user[0], {
+      verificationTokenHash: sha('link'),
+      verificationTokenExpiry: new Date(Date.now() + 60_000),
+    });
+    return request(app).post('/api/auth/verify-email').send({ email: EMAIL, token: 'link', decision });
+  };
+
+  it('Google sign-in: everything is paused, old ways in are closed, and Yes puts it all back', async () => {
+    await seed(false);
+    const before = structuredClone(db);
+    const session = [`jwt=${signUserToken('u1', 'researcher', 'free')}`];
+    const res = await google();
+    expect(res.status).toBe(200);
+    expect(res.body.data.accountSecured).toBe(true);
+    onlyOthers();
+    expect((await me(session)).status).toBe(401);
+    expect((await signIn(oldPassword)).status).toBe(401);
+    expect(db.dashboardAccess[0].accessCode).not.toBe(sha(oldCode));
+
+    const cookie = cookieOf(res);
+    expect((await me(cookie)).body.data.accessReview).toMatchObject({ people: [{ name: 'Second' }], shareLinks: 1 });
+    expect((await answer(cookie, 'yes')).status).toBe(200);
+    for (const name of GRANTS) {
+      expect(new Set(db[name].map((r) => JSON.stringify(r))), name).toEqual(
+        new Set(before[name].map((r) => JSON.stringify(r))),
+      );
+    }
+  });
+
+  it('Google sign-in: No leaves it off, and the next sign-in asks nothing', async () => {
+    await seed(false);
+    expect((await answer(cookieOf(await google()), 'no')).status).toBe(200);
+    onlyOthers();
+    expect((await me(cookieOf(await google()))).body.data.accessReview).toBeNull();
+  });
+
+  it('Google sign-in on a confirmed account pauses and asks nothing', async () => {
+    await seed(true);
+    const before = structuredClone(db);
+    const cookie = cookieOf(await google());
+    expect((await me(cookie)).body.data.accessReview).toBeNull();
+    for (const name of GRANTS) expect(db[name], name).toEqual(before[name]);
+    expect((await signIn(oldPassword)).status).toBe(200);
+  });
+
+  it('a password sign-in that started before Google sign-in does not finish after it', async () => {
+    await seed(false);
+    const compare = vi.spyOn(bcrypt, 'compare').mockImplementationOnce(async () => {
+      await google();
+      return true;
+    });
+    const late = await signIn(oldPassword);
+    compare.mockRestore();
+    expect(late.status).toBe(401);
+  });
+
+  it('an access-code sign-in that started before a reset does not finish after it', async () => {
+    await seed(false);
+    db.dashboardAccess[0].role = 'researcher';
+    const withCode = () => request(app).post('/api/auth').send({ dashboardCode: oldCode });
+    expect((await withCode()).status).toBe(200);
+    const token = await requestReset();
+    const compare = vi.spyOn(bcrypt, 'compare').mockImplementationOnce(async () => {
+      await reset(token);
+      return true;
+    });
+    const late = await withCode();
+    compare.mockRestore();
+    expect(late.status).toBe(401);
+    expect(late.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('confirmation page, forgotten password: paused, then asked at the next sign-in', async () => {
+    await seed(false);
+    expect((await verify('reset')).body.data.outcome).toBe('reset_sent');
+    onlyOthers();
+    const link = String(vi.mocked(sendPasswordResetEmail).mock.calls.at(-1)?.[1]);
+    expect((await reset(/token=([a-f0-9]+)/.exec(link)![1])).status).toBe(200);
+    const cookie = cookieOf(await signIn(newPassword));
+    expect((await me(cookie)).body.data.accessReview).toMatchObject({ shareLinks: 1, aiKey: true });
+    expect((await answer(cookie, 'yes')).status).toBe(200);
+    expect(ids('teamMember')).toHaveLength(2);
+  });
+
+  it('confirmation page, "No, this was not me": switched off, record kept, nothing more to ask', async () => {
+    await seed(false);
+    expect((await verify('no')).body.data.outcome).toBe('secured');
+    onlyOthers();
+    expect(db.accessHold).toMatchObject([{ userId: 'u1', answer: 'no' }]);
+    expect((await me(cookieOf(await google()))).body.data.accessReview).toBeNull();
   });
 });
