@@ -12,12 +12,11 @@
  * tailwind.config.js so any component that doesn't opt in is unaffected.
  */
 
-/* Fraunces — self-hosted via @fontsource-variable/fraunces. Loads the full
- * variable font with all four axes (opsz, wght, soft, wonk) and unicode-range
- * subsetting (vietnamese / latin-ext / latin). font-family becomes "Fraunces
- * Variable". font-display: swap, font-weight 100-900. Metric overrides for
- * zero-CLS are pending — to be added during Phase 1 contrast pass. */
-@import '@fontsource-variable/fraunces/full.css';
+/* Fraunces — self-hosted via @fontsource-variable/fraunces. Loads the opsz
+ * variable subset (opsz + wght axes, unicode-range subsetting for vietnamese,
+ * latin-ext, latin). font-family becomes "Fraunces Variable", font-display: swap,
+ * font-weight 100-900. Avoids the unused soft/wonk axes from full.css. */
+@import '@fontsource-variable/fraunces/opsz.css';
 
 html.brand-v2 {
   /* Re-map the brand-* scale to ink-* via custom properties. Components
