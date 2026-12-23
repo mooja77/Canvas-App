@@ -16,7 +16,8 @@ describe('account email templates', () => {
 
     expect(html).not.toContain('width="600"');
     expect(html).toContain('max-width: 600px');
-    expect(html).toContain('background-color: #4f46e5; padding: 13px 28px;');
+    expect(html).toContain('background-color: #4f46e5; mso-padding-alt: 13px 28px;');
+    expect(html).toContain('display: inline-block; padding: 13px 28px;');
     expect(html).toContain('QualCanvas');
     expect(html).toContain('Confirm email');
     expect(html).toContain(`${VERIFY_LINK_LIFETIME_HOURS} hours`);
@@ -38,7 +39,8 @@ describe('account email templates', () => {
 
     expect(html).not.toContain('width="600"');
     expect(html).toContain('max-width: 600px');
-    expect(html).toContain('background-color: #4f46e5; padding: 13px 28px;');
+    expect(html).toContain('background-color: #4f46e5; mso-padding-alt: 13px 28px;');
+    expect(html).toContain('display: inline-block; padding: 13px 28px;');
     expect(html).toContain('Reset password');
     expect(html).toContain(`${RESET_LINK_LIFETIME_HOURS} hour`);
     expect(html).toContain('Forgot password');
@@ -56,7 +58,8 @@ describe('account email templates', () => {
 
     expect(html).not.toContain('width="600"');
     expect(html).toContain('max-width: 600px');
-    expect(html).toContain('background-color: #4f46e5; padding: 13px 28px;');
+    expect(html).toContain('background-color: #4f46e5; mso-padding-alt: 13px 28px;');
+    expect(html).toContain('display: inline-block; padding: 13px 28px;');
     expect(html).toContain(
       'You have been added to <strong>&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; Lab</strong>',
     );

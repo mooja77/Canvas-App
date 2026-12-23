@@ -175,8 +175,8 @@ function renderEmailShell(
               </p>
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 24px 0;">
                 <tr>
-                  <td align="center" bgcolor="#4f46e5" style="border-radius: 6px; background-color: #4f46e5; padding: 13px 28px;">
-                    <a href="${safeUrl}" target="_blank" style="display: inline-block; color: #ffffff; text-decoration: none; font-size: 15px; line-height: 20px; font-weight: 600;">${safeButtonLabel}</a>
+                  <td align="center" bgcolor="#4f46e5" style="border-radius: 6px; background-color: #4f46e5; mso-padding-alt: 13px 28px;">
+                    <a href="${safeUrl}" target="_blank" style="display: inline-block; padding: 13px 28px; color: #ffffff; text-decoration: none; font-size: 15px; line-height: 20px; font-weight: 600; border-radius: 6px;">${safeButtonLabel}</a>
                   </td>
                 </tr>
               </table>
