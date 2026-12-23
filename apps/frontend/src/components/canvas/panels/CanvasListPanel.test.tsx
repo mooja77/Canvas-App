@@ -195,3 +195,19 @@ describe('CanvasListPanel — restore surfaces the plan-limit reason', () => {
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('Failed to restore canvas'));
   });
 });
+
+describe('CanvasListPanel — search no-match state', () => {
+  it('shows Clear search when no canvases match and restores the list when pressed', () => {
+    canvasState.canvases = makeCanvases(2);
+    renderPanel();
+    const input = screen.getByPlaceholderText('Search canvases...') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'zzz' } });
+    expect(screen.getByText('No canvases match “zzz”.')).toBeInTheDocument();
+    const clearBtn = screen.getByRole('button', { name: 'Clear search' });
+    expect(clearBtn.className).toContain('min-h-[44px]');
+    fireEvent.click(clearBtn);
+    expect(input.value).toBe('');
+    expect(screen.getByText('Canvas 0')).toBeInTheDocument();
+    expect(screen.getByText('Canvas 1')).toBeInTheDocument();
+  });
+});
