@@ -10,6 +10,7 @@ vi.hoisted(() => {
 const { mockPrisma } = vi.hoisted(() => {
   const mockPrisma = {
     user: {
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
@@ -37,6 +38,7 @@ const { mockPrisma } = vi.hoisted(() => {
     trainingAttempt: { findMany: vi.fn().mockResolvedValue([]) },
     researchRepository: { findMany: vi.fn().mockResolvedValue([]) },
     canvasTemplate: { findMany: vi.fn().mockResolvedValue([]) },
+    accessHold: { findFirst: vi.fn().mockResolvedValue(null), findMany: vi.fn().mockResolvedValue([]) },
     emailPreference: {
       findUnique: vi.fn().mockResolvedValue(null),
       create: vi.fn().mockResolvedValue({}),
@@ -632,10 +634,12 @@ describe('User auth integration tests', () => {
       mockPrisma.user.findUnique.mockResolvedValue({
         id: 'user-1',
         email: 'test@example.com',
+        emailVerified: true,
         resetTokenHash: 'sha256hash', // matches our mocked sha256
         resetTokenExpiry: futureDate,
       });
       mockPrisma.user.update.mockResolvedValue({});
+      mockPrisma.$transaction.mockImplementationOnce(async (fn: (tx: unknown) => Promise<unknown>) => fn(mockPrisma));
       (sha256 as ReturnType<typeof vi.fn>).mockReturnValue('sha256hash');
 
       const res = await request(app).post('/api/auth/reset-password').send({
@@ -768,12 +772,20 @@ describe('User auth integration tests', () => {
       mockPrisma.user.findUnique.mockResolvedValue(preClaimed);
       mockPrisma.subscription.findUnique.mockResolvedValue(null);
       const tx = {
-        user: { update: vi.fn().mockResolvedValue({ ...preClaimed, emailVerified: true, passwordHash: '' }) },
+        user: {
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+          update: vi.fn().mockResolvedValue({ ...preClaimed, emailVerified: true, passwordHash: '' }),
+        },
         dashboardAccess: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
-        canvasCollaborator: { deleteMany: vi.fn().mockResolvedValue({ count: 2 }) },
-        canvasShare: { deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
-        teamMember: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
-        userAiConfig: { deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
+        canvasCollaborator: {
+          findMany: vi.fn().mockResolvedValue([]),
+          deleteMany: vi.fn().mockResolvedValue({ count: 2 }),
+        },
+        canvasShare: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
+        teamMember: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+        userAiConfig: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
+        integration: { findMany: vi.fn().mockResolvedValue([]), deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+        accessHold: { create: vi.fn() },
       };
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       mockPrisma.$transaction.mockImplementation(async (fn: any) => fn(tx));
@@ -803,7 +815,8 @@ describe('User auth integration tests', () => {
       });
       expect(tx.canvasCollaborator.deleteMany).toHaveBeenCalled();
       expect(tx.canvasShare.deleteMany).toHaveBeenCalled();
-      expect(tx.userAiConfig.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-pre' } });
+      expect(tx.userAiConfig.findMany).toHaveBeenCalledWith({ where: { userId: 'user-pre' } });
+      expect(tx.userAiConfig.deleteMany).toHaveBeenCalled();
       expect(logAudit).toHaveBeenCalledWith(expect.objectContaining({ action: 'auth.unverified_account_claimed' }));
     });
 

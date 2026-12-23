@@ -3,6 +3,8 @@ import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { authApi } from '../services/api';
 import toast from 'react-hot-toast';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useAuthStore } from '../stores/authStore';
+import AccessReview, { type AccessReviewDetails } from '../components/AccessReview';
 
 // Reset token + email arrive in URL fragment to keep them out of Referer
 // headers and server logs. Falls back to query params for backwards
@@ -27,6 +29,8 @@ export default function ResetPasswordPage() {
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [review, setReview] = useState<AccessReviewDetails | null>(null);
+  const setEmailAuth = useAuthStore((s) => s.setEmailAuth);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +44,15 @@ export default function ResetPasswordPage() {
     }
     setLoading(true);
     try {
-      await authApi.resetPassword(email, token, password);
+      const res = await authApi.resetPassword(email, token, password);
+      const data = res?.data?.data;
+      if (data?.accessReview && data.user) {
+        // Already signed in, with one question to answer before carrying on.
+        const { id, ...user } = data.user;
+        setEmailAuth({ ...user, userId: id });
+        setReview(data.accessReview);
+        return;
+      }
       setDone(true);
       toast.success('Password reset successfully!');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -71,6 +83,8 @@ export default function ResetPasswordPage() {
       </div>
     );
   }
+
+  if (review) return <AccessReview passwordSaved review={review} onDone={() => navigate('/canvas')} />;
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 px-4">

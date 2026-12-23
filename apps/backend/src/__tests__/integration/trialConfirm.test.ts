@@ -40,7 +40,7 @@ const { db, prismaFake, stripe } = vi.hoisted(() => {
       return { count: rows.length };
     }),
   };
-  const gone = { deleteMany: async () => ({ count: 0 }) };
+  const gone = { findMany: async () => [], deleteMany: async () => ({ count: 0 }) };
   const prismaFake: Row = {
     user,
     dashboardAccess: {
@@ -72,10 +72,11 @@ const { db, prismaFake, stripe } = vi.hoisted(() => {
     canvasTranscript: { count: async () => 0 },
     canvasQuestion: { count: async () => 0 },
     canvasShare: { count: async () => 0, create: async ({ data }: { data: Row }) => ({ id: 's1', ...data }), ...gone },
-    canvasCollaborator: { findMany: async () => [], ...gone },
-    teamMember: { findMany: async () => [], ...gone },
+    canvasCollaborator: gone,
+    teamMember: gone,
     userAiConfig: gone,
     integration: gone,
+    accessHold: { ...gone, findFirst: async () => null, create: async ({ data }: { data: Row }) => data },
     team: { create: async ({ data }: { data: Row }) => ({ id: 't1', ...data }) },
     reportSchedule: { create: async ({ data }: { data: Row }) => ({ id: 'r1', ...data }) },
   };
@@ -219,6 +220,19 @@ describe('one-time trial for people who signed up earlier and never confirmed', 
       getPayload: () => ({ email: EMAIL, name: 'Researcher', sub: 'g1', email_verified: true }),
     });
     expect((await request(app).post('/api/auth/google').send({ credential: 'x' })).status).toBe(200);
+    expect(db.user[0].emailVerified).toBe(true);
+    expect(trialDaysLeft()).toBeCloseTo(14, 2);
+  });
+
+  it('is given before a password reset marks the address confirmed', async () => {
+    await account({
+      resetTokenHash: createHash('sha256').update(linkToken).digest('hex'),
+      resetTokenExpiry: new Date(Date.now() + DAY),
+    });
+    const res = await request(app)
+      .post('/api/auth/reset-password')
+      .send({ email: EMAIL, token: linkToken, newPassword: randomBytes(12).toString('hex') });
+    expect(res.status).toBe(200);
     expect(db.user[0].emailVerified).toBe(true);
     expect(trialDaysLeft()).toBeCloseTo(14, 2);
   });

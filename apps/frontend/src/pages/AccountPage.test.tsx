@@ -46,6 +46,7 @@ vi.mock('../stores/authStore', () => ({
 
 // Mock APIs
 const mockGetMe = vi.fn();
+const mockAnswerAccessReview = vi.fn();
 const mockGetSchedules = vi.fn().mockResolvedValue({ data: { data: [] } });
 const mockGetSettings = vi.fn();
 const mockGetPreferences = vi.fn();
@@ -61,6 +62,7 @@ vi.mock('../services/api', () => ({
     updateProfile: vi.fn(),
     changePassword: vi.fn(),
     deleteAccount: vi.fn(),
+    answerAccessReview: (...args: unknown[]) => mockAnswerAccessReview(...args),
   },
   billingApi: {
     createPortal: vi.fn(),
@@ -268,6 +270,25 @@ describe('AccountPage', () => {
       ['Please confirm your email first.'],
       ['Please confirm your email first.'],
     ]);
+  });
+
+  it('asks who set the workspace up before showing the account, then loads it fresh', async () => {
+    const accessReview = {
+      people: [{ name: 'Sam Lee', email: 'sam@example.com' }],
+      shareLinks: 0,
+      aiKey: true,
+      connections: 0,
+    };
+    mockGetMe.mockResolvedValueOnce({ data: { data: { ...mockProfile, accessReview } } });
+    mockAnswerAccessReview.mockResolvedValue({});
+    render(<AccountPage />);
+    const yes = await screen.findByRole('button', { name: 'Yes, keep everything' });
+    expect(screen.getByText('1 person, 1 AI key')).toBeInTheDocument();
+    expect(screen.queryByText('Profile')).not.toBeInTheDocument();
+    fireEvent.click(yes);
+    expect(await screen.findByText('Profile')).toBeInTheDocument();
+    expect(mockAnswerAccessReview).toHaveBeenCalledWith('yes');
+    expect(mockGetMe).toHaveBeenCalledTimes(2);
   });
 
   it('renders user profile section', async () => {

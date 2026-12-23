@@ -6,6 +6,7 @@ import type { Request, Response, NextFunction } from 'express';
 const { mockPrisma } = vi.hoisted(() => {
   const mockPrisma = {
     user: {
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
@@ -22,6 +23,7 @@ const { mockPrisma } = vi.hoisted(() => {
     canvasTranscript: { count: vi.fn() },
     canvasQuestion: { count: vi.fn() },
     canvasShare: { count: vi.fn() },
+    accessHold: { findFirst: vi.fn().mockResolvedValue(null), findMany: vi.fn().mockResolvedValue([]) },
     emailPreference: {
       findUnique: vi.fn().mockResolvedValue(null),
       create: vi.fn().mockResolvedValue({}),

@@ -7,6 +7,7 @@ import AiAccountSection from '../components/ai/AiAccountSection';
 import { getFrontendPlanLimits } from '../config/planLimits';
 import { usePageMeta } from '../hooks/usePageMeta';
 import IntegrationSettingsPanel from '../components/canvas/panels/IntegrationSettingsPanel';
+import AccessReview, { type AccessReviewDetails } from '../components/AccessReview';
 import SeatsPanel from '../components/billing/SeatsPanel';
 import ConfirmDialog from '../components/canvas/ConfirmDialog';
 import toast from 'react-hot-toast';
@@ -38,6 +39,7 @@ interface UserProfile {
     legacyCanvasCount?: number;
   } | null;
   authType: string;
+  accessReview?: AccessReviewDetails | null;
 }
 
 export default function AccountPage() {
@@ -513,6 +515,10 @@ export default function AccountPage() {
           ? 'Pro'
           : 'Team';
   const isEmailAuth = profile.authType === 'email';
+
+  if (profile.accessReview) {
+    return <AccessReview review={profile.accessReview} onDone={() => setProfileAttempt((attempt) => attempt + 1)} />;
+  }
 
   return (
     <main className="min-h-screen bg-gray-50 dark:bg-gray-900">

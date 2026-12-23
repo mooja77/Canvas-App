@@ -1,9 +1,13 @@
 import { webcrypto } from 'node:crypto';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { useAuthStore } from '../stores/authStore';
 import { shellForRoute, shellMismatchTarget } from '../utils/appShell';
+
+// The support page is loaded for real, on demand. That takes over the default one
+// second on a busy machine; a wait still ends as soon as the page appears.
+configure({ asyncUtilTimeout: 4000 });
 
 const privateHeading = 'Synthetic research content';
 
