@@ -70,6 +70,7 @@ jobs:
           VITE_MOBILE_HDYHAU_PROMPT_44PX_ENABLED: ${{ vars.VITE_MOBILE_HDYHAU_PROMPT_44PX_ENABLED }}
           VITE_MOBILE_TRIAL_BANNER_44PX_ENABLED: ${{ vars.VITE_MOBILE_TRIAL_BANNER_44PX_ENABLED }}
           VITE_MOBILE_FEATURE_TOOLTIP_44PX_ENABLED: ${{ vars.VITE_MOBILE_FEATURE_TOOLTIP_44PX_ENABLED }}
+          VITE_QC_WALK_FIX_ENABLED: ${{ vars.VITE_QC_WALK_FIX_ENABLED }}
       - name: Publish to Cloudflare Pages
         run: |
           # wrangler auto-detects the git commit message and sends it to the

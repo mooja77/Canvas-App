@@ -6,6 +6,7 @@ import { authApi } from '../services/api';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../utils/analytics';
 import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
+import { isQcWalkFixEnabled, safeReturnPath } from '../utils/qcWalkFix';
 import toast from 'react-hot-toast';
 
 declare global {
@@ -66,6 +67,8 @@ export default function LoginPage() {
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [googleStatus, setGoogleStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
 
+  const walkFix = isQcWalkFixEnabled();
+  const returnTarget = walkFix ? safeReturnPath(searchParams.get('next')) : '/canvas';
   const { t } = useTranslation();
   const setAuth = useAuthStore((s) => s.setAuth);
   const setEmailAuth = useAuthStore((s) => s.setEmailAuth);
@@ -132,7 +135,7 @@ export default function LoginPage() {
             { duration: 10000 },
           );
         }
-        navigate('/canvas');
+        navigate(returnTarget);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
         toast.error(err.response?.data?.error || 'Google sign-in failed');
@@ -140,7 +143,7 @@ export default function LoginPage() {
         setLoading(false);
       }
     },
-    [setEmailAuth, navigate],
+    [setEmailAuth, navigate, returnTarget],
   );
 
   useEffect(() => {
@@ -235,7 +238,7 @@ export default function LoginPage() {
       });
       trackEvent('login', { method: 'email', app_name: 'QualCanvas' });
       toast.success(`Welcome back, ${user.name}!`);
-      navigate('/canvas');
+      navigate(returnTarget);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       toast.error(
@@ -268,7 +271,7 @@ export default function LoginPage() {
       });
       trackEvent('sign_up', { method: 'email', app_name: 'QualCanvas' });
       toast.success(`Welcome, ${user.name}!`);
-      navigate('/canvas');
+      navigate(returnTarget);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       toast.error(err.response?.data?.error || 'Registration failed');
@@ -288,7 +291,7 @@ export default function LoginPage() {
       // retain only the non-secret account identity needed by the UI.
       setAuth({ jwt, name: userName, role, dashboardAccessId });
       toast.success(`Welcome back, ${userName}!`);
-      navigate('/canvas');
+      navigate(returnTarget);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       toast.error(err.response?.data?.error || 'Invalid access code');
@@ -298,14 +301,32 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 px-4 relative overflow-hidden">
+    <main
+      className={
+        walkFix
+          ? 'min-h-screen flex items-start sm:items-center justify-center pt-3 pb-6 sm:py-0 bg-gradient-to-br from-brand-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 px-4 relative overflow-hidden'
+          : 'min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 px-4 relative overflow-hidden'
+      }
+    >
       {/* Decorative background circles */}
       <div className="absolute top-0 left-0 w-96 h-96 bg-brand-200/20 dark:bg-brand-900/10 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-200/20 dark:bg-blue-900/10 rounded-full translate-x-1/2 translate-y-1/2 blur-3xl" />
       <div className="w-full max-w-md relative z-10">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-brand-500 to-brand-700 rounded-2xl mb-4 shadow-lg shadow-brand-500/20">
-            <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+        <div className={walkFix ? 'text-center mb-3 sm:mb-8' : 'text-center mb-8'}>
+          <div
+            className={
+              walkFix
+                ? 'inline-flex items-center justify-center w-10 h-10 mb-1.5 sm:w-16 sm:h-16 sm:mb-4 bg-gradient-to-br from-brand-500 to-brand-700 rounded-xl sm:rounded-2xl shadow-lg shadow-brand-500/20'
+                : 'inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-brand-500 to-brand-700 rounded-2xl mb-4 shadow-lg shadow-brand-500/20'
+            }
+          >
+            <svg
+              className={walkFix ? 'w-5 h-5 sm:w-8 sm:h-8 text-white' : 'w-8 h-8 text-white'}
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+              stroke="currentColor"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -313,10 +334,24 @@ export default function LoginPage() {
               />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1
+            className={
+              walkFix
+                ? 'text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white'
+                : 'text-3xl font-bold text-gray-900 dark:text-white'
+            }
+          >
             {mode === 'register' ? 'Create your account' : 'Sign in'}
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">QualCanvas: visual workspace for qualitative research</p>
+          <p
+            className={
+              walkFix
+                ? 'text-xs sm:text-base text-gray-500 dark:text-gray-400 mt-0.5 sm:mt-1'
+                : 'text-gray-500 dark:text-gray-400 mt-1'
+            }
+          >
+            QualCanvas: visual workspace for qualitative research
+          </p>
         </div>
 
         {searchParams.get('expired') === 'true' && (
@@ -325,9 +360,19 @@ export default function LoginPage() {
           </div>
         )}
 
-        <div className="modal-enter bg-white/95 dark:bg-gray-800/95 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none backdrop-blur-sm p-8 ring-1 ring-gray-200/50 dark:ring-gray-700/50">
+        <div
+          className={
+            walkFix
+              ? 'modal-enter bg-white/95 dark:bg-gray-800/95 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none backdrop-blur-sm p-4 sm:p-8 ring-1 ring-gray-200/50 dark:ring-gray-700/50'
+              : 'modal-enter bg-white/95 dark:bg-gray-800/95 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none backdrop-blur-sm p-8 ring-1 ring-gray-200/50 dark:ring-gray-700/50'
+          }
+        >
           <div
-            className="flex mb-6 bg-gray-100 dark:bg-gray-700 rounded-lg p-1"
+            className={
+              walkFix
+                ? 'flex mb-3 sm:mb-6 bg-gray-100 dark:bg-gray-700 rounded-lg p-1'
+                : 'flex mb-6 bg-gray-100 dark:bg-gray-700 rounded-lg p-1'
+            }
             role="tablist"
             aria-label="Authentication mode"
           >
@@ -369,7 +414,7 @@ export default function LoginPage() {
 
           {/* Google Sign-In */}
           {googleClientId && (
-            <div className="mb-6">
+            <div className={walkFix ? 'mb-3 sm:mb-6' : 'mb-6'}>
               <div
                 ref={googleButtonRef}
                 className={
@@ -385,7 +430,7 @@ export default function LoginPage() {
                     : 'Google sign-in is unavailable. Use email below, or reload this page to try Google again.'}
                 </p>
               )}
-              <div className="relative mt-5">
+              <div className={walkFix ? 'relative mt-3 sm:mt-5' : 'relative mt-5'}>
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-gray-300 dark:border-gray-600" />
                 </div>

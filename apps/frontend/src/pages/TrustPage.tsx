@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../utils/analytics';
+import { isQcWalkFixEnabled } from '../utils/qcWalkFix';
 
 /**
  * Sprint E — public Trust page. Mirrors the spec's 8 sections so
@@ -13,10 +14,11 @@ import { trackEvent } from '../utils/analytics';
  * is shippable as-is for self-service buyers.
  */
 export function isTrustPlainUxEnabled(): boolean {
-  return import.meta.env.VITE_TRUST_PLAIN_UX === 'true';
+  return import.meta.env.VITE_TRUST_PLAIN_UX === 'true' || isQcWalkFixEnabled();
 }
 
 export default function TrustPage() {
+  const walkFix = isQcWalkFixEnabled();
   const plainUx = isTrustPlainUxEnabled();
 
   usePageMeta(
@@ -34,17 +36,47 @@ export default function TrustPage() {
     <div className="min-h-screen bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200">
       <header className="border-b border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-gray-900/95 backdrop-blur">
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link to="/" className="text-sm font-medium text-brand-600 hover:underline">
+          <Link
+            to="/"
+            className={
+              walkFix
+                ? 'inline-flex min-h-[44px] items-center text-sm font-medium text-brand-600 hover:underline'
+                : 'text-sm font-medium text-brand-600 hover:underline'
+            }
+          >
             ← QualCanvas
           </Link>
-          <nav className="text-xs text-gray-500 space-x-4">
-            <Link to="/privacy" className="underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300">
+          <nav
+            className={walkFix ? 'flex items-center gap-1 text-xs text-gray-500' : 'text-xs text-gray-500 space-x-4'}
+          >
+            <Link
+              to="/privacy"
+              className={
+                walkFix
+                  ? 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+                  : 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+              }
+            >
               Privacy
             </Link>
-            <Link to="/cookies" className="underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300">
+            <Link
+              to="/cookies"
+              className={
+                walkFix
+                  ? 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+                  : 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+              }
+            >
               Cookies
             </Link>
-            <Link to="/terms" className="underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300">
+            <Link
+              to="/terms"
+              className={
+                walkFix
+                  ? 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1.5 underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+                  : 'underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-300'
+              }
+            >
               Terms
             </Link>
           </nav>
