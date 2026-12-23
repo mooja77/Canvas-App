@@ -110,7 +110,7 @@ export default function CoursePage() {
                     : 'rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-white hover:border-slate-400'
                 }
               >
-                Browse all 18 videos
+                Browse all 17 videos
               </Link>
               <Link
                 to="/login?mode=register"
