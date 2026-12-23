@@ -236,4 +236,15 @@ describe('generateReport never carries participant text', () => {
     expect(html).toContain('>9<'); // total codings
     expect(html).toMatch(/href="[^"]*\/canvas\/c-own"/);
   });
+
+  it('formats the subject date using en-GB UTC so late-night runs do not drift', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-11-12T23:30:00Z'));
+      const { subject } = await generateReport('u1', null, 7);
+      expect(subject).toBe('QualCanvas Weekly Report, 12 Nov 2026');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

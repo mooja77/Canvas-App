@@ -61,7 +61,7 @@ export async function generateReport(
   const recentCountByCanvas = new Map(recentCountRows.map((row) => [row.canvasId, row._count._all]));
 
   const periodLabel = periodDays === 1 ? 'Daily' : periodDays === 7 ? 'Weekly' : 'Monthly';
-  const subject = `QualCanvas ${periodLabel} Report, ${new Date().toLocaleDateString()}`;
+  const subject = `QualCanvas ${periodLabel} Report, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
 
   const canvasSections = canvases
     .map(
