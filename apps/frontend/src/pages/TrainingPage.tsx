@@ -51,8 +51,7 @@ const audienceRoutes = [
 export function TrainingPage() {
   const walkFix = isQcWalkFixEnabled();
   const mobileFirstRun = isMobileFirstRunEnabled();
-  const mobileTouchTargets =
-    import.meta.env.VITE_MOBILE_TRAINING_44PX_ENABLED === 'true' || walkFix || mobileFirstRun;
+  const mobileTouchTargets = import.meta.env.VITE_MOBILE_TRAINING_44PX_ENABLED === 'true' || walkFix || mobileFirstRun;
   const [query, setQuery] = useState('');
   const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({});
   const toggleCategory = (category: string) => {

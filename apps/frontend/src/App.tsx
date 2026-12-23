@@ -103,8 +103,7 @@ function ShellGuard({ children }: { children: ReactNode }) {
   const { pathname, search, hash } = useLocation();
   const mismatch = shellForRoute(pathname) !== currentShell();
   const mobileFirstRun = isMobileFirstRunEnabled();
-  const signedOutWorkspaceRedirect =
-    mobileFirstRun && mismatch && !authenticated && isProtectedWorkspacePath(pathname);
+  const signedOutWorkspaceRedirect = mobileFirstRun && mismatch && !authenticated && isProtectedWorkspacePath(pathname);
   const loginHref = signedOutWorkspaceRedirect ? loginUrlWithNext(pathname, search, hash) : '';
   // Setting URL components explicitly keeps even a path beginning with // on
   // this origin.

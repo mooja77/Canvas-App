@@ -6,7 +6,5 @@ export function isMobileFirstRunEnabled(): boolean {
 
 export function isProtectedWorkspacePath(pathname: string): boolean {
   const normalized = pathname.replace(/\/+$/, '') || '/';
-  return PROTECTED_WORKSPACE_PREFIXES.some(
-    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`),
-  );
+  return PROTECTED_WORKSPACE_PREFIXES.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`));
 }
