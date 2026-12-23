@@ -98,4 +98,16 @@ describe('Mobile touch targets and plain 404 wording', () => {
     expect(screen.getByRole('button', { name: 'Start free' }).className).toContain('min-h-[44px]');
     expect(container.querySelector('.pt-8.sm\\:pt-16')).not.toBeNull();
   });
+
+  it('keeps the mobile cookie bar single-row at 44px and skips auto-open on auth routes', () => {
+    const cookieCss = readFileSync(resolve(__dirname, '../../public/cookie-consent.css'), 'utf8');
+    expect(cookieCss).toContain('flex-direction: row;');
+    expect(cookieCss).toContain('min-height: 44px;');
+    expect(cookieCss).toContain('flex: 1 1 0;');
+
+    const appBanner = readFileSync(resolve(__dirname, '../../public/cookie-consent-app.js'), 'utf8');
+    expect(appBanner).toContain('isAuthRoute');
+    expect(appBanner).toContain('login|register|forgot-password|reset-password|verify-email');
+    expect(appBanner).toContain('!isAuthRoute');
+  });
 });

@@ -229,21 +229,21 @@ export default function PricingPage() {
 
   return (
     <PageShell>
-      <div className={`max-w-6xl mx-auto px-4 sm:px-6 ${qcWalkEase ? 'pt-8 sm:pt-16' : 'pt-16'} pb-12`}>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-16 pb-12">
         {/* ─── Hero ─── */}
-        <div className={`max-w-3xl ${qcWalkEase ? 'mb-6 sm:mb-12' : 'mb-12'}`}>
-          <HairlineRule className="mb-6" />
-          <Eyebrow className="mb-3">Pricing</Eyebrow>
-          <DisplayHeading as="h1" size="lg" className="mb-5">
+        <div className="max-w-3xl mb-4 sm:mb-12">
+          <HairlineRule className="mb-3 sm:mb-6" />
+          <Eyebrow className="mb-2 sm:mb-3">Pricing</Eyebrow>
+          <DisplayHeading as="h1" size="lg" className="mb-3 sm:mb-5">
             QualCanvas plans and prices.
           </DisplayHeading>
-          <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
+          <p className="text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-snug sm:leading-relaxed">
             Start free. Upgrade when your dissertation does. Prices are in US dollars.
           </p>
         </div>
 
         {/* Billing toggle */}
-        <div className={`flex items-center gap-3 ${qcWalkEase ? 'mb-6 sm:mb-10' : 'mb-10'}`}>
+        <div className="flex items-center gap-3 mb-4 sm:mb-10">
           <div className="inline-flex items-center bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
             <button
               type="button"
