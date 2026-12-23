@@ -218,7 +218,7 @@ export default function SiteFooter() {
         </div>
         <div className="flex items-center gap-3">
           <a href="/subscribe" className={newsletterLinkClass}>
-            Get the methodology field guide by email — one chapter a month
+            Get the methodology field guide by email, one chapter a month
           </a>
           <ThemeToggle />
         </div>

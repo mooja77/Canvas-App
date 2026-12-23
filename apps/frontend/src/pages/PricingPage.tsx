@@ -310,7 +310,7 @@ export default function PricingPage() {
             name="Student"
             price={tierPrice('student', period).price}
             pricePeriod={tierPrice('student', period).pricePeriod}
-            audience="Verified academic email — for students"
+            audience="Verified academic email, for students"
             features={['5 canvases', 'AI auto-code', 'All 13 analysis tools', 'Ethics + cases']}
             isCurrent={isCurrentPlan('student')}
             footnote="Requires a verified academic email."

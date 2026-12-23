@@ -50,7 +50,7 @@ export default function AccountPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { authenticated, logout, authType: _authType, setEmailAuth, setName } = useAuthStore();
-  usePageMeta('Account — QualCanvas', 'Manage your QualCanvas account, profile, plan, and billing.');
+  usePageMeta('Account | QualCanvas', 'Manage your QualCanvas account, profile, plan, and billing.');
 
   // Edit profile state
   const [editName, setEditName] = useState('');
@@ -247,7 +247,7 @@ export default function AccountPage() {
     try {
       const res = await authApi.updateProfile(data);
       if (emailChanging) {
-        toast.success('Email updated — please log in again to verify it.');
+        toast.success('Email updated. Please log in again to verify it.');
         // preserveLocalData: changing your own email address is not a change of
         // person. A bare logout() here wiped the same local-only research data
         // the link-account path used to destroy.

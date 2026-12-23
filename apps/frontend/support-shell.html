@@ -53,6 +53,9 @@
         script.src = 'https://jms-admin-portal.mooja77.workers.dev/api/chat/widget.js';
         script.dataset.app = 'qualcanvas';
         script.referrerPolicy = 'no-referrer';
+        script.addEventListener('error', () => {
+          script.remove();
+        });
         document.body.appendChild(script);
       }
     </script>

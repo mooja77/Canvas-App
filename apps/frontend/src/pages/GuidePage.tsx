@@ -182,7 +182,7 @@ const SECTIONS: GuideSection[] = [
           alt="Toolbar with dropdown menus"
           caption="The toolbar with AI, Tools, and Export dropdown menus"
         />
-        <ProTip>Press Ctrl+K anytime to open the Command Palette — search for any action instantly.</ProTip>
+        <ProTip>Press Ctrl+K anytime to open the Command Palette and search for any action instantly.</ProTip>
       </>
     ),
   },
@@ -209,7 +209,7 @@ const SECTIONS: GuideSection[] = [
           alt="Adding a transcript"
           caption="Click the Transcript button to add interview data to your canvas"
         />
-        <ProTip>Import multiple interviews from a single CSV file — use columns for title and content.</ProTip>
+        <ProTip>Import multiple interviews from a single CSV file using columns for title and content.</ProTip>
       </>
     ),
   },
@@ -220,14 +220,14 @@ const SECTIONS: GuideSection[] = [
     content: (
       <>
         <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-          Codes are the labels you use to tag themes in your data. Think of them as colored highlighters — each code
+          Codes are the labels you use to tag themes in your data. Think of them as colored highlighters: each code
           marks a concept you want to track across interviews.
         </p>
         <Steps
           steps={[
             'Click the "Code" button in the toolbar.',
             'Type your code name (e.g., "Trust Issues", "Barriers to Care").',
-            'Press Enter — a new code node appears on the canvas with a unique color.',
+            'Press Enter. A new code node appears on the canvas with a unique color.',
             'Create as many codes as you need. Pro plan users get unlimited codes.',
           ]}
         />
@@ -253,14 +253,14 @@ const SECTIONS: GuideSection[] = [
     content: (
       <>
         <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-          Coding is the core activity — you select text in a transcript and assign it to a code. Lines automatically
+          Coding is the core activity: you select text in a transcript and assign it to a code. Lines automatically
           connect transcripts to codes, creating a visual network of your analysis.
         </p>
         <Steps
           steps={[
             'Click on a transcript node to open it.',
             'Select (highlight) a passage of text that represents a theme.',
-            'A popup appears — choose the code to assign.',
+            'A popup appears. Choose the code to assign.',
             'A colored edge connects the transcript to the code, showing the relationship.',
             'Repeat across all your transcripts to build a rich coding network.',
           ]}
@@ -268,7 +268,7 @@ const SECTIONS: GuideSection[] = [
         <Screenshot
           src="/guide/07-transcript-node.png"
           alt="Transcript node with text visible"
-          caption="A transcript node on the canvas — select text to start coding"
+          caption="A transcript node on the canvas. Select text to start coding"
         />
         <ProTip>
           A frequently used code is not automatically an important finding. Read its passages in context and keep a memo
@@ -409,11 +409,11 @@ const SECTIONS: GuideSection[] = [
             'Go to Account Settings and add your API key (OpenAI, Anthropic, or Google).',
             'Click the "AI" dropdown in the toolbar.',
             'Choose the AI tool you want to use.',
-            'Follow the prompts — AI suggestions are always reviewed by you before applying.',
+            'Follow the prompts. AI suggestions are always reviewed by you before applying.',
           ]}
         />
         <ProTip>
-          Try AI Chat with "What are the main themes across all interviews?" — it searches all your transcripts and
+          Try AI Chat with "What are the main themes across all interviews?" It searches all your transcripts and
           synthesizes an answer.
         </ProTip>
       </>
@@ -438,7 +438,7 @@ const SECTIONS: GuideSection[] = [
           ]}
         />
         <ProTip>
-          Cases are powerful for multi-site studies — compare coding patterns between different research sites or
+          Cases are powerful for multi-site studies: compare coding patterns between different research sites or
           participant groups.
         </ProTip>
       </>
@@ -464,7 +464,7 @@ const SECTIONS: GuideSection[] = [
           ]}
         />
         <ProTip>
-          Set up ethics compliance before adding data — it's easier to track consent from the start than to
+          Set up ethics compliance before adding data. It's easier to track consent from the start than to
           retroactively add it.
         </ProTip>
       </>
@@ -507,7 +507,7 @@ const SECTIONS: GuideSection[] = [
           </li>
         </ul>
         <ProTip>
-          QDPX is the open standard for qualitative data exchange — use it to move projects between QualCanvas, NVivo,
+          QDPX is the open standard for qualitative data exchange. Use it to move projects between QualCanvas, NVivo,
           and ATLAS.ti.
         </ProTip>
       </>
@@ -592,34 +592,34 @@ const SECTIONS: GuideSection[] = [
         <Screenshot
           src="/guide/23-command-palette.png"
           alt="Command palette"
-          caption="Press Ctrl+K to open the Command Palette — search any action, code, or transcript"
+          caption="Press Ctrl+K to open the Command Palette and search any action, code, or transcript"
         />
         <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mt-6 mb-2">Essential Shortcuts</h3>
         <ul className="space-y-1 text-sm text-gray-600 dark:text-gray-300 font-mono">
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+K</kbd> — Command Palette
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+K</kbd>: Command Palette
             (search any action)
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+Z</kbd> — Undo
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+Z</kbd>: Undo
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+Shift+Z</kbd> — Redo
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Ctrl+Shift+Z</kbd>: Redo
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">F</kbd> — Fit view (show all
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">F</kbd>: Fit view (show all
             nodes)
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">?</kbd> — Show all keyboard
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">?</kbd>: Show all keyboard
             shortcuts
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Delete</kbd> — Delete selected
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Delete</kbd>: Delete selected
             nodes
           </li>
           <li>
-            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Alt+Drag</kbd> — Duplicate a
+            <kbd className="bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded text-xs">Alt+Drag</kbd>: Duplicate a
             node
           </li>
         </ul>
@@ -694,7 +694,7 @@ const SECTIONS: GuideSection[] = [
         <Screenshot
           src="/guide/25-dark-mode.png"
           alt="Dark mode canvas"
-          caption="Full dark mode support — toggle via the moon/sun icon in the header"
+          caption="Full dark mode support. Toggle via the moon/sun icon in the header"
         />
         <Screenshot
           src="/guide/24-mobile-canvas.png"
@@ -736,7 +736,7 @@ export default function GuidePage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const contentsButton = useRef<HTMLButtonElement>(null);
   usePageMeta(
-    'Guide — QualCanvas',
+    'Guide | QualCanvas',
     'Complete guide to QualCanvas: transcripts, coding, analysis tools, AI features, collaboration, and more.',
   );
 

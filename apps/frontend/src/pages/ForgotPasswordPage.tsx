@@ -8,7 +8,7 @@ import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
 export default function ForgotPasswordPage() {
   const qcWalkEase = isQcWalkEaseEnabled();
   usePageMeta(
-    'Forgot Password — QualCanvas',
+    'Forgot Password | QualCanvas',
     'Reset your QualCanvas password. Enter your email to receive a password reset link.',
   );
   const [email, setEmail] = useState('');
@@ -33,6 +33,12 @@ export default function ForgotPasswordPage() {
     <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800 px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
+          <Link
+            to="/"
+            className="mb-3 inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400"
+          >
+            QualCanvas
+          </Link>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Reset your password</h1>
           <p className="text-gray-500 dark:text-gray-400 mt-1">
             {sent ? 'Check your email for a reset link.' : "Enter your email and we'll send you a reset link."}

@@ -143,11 +143,19 @@ function ShellGuard({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <main className="mx-auto max-w-md p-6">
-      <p role="status">Opening this page safely. If it doesn't open, reload it.</p>
-      <button type="button" onClick={() => window.location.reload()} className="text-brand-700 underline">
-        Reload this page
-      </button>
+    <main className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
+      <div className="max-w-md text-center space-y-4">
+        <p role="status" className="text-base font-medium">
+          Opening this page safely. If it doesn&apos;t open, reload it.
+        </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+        >
+          Reload this page
+        </button>
+      </div>
     </main>
   );
 }

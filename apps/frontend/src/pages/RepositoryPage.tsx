@@ -49,7 +49,7 @@ export default function RepositoryPage() {
   const plainUx = isRepositoryPlainUxEnabled();
   const w = repositoryWords(plainUx);
   usePageMeta(
-    plainUx ? 'Research Library — QualCanvas' : 'Repository — QualCanvas',
+    plainUx ? 'Research Library | QualCanvas' : 'Repository | QualCanvas',
     `Manage your QualCanvas research ${w.many} and insights.`,
   );
   const [repositories, setRepositories] = useState<Repository[]>([]);

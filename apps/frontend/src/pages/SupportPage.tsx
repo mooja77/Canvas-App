@@ -25,7 +25,7 @@ export default function SupportPage() {
   }, [walkFix]);
 
   usePageMeta(
-    walkFix ? 'Help | QualCanvas' : 'Help — QualCanvas',
+    'Help | QualCanvas',
     walkFix
       ? 'Get help with QualCanvas by email or through the user guide.'
       : qcWalkEase

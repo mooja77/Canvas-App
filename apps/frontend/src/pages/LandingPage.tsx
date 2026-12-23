@@ -19,7 +19,7 @@ const InteractiveDemo = lazy(() => import('../components/marketing/InteractiveDe
 export default function LandingPage() {
   const navigate = useNavigate();
   usePageMeta(
-    'QualCanvas — Qualitative coding software on a visual canvas',
+    'QualCanvas | Qualitative coding software on a visual canvas',
     'Code interview transcripts, group codes into themes and write memos in your browser. For students, academics and teams. Free plan; paid plans from $5 a month.',
   );
 

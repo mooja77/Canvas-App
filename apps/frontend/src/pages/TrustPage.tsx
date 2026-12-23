@@ -22,7 +22,7 @@ export default function TrustPage() {
   const plainUx = isTrustPlainUxEnabled();
 
   usePageMeta(
-    plainUx ? 'Security and data safety | QualCanvas' : 'Trust & Security — QualCanvas',
+    plainUx ? 'Security and data safety | QualCanvas' : 'Trust & Security | QualCanvas',
     plainUx
       ? 'Plain guide to where QualCanvas stores your research files, how they are protected, and who helps run the service.'
       : 'How QualCanvas handles your research data: hosting, encryption, sub-processors, audit logging, and compliance roadmap.',
@@ -88,7 +88,7 @@ export default function TrustPage() {
         <p className="text-gray-500 dark:text-gray-400">
           {plainUx
             ? 'QualCanvas stores interview transcripts, field notes, and coding work. Here is where that data lives, how we protect it, which outside services help run the app, and how to export or delete your work.'
-            : "QualCanvas is built for qualitative researchers handling interview transcripts, fieldnotes, and other potentially-sensitive primary data. This page documents how we handle that data — what we host where, who we share it with, what we log, and what we're building toward."}
+            : "QualCanvas is built for qualitative researchers handling interview transcripts, fieldnotes, and other potentially-sensitive primary data. This page documents how we handle that data: what we host where, who we share it with, what we log, and what we're building toward."}
         </p>
 
         {plainUx && (
@@ -186,7 +186,7 @@ export default function TrustPage() {
           <li>
             {plainUx
               ? 'Google sign-in (we only read your sign-in identity)'
-              : 'Google OAuth 2.0 (no data sharing — identity only)'}
+              : 'Google OAuth 2.0 (identity only, no data sharing)'}
           </li>
           <li>Legacy access-code sign-in for grandfathered users</li>
           <li>Session JWTs stored in httpOnly+SameSite cookies, rotated on password change</li>
@@ -288,7 +288,7 @@ const SUB_PROCESSORS = [
   { vendor: 'Cloudflare', purpose: 'CDN, edge, DNS, R2 storage', location: 'Global edge', dpa: 'Provider terms / DPA' },
   { vendor: 'Stripe', purpose: 'Payment processing', location: 'US', dpa: 'Provider privacy and data terms' },
   { vendor: 'Resend', purpose: 'Transactional email', location: 'US', dpa: 'Provider terms / DPA' },
-  { vendor: 'Google', purpose: 'OAuth identity', location: 'Global', dpa: 'OAuth only — no data sharing' },
+  { vendor: 'Google', purpose: 'OAuth identity', location: 'Global', dpa: 'OAuth only, no data sharing' },
   {
     vendor: 'OpenAI / Anthropic / Google AI',
     purpose: 'Large language model inference',

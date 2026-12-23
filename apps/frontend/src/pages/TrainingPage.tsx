@@ -63,7 +63,7 @@ export function TrainingPage() {
   usePageMeta(
     walkFix
       ? 'QualCanvas Training Center | Short Qualitative Research Tutorials'
-      : 'QualCanvas Training Centre — Short Qualitative Research Tutorials',
+      : 'QualCanvas Training Centre | Short Qualitative Research Tutorials',
     'Learn QualCanvas with focused videos for first projects, transcripts, survey data, cases, analysis, repositories, collaboration, privacy, export and applied research.',
   );
 
@@ -169,7 +169,7 @@ export function TrainingPage() {
               </span>
               <h3 className="mt-2 font-semibold text-gray-950 dark:text-white">{video.shortTitle}</h3>
               <a
-                className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
                 href={`#video-${video.id}`}
                 onClick={() =>
                   trackEvent('training_cta_clicked', {
@@ -204,7 +204,7 @@ export function TrainingPage() {
                 <p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">{route.description}</p>
                 <a
                   href={`#video-${route.videoId}`}
-                  className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                  className="mt-2 inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
                   onClick={() =>
                     trackEvent('training_cta_clicked', {
                       action: 'open_audience_route',
@@ -365,7 +365,7 @@ export function TrainingPage() {
               <h3 className="font-semibold text-gray-950 dark:text-white">Move a project</h3>
               <p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
                 Use the authenticated in-app QDPX, CSV or transcript import. Email only file formats, field names and a
-                small synthetic example—never participant data, raw transcripts or identifiable research material.
+                small synthetic example, never participant data, raw transcripts or identifiable research material.
               </p>
               <a
                 className="mt-4 inline-block text-sm font-semibold text-brand-700 underline dark:text-brand-300"
