@@ -72,6 +72,7 @@ describe('Mobile first-run layout and signed-out workspace redirects', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllEnvs();
+    window.location.hash = '';
   });
 
   it('keeps VITE_MOBILE_FIRST_RUN_ENABLED off by default and classifies workspace routes', () => {
@@ -128,6 +129,22 @@ describe('Mobile first-run layout and signed-out workspace redirects', () => {
     const searchInput = screen.getByLabelText(/Search videos and outcomes/i);
     fireEvent.change(searchInput, { target: { value: 'QDPX' } });
     expect(screen.queryAllByRole('button', { expanded: false })).toHaveLength(0);
+  });
+
+  it('opens collapsed training groups when pressing a lesson link or loading a lesson hash', () => {
+    vi.stubEnv('VITE_MOBILE_FIRST_RUN_ENABLED', 'true');
+    const { container, unmount } = render(<TrainingPage />);
+    expect(document.getElementById('video-03')).toBeNull();
+
+    const lesson03Link = container.querySelector('a[href="#video-03"]');
+    expect(lesson03Link).not.toBeNull();
+    fireEvent.click(lesson03Link!);
+    expect(document.getElementById('video-03')).not.toBeNull();
+    unmount();
+
+    window.location.hash = '#video-14';
+    render(<TrainingPage />);
+    expect(document.getElementById('video-14')).not.toBeNull();
   });
 
   it('wires VITE_MOBILE_FIRST_RUN_ENABLED in App.tsx, Dockerfile, and deploy-frontend.yml', () => {

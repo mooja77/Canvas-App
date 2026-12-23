@@ -58,6 +58,29 @@ export function TrainingPage() {
   const toggleCategory = (category: string) => {
     setOpenCategories((prev) => ({ ...prev, [category]: !prev[category] }));
   };
+  useEffect(() => {
+    if (!mobileFirstRun) return;
+    const openLinkedLesson = (hash: string) => {
+      const video = trainingVideos.find((v) => hash === `#video-${v.id}`);
+      if (!video) return;
+      setQuery('');
+      setOpenCategories((prev) => ({ ...prev, [video.category]: true }));
+      window.requestAnimationFrame(() => document.getElementById(`video-${video.id}`)?.scrollIntoView());
+    };
+    const onHash = () => openLinkedLesson(window.location.hash);
+    // Also covers pressing the same link again after closing the group.
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.('a[href^="#video-"]');
+      if (link) openLinkedLesson(link.getAttribute('href') ?? '');
+    };
+    onHash();
+    window.addEventListener('hashchange', onHash);
+    document.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      document.removeEventListener('click', onClick);
+    };
+  }, [mobileFirstRun]);
   const filteredVideos = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return trainingVideos;
