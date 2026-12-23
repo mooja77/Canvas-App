@@ -330,7 +330,7 @@ export default function PricingPage() {
               name="Solo"
               price={tierPrice('solo', period).price}
               pricePeriod={tierPrice('solo', period).pricePeriod}
-              audience="Code your whole project, not just a sample"
+              audience="Code your whole project on one plan"
               features={[
                 '5 canvases',
                 'Unlimited transcripts & codes',

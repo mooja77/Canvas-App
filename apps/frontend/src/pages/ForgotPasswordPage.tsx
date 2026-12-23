@@ -21,7 +21,7 @@ export default function ForgotPasswordPage() {
       await authApi.forgotPassword(email.trim());
       setSent(true);
     } catch {
-      toast.error('Something went wrong. Please try again.');
+      toast.error('Could not send the reset link. Check your email address and try again.');
     } finally {
       setLoading(false);
     }

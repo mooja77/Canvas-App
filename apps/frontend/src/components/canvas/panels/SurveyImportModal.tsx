@@ -74,6 +74,8 @@ function parseCSV(content: string): ParsedCSV {
   };
 }
 
+const easierStudyTools = import.meta.env.VITE_EASE_QUALCANVAS_STUDY_TOOLS === 'true';
+
 export default function SurveyImportModal({ isOpen, onClose, onImport }: SurveyImportModalProps) {
   // Keep Tab inside the dialog and give focus back to the trigger on close.
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -224,7 +226,7 @@ export default function SurveyImportModal({ isOpen, onClose, onImport }: SurveyI
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
           <h2 id="survey-import-title" className="text-lg font-semibold text-gray-800 dark:text-gray-200">
-            Import Survey Data (CSV)
+            {easierStudyTools ? 'Import survey responses' : 'Import Survey Data (CSV)'}
           </h2>
           <button
             onClick={onClose}
@@ -243,9 +245,15 @@ export default function SurveyImportModal({ isOpen, onClose, onImport }: SurveyI
               htmlFor="survey-csv-file"
               className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
             >
-              Upload CSV File
+              {easierStudyTools ? 'Choose a CSV file' : 'Upload CSV File'}
             </label>
+            {easierStudyTools && (
+              <p className="mb-2 text-sm text-gray-600 dark:text-gray-300" id="survey-csv-help">
+                Save your spreadsheet as a CSV with column names on the first row and one response on each row below.
+              </p>
+            )}
             <input
+              aria-describedby={easierStudyTools ? 'survey-csv-help' : undefined}
               id="survey-csv-file"
               type="file"
               accept=".csv,text/csv"
@@ -259,19 +267,22 @@ export default function SurveyImportModal({ isOpen, onClose, onImport }: SurveyI
           {parsed && parsed.headers.length > 0 && (
             <div className="space-y-3">
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                Found {parsed.rows.length} rows with {parsed.headers.length} columns. Map the columns below:
+                {easierStudyTools
+                  ? 'Choose the column that names each response and the column with the answer you want to code.'
+                  : `Found ${parsed.rows.length} rows with ${parsed.headers.length} columns. Map the columns below:`}
               </p>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className={easierStudyTools ? 'grid gap-3 sm:grid-cols-2' : 'grid grid-cols-2 gap-3'}>
                 <div>
                   <label
                     htmlFor="survey-title-column"
                     className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
                   >
-                    Title Column *
+                    {easierStudyTools ? 'Response name or ID' : 'Title Column *'}
                   </label>
                   <select
                     id="survey-title-column"
+                    style={easierStudyTools ? { minHeight: 44, fontSize: 16 } : undefined}
                     value={titleColumn}
                     onChange={(e) => setTitleColumn(e.target.value)}
                     disabled={importing || savedCount > 0}
@@ -291,10 +302,11 @@ export default function SurveyImportModal({ isOpen, onClose, onImport }: SurveyI
                     htmlFor="survey-content-column"
                     className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1"
                   >
-                    Content Column *
+                    {easierStudyTools ? 'Written answer' : 'Content Column *'}
                   </label>
                   <select
                     id="survey-content-column"
+                    style={easierStudyTools ? { minHeight: 44, fontSize: 16 } : undefined}
                     value={contentColumn}
                     onChange={(e) => setContentColumn(e.target.value)}
                     disabled={importing || savedCount > 0}
@@ -321,7 +333,7 @@ export default function SurveyImportModal({ isOpen, onClose, onImport }: SurveyI
             <div>
               <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Preview (first 5 rows)</h3>
               <div className="border border-gray-200 dark:border-gray-600 rounded overflow-hidden">
-                <table className="w-full text-xs">
+                <table className={easierStudyTools ? 'w-full table-fixed break-words text-xs' : 'w-full text-xs'}>
                   <thead>
                     <tr className="bg-gray-50 dark:bg-gray-700">
                       <th className="px-3 py-1.5 text-left text-gray-600 dark:text-gray-400">Title</th>
@@ -387,6 +399,7 @@ export default function SurveyImportModal({ isOpen, onClose, onImport }: SurveyI
             </button>
             <button
               onClick={handleImport}
+              style={easierStudyTools ? { minHeight: 44 } : undefined}
               disabled={importing || mappedRows.valid.length === 0 || savedCount >= mappedRows.valid.length}
               className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -394,7 +407,9 @@ export default function SurveyImportModal({ isOpen, onClose, onImport }: SurveyI
                 ? 'Saving responses...'
                 : savedCount > 0
                   ? `Retry ${mappedRows.valid.length - savedCount} remaining row${mappedRows.valid.length - savedCount === 1 ? '' : 's'}`
-                  : `Import ${mappedRows.valid.length} valid row${mappedRows.valid.length === 1 ? '' : 's'}`}
+                  : easierStudyTools
+                    ? `Import ${mappedRows.valid.length} response${mappedRows.valid.length === 1 ? '' : 's'}`
+                    : `Import ${mappedRows.valid.length} valid row${mappedRows.valid.length === 1 ? '' : 's'}`}
             </button>
           </div>
         </div>
