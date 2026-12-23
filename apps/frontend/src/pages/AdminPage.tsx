@@ -598,59 +598,63 @@ export function BillingTab({ adminKey }: { adminKey: string }) {
 
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-5">
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Plan Breakdown</h3>
-        <table className="w-full text-sm text-left">
-          <thead>
-            <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
-              <th className="py-2 px-3 font-medium">Plan</th>
-              <th className="py-2 px-3 font-medium">Users</th>
-              <th className="py-2 px-3 font-medium">Revenue</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(data.planBreakdown ?? []).map((p) => (
-              <tr key={p.plan} className="border-b border-gray-100 dark:border-gray-700/50">
-                <td className="py-2 px-3 text-gray-900 dark:text-white font-medium">{p.plan}</td>
-                <td className="py-2 px-3 text-gray-700 dark:text-gray-300">{p.count}</td>
-                <td className="py-2 px-3 text-gray-700 dark:text-gray-300">${p.revenue.toLocaleString()}</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead>
+              <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
+                <th className="py-2 px-3 font-medium">Plan</th>
+                <th className="py-2 px-3 font-medium">Users</th>
+                <th className="py-2 px-3 font-medium">Revenue</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(data.planBreakdown ?? []).map((p) => (
+                <tr key={p.plan} className="border-b border-gray-100 dark:border-gray-700/50">
+                  <td className="py-2 px-3 text-gray-900 dark:text-white font-medium">{p.plan}</td>
+                  <td className="py-2 px-3 text-gray-700 dark:text-gray-300">{p.count}</td>
+                  <td className="py-2 px-3 text-gray-700 dark:text-gray-300">${p.revenue.toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-5">
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Recent Subscription Changes</h3>
-        <table className="w-full text-sm text-left">
-          <thead>
-            <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
-              <th className="py-2 px-3 font-medium">Updated</th>
-              <th className="py-2 px-3 font-medium">Email</th>
-              <th className="py-2 px-3 font-medium">Plan</th>
-              <th className="py-2 px-3 font-medium">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(data.recentTransactions ?? []).map((tx) => (
-              <tr key={tx.id} className="border-b border-gray-100 dark:border-gray-700/50">
-                <td className="py-2 px-3 text-gray-500 dark:text-gray-400">
-                  {new Date(tx.updatedAt).toLocaleDateString()}
-                </td>
-                <td className="py-2 px-3 text-gray-900 dark:text-white">{tx.userEmail}</td>
-                <td className="py-2 px-3 text-gray-700 dark:text-gray-300">{tx.plan}</td>
-                <td className="py-2 px-3 text-gray-700 dark:text-gray-300">
-                  {tx.complimentary ? 'Complimentary (not billed)' : tx.status}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead>
+              <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
+                <th className="py-2 px-3 font-medium">Updated</th>
+                <th className="py-2 px-3 font-medium">Email</th>
+                <th className="py-2 px-3 font-medium">Plan</th>
+                <th className="py-2 px-3 font-medium">Status</th>
               </tr>
-            ))}
-            {(data.recentTransactions ?? []).length === 0 && (
-              <tr>
-                <td colSpan={4} className="py-6 text-center text-gray-400">
-                  No recent subscription changes.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(data.recentTransactions ?? []).map((tx) => (
+                <tr key={tx.id} className="border-b border-gray-100 dark:border-gray-700/50">
+                  <td className="py-2 px-3 text-gray-500 dark:text-gray-400">
+                    {new Date(tx.updatedAt).toLocaleDateString()}
+                  </td>
+                  <td className="py-2 px-3 text-gray-900 dark:text-white">{tx.userEmail}</td>
+                  <td className="py-2 px-3 text-gray-700 dark:text-gray-300">{tx.plan}</td>
+                  <td className="py-2 px-3 text-gray-700 dark:text-gray-300">
+                    {tx.complimentary ? 'Complimentary (not billed)' : tx.status}
+                  </td>
+                </tr>
+              ))}
+              {(data.recentTransactions ?? []).length === 0 && (
+                <tr>
+                  <td colSpan={4} className="py-6 text-center text-gray-400">
+                    No recent subscription changes.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
