@@ -64,7 +64,10 @@ describe('mobile layout and plain copy pass', () => {
       const nonCommentLines = readRepoFile(rel)
         .split(/\r?\n/)
         .filter((line) => !/^\s*(\/\/|\*|\/\*|\{\/\*|<!--)/.test(line));
-      expect(nonCommentLines.some((line) => line.includes('—')), rel).toBe(false);
+      expect(
+        nonCommentLines.some((line) => line.includes('—')),
+        rel,
+      ).toBe(false);
     }
     expect(readRepoFile('apps/frontend/src/pages/PricingPage.tsx')).toContain(
       'audience="Verified academic email, for students"',
