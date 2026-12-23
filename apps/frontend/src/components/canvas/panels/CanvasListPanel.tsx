@@ -473,7 +473,7 @@ export default function CanvasListPanel() {
               <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
                 Choose a methodology template
               </h3>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {CANVAS_TEMPLATES.map((template) => (
                   <button
                     key={template.id}

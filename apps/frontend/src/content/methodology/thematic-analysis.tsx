@@ -134,7 +134,7 @@ export default function ThematicAnalysisChapter() {
           the data; they are <em>generated</em> by the analyst from coded extracts. The shift in language matters for
           two reasons. First, it removes the false promise that two analysts coding the same dataset will arrive at the
           same themes &mdash; they should not, if interpretation is doing real work. Second, it forces the methods
-          section to take responsibility: it&rsquo;s not that the themes emerged, it&rsquo;s that you wrote them.
+          section to take responsibility: you constructed the themes from the coded extracts.
         </p>
 
         <p>

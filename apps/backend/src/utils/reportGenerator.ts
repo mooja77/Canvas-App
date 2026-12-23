@@ -61,7 +61,7 @@ export async function generateReport(
   const recentCountByCanvas = new Map(recentCountRows.map((row) => [row.canvasId, row._count._all]));
 
   const periodLabel = periodDays === 1 ? 'Daily' : periodDays === 7 ? 'Weekly' : 'Monthly';
-  const subject = `QualCanvas ${periodLabel} Report, ${new Date().toLocaleDateString()}`;
+  const subject = `Your QualCanvas ${periodLabel.toLowerCase()} summary — ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
 
   const canvasSections = canvases
     .map(
@@ -94,8 +94,9 @@ export async function generateReport(
   <div style="text-align:center;margin-bottom:24px;">
     <h1 style="margin:0;font-size:22px;color:#1f2937;">QualCanvas ${periodLabel} Report</h1>
     <p style="margin:4px 0 0;font-size:13px;color:#6b7280;">
-      Hi ${escapeHtml(user.name)}, here's your activity summary for the past ${periodDays} day${periodDays > 1 ? 's' : ''}.
+      Hi ${escapeHtml(user.name)}, here is your ${periodLabel.toLowerCase()} coding summary for the past ${periodDays} day${periodDays > 1 ? 's' : ''}.
     </p>
+    <p style="margin:16px 0 0;"><a href="${escapeHtml(appLink('/canvas'))}" style="display:inline-block;padding:10px 20px;background:#4f46e5;color:#ffffff;text-decoration:none;border-radius:6px;font-size:14px;font-weight:600;">Open QualCanvas</a></p>
   </div>
   ${canvases.length > 0 ? canvasSections : '<p style="text-align:center;color:#6b7280;">No canvas activity this period.</p>'}
   <p style="text-align:center;font-size:13px;color:#374151;">Your interview text stays in the app. <a href="${escapeHtml(appLink('/'))}" style="color:#1d4ed8;text-decoration:underline;">Open QualCanvas</a> to read it.</p>
@@ -111,7 +112,7 @@ export async function generateReport(
 }
 
 function appLink(path: string): string {
-  const base = (process.env.APP_URL || 'http://localhost:5174').replace(/\/$/, '');
+  const base = (process.env.APP_URL || 'https://qualcanvas.com').replace(/\/$/, '');
   return `${base}${path}`;
 }
 
