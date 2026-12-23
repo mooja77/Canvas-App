@@ -14,6 +14,7 @@ import { sha256 } from '../utils/hashing.js';
 import { nanoid } from 'nanoid';
 import { AppError } from '../middleware/errorHandler.js';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../lib/email.js';
+import { isProTrialActive, issueVerificationToken } from '../lib/trialConfirmSwitch.js';
 import { isEligibleForTrialEndedNotice, notifyExpiredTrialForUser } from '../lib/trialExpiryNotice.js';
 import { logError } from '../lib/logger.js';
 import { trackActivationEvent } from '../lib/jms-events.js';
@@ -162,8 +163,11 @@ userAuthRoutes.post('/auth/signup', authLimiter, async (req, res, next) => {
       mintAccessCodeCredential(),
     ]);
     const initialEmailOptIn = marketingConsent === true;
-    const verifyToken = crypto.randomBytes(32).toString('hex');
-    const verifyExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    const {
+      token: verifyToken,
+      dbHash: verifyTokenHash,
+      expiresAt: verifyExpiry,
+    } = issueVerificationToken({ email: normalizedEmail });
 
     // Create the account, verification state, consent record and linked
     // DashboardAccess together so registration cannot persist only a subset.
@@ -175,7 +179,7 @@ userAuthRoutes.post('/auth/signup', authLimiter, async (req, res, next) => {
           name: name.trim(),
           plan: 'free',
           trialEndsAt: trialEndDate(),
-          verificationTokenHash: sha256(verifyToken),
+          verificationTokenHash: verifyTokenHash,
           verificationTokenExpiry: verifyExpiry,
           signupDevice: deviceSummary(req.headers['user-agent']),
           emailPreference: {
@@ -602,10 +606,17 @@ userAuthRoutes.post('/auth/resend-verification', auth, async (req, res, next) =>
       return res.json({ success: true, message: 'Email is already verified' });
     }
 
-    // Generate new verification token
-    const verifyToken = crypto.randomBytes(32).toString('hex');
-    const verifyTokenHash = sha256(verifyToken);
-    const verifyExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    // Generate new verification token (when QC_TRIAL_CONFIRM_ENABLED=1 this
+    // preserves the user's v2 epoch so earlier unexpired links keep working).
+    const {
+      token: verifyToken,
+      dbHash: verifyTokenHash,
+      expiresAt: verifyExpiry,
+    } = issueVerificationToken({
+      email: user.email,
+      existingDbHash: user.verificationTokenHash,
+      existingExpiry: user.verificationTokenExpiry,
+    });
 
     await prisma.user.update({
       where: { id: user.id },
@@ -685,8 +696,7 @@ userAuthRoutes.get('/auth/me', auth, async (req, res, next) => {
       // active trialEndsAt are effectively on Pro until expiry. The frontend
       // uses effectivePlan for UI gating (what features to show) and
       // trialEndsAt to render a countdown banner.
-      const trialActive =
-        user.emailVerified && user.plan === 'free' && user.trialEndsAt && user.trialEndsAt.getTime() > Date.now();
+      const trialActive = isProTrialActive(user);
       const effectivePlan = trialActive ? 'pro' : user.plan;
 
       // Only expose trialEndsAt for accounts that have never held a Stripe
@@ -880,11 +890,15 @@ userAuthRoutes.put('/auth/profile', auth, async (req, res, next) => {
         if (existing && existing.id !== userId) {
           return res.status(409).json({ success: false, error: 'Email already in use' });
         }
-        const verifyToken = crypto.randomBytes(32).toString('hex');
+        const {
+          token: verifyToken,
+          dbHash: verifyTokenHash,
+          expiresAt: verifyExpiry,
+        } = issueVerificationToken({ email: normalizedEmail });
         updateData.email = normalizedEmail;
         updateData.emailVerified = false;
-        updateData.verificationTokenHash = sha256(verifyToken);
-        updateData.verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        updateData.verificationTokenHash = verifyTokenHash;
+        updateData.verificationTokenExpiry = verifyExpiry;
         updateData.sessionsInvalidAt = new Date();
         updateData.pendingVerificationToken = verifyToken;
         emailChanged = true;

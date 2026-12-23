@@ -7,6 +7,7 @@ import { getStripe } from '../lib/stripe.js';
 import { auth } from '../middleware/auth.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { SEAT_PLANS } from '../utils/seats.js';
+import { assertVerifiedEmail } from '../lib/trialConfirmSwitch.js';
 
 /** Owner + distinct coders/team members already working with this account. */
 async function seatsNeededAtCheckout(userId: string): Promise<number> {
@@ -103,6 +104,7 @@ billingRoutes.post('/billing/create-checkout', auth, async (req: Request, res: R
 
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new AppError('User not found', 404);
+    assertVerifiedEmail(user.emailVerified, 'start a paid plan');
 
     // Resolve the plan from the price itself. This rejects unknown/foreign
     // price IDs on the shared Stripe account and pins the coupon/entitlement to
@@ -208,6 +210,7 @@ billingRoutes.post('/billing/create-portal', auth, async (req: Request, res: Res
     const stripe = getStripe();
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user?.stripeCustomerId) throw new AppError('No billing account found', 404);
+    assertVerifiedEmail(user.emailVerified, 'manage billing');
 
     const appUrl = process.env.APP_URL || 'http://localhost:5174';
     const session = await stripe.billingPortal.sessions.create({

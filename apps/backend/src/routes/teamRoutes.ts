@@ -8,6 +8,7 @@ import { teamIdParam, createTeamSchema, inviteMemberSchema, teamIdUserIdParams }
 import { sendTeamInviteEmail } from '../lib/email.js';
 import { notifyTeamInvite } from '../utils/notifications.js';
 import { ensureSeatFor, releaseUnusedSeats, seatConfirmation, withSeatLock } from '../utils/seats.js';
+import { requireVerifiedEmail } from '../lib/trialConfirmSwitch.js';
 
 export const teamRoutes = Router();
 
@@ -42,6 +43,7 @@ function requireEmailUser(req: import('express').Request): string {
 teamRoutes.post('/teams', validate(createTeamSchema), async (req, res, next) => {
   try {
     const userId = requireTeamPlan(req);
+    await requireVerifiedEmail(userId, 'create a team');
     const { name } = req.body;
 
     const team = await prismaTeam.create({
@@ -136,6 +138,7 @@ teamRoutes.post(
       // independent Team subscription. The seat check below charges the
       // OWNER's subscription (after confirmation) before membership exists.
       const userId = requireEmailUser(req);
+      await requireVerifiedEmail(userId, 'invite team members');
       const { teamId } = req.params;
       const { email, role } = req.body;
 

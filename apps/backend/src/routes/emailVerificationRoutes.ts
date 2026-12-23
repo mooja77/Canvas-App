@@ -17,6 +17,7 @@ import {
   VerificationTokenAlreadyUsedError,
 } from '../lib/accountClaim.js';
 import { releaseUnusedSeats } from '../utils/seats.js';
+import { matchVerificationToken } from '../lib/trialConfirmSwitch.js';
 
 /**
  * Email verification that asks before it acts.
@@ -72,27 +73,23 @@ type VerifyUser = NonNullable<Awaited<ReturnType<typeof prisma.user.findUnique>>
 
 const LINK_UNUSABLE = 'This link has already been used or has expired. If you already confirmed, just sign in.';
 
-function tokenMatches(user: VerifyUser, token: string): boolean {
-  if (!user.verificationTokenHash || !user.verificationTokenExpiry) return false;
-  if (user.verificationTokenExpiry < new Date()) return false;
-  const a = Buffer.from(user.verificationTokenHash);
-  const b = Buffer.from(sha256(token));
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
 /**
  * Look up the account a verification link belongs to. Every failure returns the
  * same message, so the endpoint does not reveal whether an address has an
  * account or whether it is verified.
  */
-async function resolveLink(body: unknown): Promise<{ user: VerifyUser; token: string } | { error: string }> {
+async function resolveLink(
+  body: unknown,
+): Promise<{ user: VerifyUser; token: string; consumeDbHash: string } | { error: string }> {
   const { email, token } = (body ?? {}) as { email?: unknown; token?: unknown };
   if (typeof email !== 'string' || !email || typeof token !== 'string' || !token || token.length > 256) {
     return { error: 'Invalid verification link. Please check your email and try again.' };
   }
   const user = await prisma.user.findUnique({ where: { email: email.toLowerCase().trim() } });
-  if (!user || user.emailVerified || !tokenMatches(user, token)) return { error: LINK_UNUSABLE };
-  return { user, token };
+  if (!user || user.emailVerified) return { error: LINK_UNUSABLE };
+  const consumeDbHash = matchVerificationToken(user, token);
+  if (!consumeDbHash) return { error: LINK_UNUSABLE };
+  return { user, token, consumeDbHash };
 }
 
 /**
@@ -154,8 +151,8 @@ emailVerificationRoutes.post('/auth/verify-email', authLimiter, async (req, res,
 
     const link = await resolveLink(req.body);
     if ('error' in link) return res.status(400).json({ success: false, error: link.error });
-    const { user, token } = link;
-    const tokenHash = sha256(token);
+    const { user, consumeDbHash } = link;
+    const tokenHash = consumeDbHash;
     const ip = hashedIp(req);
 
     if (decision === 'yes') {

@@ -2,6 +2,7 @@ import { prisma } from '../lib/prisma.js';
 import { generateReport } from '../utils/reportGenerator.js';
 import { sendEmail } from '../lib/email.js';
 import { logError } from '../lib/logger.js';
+import { isTrialConfirmEnabled } from '../lib/trialConfirmSwitch.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const prismaReportSchedule = (prisma as any).reportSchedule;
@@ -69,12 +70,15 @@ async function processSchedules(): Promise<void> {
     const schedules = await prismaReportSchedule.findMany({
       where: { enabled: true },
       include: {
-        user: { select: { id: true, name: true, email: true } },
+        user: { select: { id: true, name: true, email: true, emailVerified: true } },
       },
     });
 
     for (const schedule of schedules) {
       try {
+        if (isTrialConfirmEnabled() && schedule.user?.emailVerified !== true) {
+          continue;
+        }
         const frequencyMs = FREQUENCY_MS[schedule.frequency] || FREQUENCY_MS.weekly;
 
         // Check if it's time to send

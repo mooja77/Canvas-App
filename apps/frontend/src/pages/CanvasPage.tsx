@@ -10,6 +10,7 @@ import SetupWizard from '../components/SetupWizard';
 import PlanWelcome from '../components/PlanWelcome';
 import AiSetupBanner from '../components/AiSetupBanner';
 import TrialBanner from '../components/TrialBanner';
+import { isTrialConfirmUiEnabled } from '../utils/trialConfirmSwitch';
 import SeatShortfallBanner from '../components/billing/SeatShortfallBanner';
 import OnboardingFlow from '../components/onboarding/OnboardingFlow';
 import SampleDataBanner from '../components/onboarding/SampleDataBanner';
@@ -54,6 +55,7 @@ export default function CanvasPage() {
   const [resumeOnboarding, setResumeOnboarding] = useState(false);
 
   const showVerificationBanner = authType === 'email' && !emailVerified && !bannerDismissed;
+  const trialConfirmUi = isTrialConfirmUiEnabled();
 
   // Fetch canvases before choosing the one first-run surface.
   useEffect(() => {
@@ -302,47 +304,76 @@ export default function CanvasPage() {
         </div>
       </header>
 
-      {/* Email verification banner */}
-      {showVerificationBanner && (
-        <div className="flex-shrink-0 bg-amber-50 dark:bg-amber-900/30 border-b border-amber-200 dark:border-amber-800 px-4 py-2 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-200">
-            <svg
-              className="w-4 h-4 flex-shrink-0"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
-              />
-            </svg>
-            <span>
-              Please verify your email. Check your inbox or{' '}
+      {/* Email verification banner — inline in document flow so it never covers a button */}
+      {showVerificationBanner &&
+        (trialConfirmUi ? (
+          <div
+            data-testid="confirm-email-line"
+            className="flex-shrink-0 bg-amber-50/90 dark:bg-amber-900/25 border-b border-amber-200/80 dark:border-amber-800/80 px-4 py-1.5 flex items-center justify-between gap-3 text-xs sm:text-sm text-amber-900 dark:text-amber-100"
+          >
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>Confirm your email when you have a minute.</span>
               <button
+                type="button"
                 onClick={handleResendVerification}
                 disabled={resending}
                 className="font-medium underline hover:no-underline disabled:opacity-50"
               >
-                {resending ? 'sending...' : 'resend verification email'}
+                {resending ? 'Sending...' : 'Send again'}
               </button>
-              .
-            </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBannerDismissed(true)}
+              className="p-1 rounded text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-800/50 transition-colors flex-shrink-0"
+              title="Dismiss"
+              aria-label="Dismiss confirm email line"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
-          <button
-            onClick={() => setBannerDismissed(true)}
-            className="p-0.5 rounded text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-800/50 transition-colors"
-            title="Dismiss"
-            aria-label="Dismiss verification banner"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-      )}
+        ) : (
+          <div className="flex-shrink-0 bg-amber-50 dark:bg-amber-900/30 border-b border-amber-200 dark:border-amber-800 px-4 py-2 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-200">
+              <svg
+                className="w-4 h-4 flex-shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
+                />
+              </svg>
+              <span>
+                Please verify your email. Check your inbox or{' '}
+                <button
+                  onClick={handleResendVerification}
+                  disabled={resending}
+                  className="font-medium underline hover:no-underline disabled:opacity-50"
+                >
+                  {resending ? 'sending...' : 'resend verification email'}
+                </button>
+                .
+              </span>
+            </div>
+            <button
+              onClick={() => setBannerDismissed(true)}
+              className="p-0.5 rounded text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-800/50 transition-colors"
+              title="Dismiss"
+              aria-label="Dismiss verification banner"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        ))}
 
       <TrialBanner />
       <SeatShortfallBanner />
