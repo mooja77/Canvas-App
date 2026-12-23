@@ -21,7 +21,7 @@ jobs:
     name: Change Scope
     if: github.event_name == 'pull_request'
     runs-on: [self-hosted, linux, jms-ci]
-    timeout-minutes: 5
+    timeout-minutes: 30
     outputs:
       docs_only: ${{ steps.detect.outputs.docs_only }}
       schema: ${{ steps.detect.outputs.schema }}
