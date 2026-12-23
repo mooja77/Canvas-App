@@ -90,8 +90,8 @@ describe('TrialBanner', () => {
     render(<TrialBanner />);
     expect(
       screen.getByText(
-        'You have 3 days left of your Pro trial. Choose a plan to keep the Pro features, or stay on the Free plan. Your work stays either way.'
-      )
+        'You have 3 days left of your Pro trial. Choose a plan to keep the Pro features, or stay on the Free plan. Your work stays either way.',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -101,8 +101,8 @@ describe('TrialBanner', () => {
     render(<TrialBanner />);
     expect(
       screen.getByText(
-        'You have 1 day left of your Pro trial. Choose a plan to keep the Pro features, or stay on the Free plan. Your work stays either way.'
-      )
+        'You have 1 day left of your Pro trial. Choose a plan to keep the Pro features, or stay on the Free plan. Your work stays either way.',
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Choose a plan' })).toBeInTheDocument();
   });
