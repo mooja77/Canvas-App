@@ -6,6 +6,7 @@ declare namespace Express {
       id: string;
       name: string;
       role: string;
+      userId?: string | null;
     };
     // Email auth
     userId?: string;
