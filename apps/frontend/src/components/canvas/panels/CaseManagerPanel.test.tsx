@@ -32,7 +32,7 @@ describe('CaseManagerPanel first-use help', () => {
     addCase.mockClear();
     render(<CaseManagerPanel onClose={vi.fn()} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Fill a fictional example (not saved)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fill an example (not saved)' }));
     expect(screen.getByRole('textbox', { name: 'Case name' })).toHaveValue('Participant A');
     expect(screen.getByRole('textbox', { name: 'Attributes (optional)' })).toHaveValue('role: Interview participant');
     expect(addCase).not.toHaveBeenCalled();
