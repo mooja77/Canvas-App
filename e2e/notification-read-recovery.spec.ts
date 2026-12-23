@@ -311,7 +311,7 @@ for (const { width, height } of [
     await page.keyboard.press('Enter');
     await expect(page.getByRole('status', { name: 'Loading notifications' })).toBeVisible();
     await page.keyboard.press('Enter');
-    expect(reads).toBe(baseline + 1);
+    await expect.poll(() => reads).toBe(baseline + 1);
     release!();
     await expect(region.getByRole('alert')).toBeVisible();
     mode = 'empty';
