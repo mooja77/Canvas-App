@@ -148,7 +148,11 @@ export async function getAccessReview(userId: string, db: Db = prisma): Promise<
 export async function answerAccessReview(userId: string, answer: 'yes' | 'no'): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
     await lockAccount(tx, userId);
-    const holds = await tx.accessHold.findMany({ where: { userId, answer: null } });
+    // Newest first: restoring skips duplicates, so the latest key or role wins.
+    const holds = await tx.accessHold.findMany({
+      where: { userId, answer: null },
+      orderBy: { createdAt: 'desc' },
+    });
     const taken = await tx.accessHold.updateMany({
       where: { id: { in: holds.map((hold) => hold.id) }, answer: null },
       data: { answer, answeredAt: new Date() },

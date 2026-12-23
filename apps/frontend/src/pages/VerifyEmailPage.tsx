@@ -265,11 +265,13 @@ export default function VerifyEmailPage() {
               <p className="text-sm text-gray-600 dark:text-gray-300">If you continue, we will:</p>
               <ul className="list-disc pl-5 text-sm text-gray-600 dark:text-gray-300 space-y-1">
                 <li>sign out every device that is signed in to this account;</li>
-                <li>remove the current password, collaborators, share links, team members and any saved AI key;</li>
+                <li>remove the current password;</li>
+                <li>pause collaborators, share links, team members and any saved AI key;</li>
                 <li>email a link to this inbox so you can choose a new password.</li>
               </ul>
               <p className="text-sm text-gray-600 dark:text-gray-300">
-                The canvases in the account are kept. If you shared them, you will need to invite people again.
+                Your canvases are kept. When you next sign in, we ask if you set up this workspace. Say yes and
+                everything paused comes back.
               </p>
               <ErrorLine message={formError} />
               <button type="button" className={primaryBtn} disabled={busy} onClick={() => void submit('reset')}>

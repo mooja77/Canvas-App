@@ -44,6 +44,7 @@ const { db, prismaFake } = vi.hoisted(() => {
       return row[key] === want;
     });
   }
+  const newestFirst = (rows: Row[], yes: boolean) => (yes ? rows.reverse() : rows);
   // The unique indexes the restore can meet.
   const taken: Record<string, (a: Row, b: Row) => boolean> = {
     canvasCollaborator: (a, b) => a.canvasId === b.canvasId && a.userId === b.userId,
@@ -59,8 +60,9 @@ const { db, prismaFake } = vi.hoisted(() => {
         ...(include?.subscription ? { subscription: null } : {}),
       };
     },
-    findMany: async ({ where, select }: { where: Row; select?: Row }) =>
-      structuredClone(db[name].filter((r) => matches(r, where))).map((r) =>
+    // Rows are kept in the order they were made, so newest first is reversed.
+    findMany: async ({ where, select, orderBy }: { where: Row; select?: Row; orderBy?: Row }) =>
+      newestFirst(structuredClone(db[name].filter((r) => matches(r, where))), orderBy?.createdAt === 'desc').map((r) =>
         select ? Object.fromEntries(Object.keys(select).map((key) => [key, r[key]])) : r,
       ),
     findFirst: async ({ where }: { where: Row }) => db[name].find((r) => matches(r, where)) ?? null,
@@ -312,6 +314,18 @@ describe('password reset', () => {
     expect(ids('canvasCollaborator')).toEqual(['k2']);
     expect(ids('teamMember')).toEqual(['m1']);
     expect(ids('canvasShare')).toEqual(['s2', 's1']);
+  });
+
+  it('Yes keeps the newest AI key and role when the question was seen again in between', async () => {
+    await seed(false);
+    const cookie = cookieOf(await reset(await requestReset()));
+    db.userAiConfig.push({ id: 'newer', userId: 'u1' });
+    db.canvasCollaborator.push({ id: 'again', canvasId: 'c1', userId: 'u2', role: 'viewer', invitedBy: 'u1' });
+    expect((await me(cookie)).body.data.accessReview.people).toHaveLength(1);
+    onlyOthers();
+    expect((await answer(cookie, 'yes')).status).toBe(200);
+    expect(ids('userAiConfig')).toEqual(['a2', 'newer']);
+    expect(ids('canvasCollaborator')).toEqual(['k2', 'again']);
   });
 
   it('No leaves it all off, keeps the record, stops optional email and frees the seats', async () => {

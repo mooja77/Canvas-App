@@ -16,11 +16,20 @@ const secondary = `${button} bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hov
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * Asked once after a password reset, when other people or keys are attached to
+ * Asked after a password reset or a Google sign-in, when other people or keys are attached to
  * the account. They are paused on the server until this is answered, so closing
  * the page is safe: the question comes back at the next sign-in.
  */
-export default function AccessReview({ review, onDone }: { review: AccessReviewDetails; onDone: () => void }) {
+export default function AccessReview({
+  review,
+  onDone,
+  passwordSaved = false,
+}: {
+  review: AccessReviewDetails;
+  onDone: () => void;
+  /** Straight after a reset: say that the new password took. */
+  passwordSaved?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [startedClean, setStartedClean] = useState(false);
@@ -65,7 +74,8 @@ export default function AccessReview({ review, onDone }: { review: AccessReviewD
           <div className="space-y-4">
             <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Did you set up this workspace?</h1>
             <p className="text-base text-gray-600 dark:text-gray-300">
-              Your new password is saved. Your canvases stay either way. These are paused until you answer:
+              {passwordSaved && 'Your new password is saved. '}Your canvases stay either way. These are paused until you
+              answer:
             </p>
             <p className="text-base font-medium text-gray-900 dark:text-white">{paused.join(', ')}</p>
             {review.people.length > 0 && (
