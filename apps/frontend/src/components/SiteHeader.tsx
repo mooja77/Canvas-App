@@ -27,7 +27,7 @@ export default function SiteHeader({ hideAuthCtas = false }: SiteHeaderProps) {
         aria-label="Main navigation"
         className="w-full max-w-6xl mx-auto px-4 py-4 flex items-center justify-between"
       >
-        <Link to="/" className="flex items-center gap-2 group" aria-label="QualCanvas home">
+        <Link to="/" className="inline-flex min-h-[44px] items-center gap-2 group" aria-label="QualCanvas home">
           <div className="w-8 h-8 bg-gradient-to-br from-brand-500 to-brand-700 rounded-lg flex items-center justify-center">
             <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
               <path
@@ -43,25 +43,25 @@ export default function SiteHeader({ hideAuthCtas = false }: SiteHeaderProps) {
         <div className="hidden md:flex items-center gap-4">
           <Link
             to="/guide"
-            className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+            className="inline-flex min-h-[44px] items-center text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
           >
             Guide
           </Link>
           <Link
             to="/training"
-            className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+            className="inline-flex min-h-[44px] items-center text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
           >
             Training
           </Link>
           <Link
             to="/pilot"
-            className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+            className="inline-flex min-h-[44px] items-center text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
           >
             Research pilot
           </Link>
           <Link
             to="/pricing"
-            className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+            className="inline-flex min-h-[44px] items-center text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
           >
             {t('pricing.navLabel')}
           </Link>
@@ -69,7 +69,7 @@ export default function SiteHeader({ hideAuthCtas = false }: SiteHeaderProps) {
             (authenticated ? (
               <Link
                 to="/canvas"
-                className="text-sm bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                className="inline-flex min-h-[44px] items-center text-sm bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
               >
                 Go to Canvas
               </Link>
@@ -77,13 +77,13 @@ export default function SiteHeader({ hideAuthCtas = false }: SiteHeaderProps) {
               <>
                 <Link
                   to="/login"
-                  className="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  className="inline-flex min-h-[44px] items-center text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                 >
                   {t('auth.signIn')}
                 </Link>
                 <button
                   onClick={() => navigate('/login?mode=register')}
-                  className="text-sm bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                  className="inline-flex min-h-[44px] items-center text-sm bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
                 >
                   {t('pricing.getStarted')}
                 </button>

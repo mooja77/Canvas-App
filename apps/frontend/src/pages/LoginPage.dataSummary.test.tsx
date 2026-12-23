@@ -34,7 +34,7 @@ describe('LoginPage sign-up data-handling summary (qualcanvas-27)', () => {
     expect(summary).toHaveTextContent(/Stored in the US/i);
     expect(summary).toHaveTextContent(/Export your work anytime/i);
     expect(summary).toHaveTextContent(/Delete canvases or your whole account anytime/i);
-    expect(screen.getByRole('link', { name: 'Data posture' })).toHaveAttribute('href', '/trust');
+    expect(screen.getByRole('link', { name: 'How we store data' })).toHaveAttribute('href', '/trust');
   });
 
   it('does not show the sign-up data summary on the sign-in tab', () => {

@@ -311,8 +311,10 @@ export default function LoginPage() {
               />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">QualCanvas</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">Visual workspace for qualitative research</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+            {mode === 'register' ? 'Create your account' : 'Sign in'}
+          </h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">QualCanvas: visual workspace for qualitative research</p>
         </div>
 
         {searchParams.get('expired') === 'true' && (
@@ -566,6 +568,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 12 characters"
                     autoComplete="new-password"
+                    aria-describedby="register-password-hint"
                     className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent pr-12"
                   />
                   <button
@@ -594,6 +597,9 @@ export default function LoginPage() {
                     )}
                   </button>
                 </div>
+                <p id="register-password-hint" className="mt-1.5 text-xs text-gray-600 dark:text-gray-400">
+                  At least 12 characters
+                </p>
                 {password && (
                   <div className="mt-2">
                     <div className="h-1.5 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden">
@@ -655,7 +661,7 @@ export default function LoginPage() {
                   <li>
                     Delete canvases or your whole account anytime from Account settings.{' '}
                     <a href="/trust" className="underline hover:text-gray-900 dark:hover:text-white">
-                      Data posture
+                      How we store data
                     </a>
                   </li>
                 </ul>
