@@ -362,9 +362,10 @@ export function DashboardTab({ adminKey }: { adminKey: string }) {
 
 // ─── Users Tab ───
 
-function UsersTab({ adminKey }: { adminKey: string }) {
+export function UsersTab({ adminKey }: { adminKey: string }) {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -376,12 +377,13 @@ function UsersTab({ adminKey }: { adminKey: string }) {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(false);
     try {
       const res = await adminApi.getUsers(adminKey, { page, perPage, search, sortField, sortDir });
       setUsers(res.data.data.users);
       setTotal(res.data.data.total);
     } catch {
-      /* ignore */
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -434,6 +436,13 @@ function UsersTab({ adminKey }: { adminKey: string }) {
 
       {loading ? (
         <LoadingSpinner />
+      ) : error ? (
+        <div className="text-center py-12">
+          <ErrorMessage message="Couldn't load users." />
+          <button onClick={load} className="text-indigo-600 underline">
+            Try again
+          </button>
+        </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
