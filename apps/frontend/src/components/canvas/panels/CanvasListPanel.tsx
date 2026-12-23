@@ -776,9 +776,16 @@ export default function CanvasListPanel() {
       )}
 
       {/* No search results state */}
-      {canvases.length > 0 && filteredCanvases.length === 0 && (
-        <div className="py-8 text-center text-sm text-gray-400 dark:text-gray-500">
-          No canvases match &ldquo;{search}&rdquo;
+      {!loading && !loadError && canvases.length > 0 && filteredCanvases.length === 0 && (
+        <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400 space-y-3">
+          <p>No canvases match &ldquo;{search}&rdquo;.</p>
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+          >
+            Clear search
+          </button>
         </div>
       )}
 
