@@ -718,6 +718,7 @@ function usageCoverage() {
   });
   const closed = 'Accounts that have been closed or deleted are not counted.';
   const deleted = 'Work on records that were later deleted is not counted.';
+  const copied = 'Copying a canvas counts everything in the copy.';
   const created = 'Canvases, transcripts, codings and analyses created in this period.';
   return {
     activeUsers: partCounted('AuditLog', 'People who used the app while signed in, each counted once.', [closed]),
@@ -725,8 +726,8 @@ function usageCoverage() {
       'A second visit by the same person on the same day is not counted separately.',
       closed,
     ]),
-    totalActions: partCounted('Study records', created, [deleted]),
-    featureBreakdown: partCounted('Study records', created, [deleted]),
+    totalActions: partCounted('Study records', created, [deleted, copied]),
+    featureBreakdown: partCounted('Study records', created, [deleted, copied]),
   };
 }
 
@@ -890,13 +891,6 @@ adminRoutes.get('/usage', async (req: Request, res: Response) => {
       signupTrend[day] = (signupTrend[day] || 0) + 1;
     }
 
-    // Resolve top user emails
-    const topUserIds = topUsers.map((t) => t.actorId).filter((id): id is string => Boolean(id));
-    const topUserEmails = topUserIds.length
-      ? await prisma.user.findMany({ where: { id: { in: topUserIds } }, select: { id: true, email: true, name: true } })
-      : [];
-    const topUserMap = new Map(topUserEmails.map((u) => [u.id, { email: u.email, name: u.name }]));
-
     // Action breakdown
     const actionBreakdown = actionsByDay
       .map((a) => ({ action: a.action, count: a._count.id }))
@@ -945,19 +939,8 @@ adminRoutes.get('/usage', async (req: Request, res: Response) => {
           totalOutputTokens: aiCostTotal._sum.outputTokens || 0,
         },
         actionBreakdown,
-        topUsers: topUsers.map((t) => {
-          const actorId = t.actorId || '';
-          const info: { email: string; name: string } = (topUserMap.get(actorId) as
-            | { email: string; name: string }
-            | undefined) || { email: 'unknown', name: 'unknown' };
-          return {
-            userId: actorId,
-            email: info.email,
-            name: info.name,
-            actionCount: t._count.id,
-            isTest: isTestEmail(info.email),
-          };
-        }),
+        // Ids and counts only: this reply carries no names or email addresses.
+        topUsers: topUsers.map((t) => ({ userId: t.actorId || '', actionCount: t._count.id })),
       },
     });
   } catch (err) {

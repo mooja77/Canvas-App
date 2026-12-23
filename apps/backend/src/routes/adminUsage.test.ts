@@ -59,8 +59,6 @@ describe('GET /admin/usage - real-user exclusion on every aggregate', () => {
       // carries the derived id list AND createdAt, so testing `id` first would
       // swallow it.
       if (where.createdAt) return [{ id: REAL_USER, createdAt: signedUp }];
-      // Top-user email lookup.
-      if (where.id) return [{ id: REAL_USER, email: 'real@ucc.ie', name: 'Real' }];
       // Real-user id list: every address, filtered in JS by the one predicate.
       return [
         { id: REAL_USER, email: 'real@ucc.ie' },
@@ -171,6 +169,17 @@ describe('GET /admin/usage - real-user exclusion on every aggregate', () => {
       expect(data.coverage[metric].status).toBe('partial');
       expect(data.coverage[metric].limitations.length).toBeGreaterThan(0);
     }
+  });
+
+  it('sends no email address or name anywhere in the reply', async () => {
+    mockPrisma.auditLog.groupBy.mockImplementation(async (args: { by: string[] }) =>
+      args.by[0] === 'actorId' ? [{ actorId: REAL_USER, _count: { id: 6 } }] : [],
+    );
+
+    const res = await getUsage();
+    expect(res.status).toBe(200);
+    expect(res.body.data.topUsers).toEqual([{ userId: REAL_USER, actionCount: 6 }]);
+    expect(JSON.stringify(res.body)).not.toContain('@');
   });
 
   it('still credits an unattributed coding to the canvas owner', async () => {
