@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { clearKeptForms, keepFor } from '../hooks/useKeptForm';
 
 export type AuthType = 'email' | 'legacy';
 
@@ -153,6 +154,7 @@ export const useAuthStore = create<AuthState>()(
         // A different account signing in on this browser clears the previous
         // one's local research data. See clearIfDifferentIdentity.
         clearIfDifferentIdentity(`legacy:${data.dashboardAccessId}`);
+        keepFor(`legacy:${data.dashboardAccessId}`);
         set({
           name: data.name,
           role: data.role,
@@ -169,6 +171,7 @@ export const useAuthStore = create<AuthState>()(
       setEmailAuth: (data) => {
         if (data.sameIdentity) adoptIdentity(`email:${data.userId}`);
         else clearIfDifferentIdentity(`email:${data.userId}`);
+        keepFor(`email:${data.userId}`);
         set({
           email: data.email,
           userId: data.userId,
@@ -220,6 +223,7 @@ export const useAuthStore = create<AuthState>()(
         // shared-browser guarantee is preserved by clearIfDifferentIdentity(),
         // which wipes when a different account signs in.
         if (!options?.preserveLocalData) {
+          clearKeptForms();
           clearLocalResearchData();
           try {
             localStorage.removeItem(IDENTITY_KEY);
@@ -294,6 +298,15 @@ export const useAuthStore = create<AuthState>()(
             const legacyState = state as unknown as Record<string, unknown>;
             delete legacyState.dashboardCode;
             delete legacyState.jwt;
+            if (state.authenticated) {
+              const owner =
+                state.authType === 'email' && state.userId
+                  ? `email:${state.userId}`
+                  : state.dashboardAccessId
+                    ? `legacy:${state.dashboardAccessId}`
+                    : '';
+              if (owner) keepFor(owner);
+            }
           }
         };
       },

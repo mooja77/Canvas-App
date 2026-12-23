@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 
 const kept = new Map<string, unknown>();
 const warnings = new Set<(e: BeforeUnloadEvent) => void>();
+let currentOwner: string | null = null;
 
 export function dropKeptForm(key: string) {
   kept.delete(key);
@@ -9,18 +10,28 @@ export function dropKeptForm(key: string) {
 }
 export function clearKeptForms() {
   kept.clear();
-  warnings.forEach((w) => window.removeEventListener('beforeunload', w));
+  currentOwner = null;
+  if (typeof window !== 'undefined') {
+    warnings.forEach((w) => window.removeEventListener('beforeunload', w));
+  }
   warnings.clear();
-  try { Object.keys(sessionStorage).filter((k) => k.startsWith('kept:')).forEach((k) => sessionStorage.removeItem(k)); } catch {}
-}
-export function keepFor(owner: string) {
   try {
-    const last = sessionStorage.getItem('kept-owner');
-    if (last && last !== owner) clearKeptForms();
-    sessionStorage.setItem('kept-owner', owner);
+    sessionStorage.removeItem('kept-owner');
+    Object.keys(sessionStorage).filter((k) => k.startsWith('kept:')).forEach((k) => sessionStorage.removeItem(k));
   } catch {}
 }
+export function keepFor(owner: string | null | undefined) {
+  if (!owner) { clearKeptForms(); return; }
+  let storedOwner: string | null = null;
+  try { storedOwner = sessionStorage.getItem('kept-owner'); } catch {}
+  if ((currentOwner && currentOwner !== owner) || (storedOwner && storedOwner !== owner)) {
+    clearKeptForms();
+  }
+  currentOwner = owner;
+  try { sessionStorage.setItem('kept-owner', owner); } catch {}
+}
 export function hasKeptForm(key: string) {
+  if (!currentOwner) return false;
   try { return kept.has(key) || sessionStorage.getItem(key) !== null; } catch { return kept.has(key); }
 }
 
@@ -30,7 +41,7 @@ export function useKeptForm<T>(key: string | null, value: T, restore: (v: T) => 
   const wasDirty = useRef(false);
   const done = useRef(false);
   useEffect(() => {
-    if (!key || loaded.current === key) return;
+    if (!key || !currentOwner || loaded.current === key) return;
     loaded.current = key;
     let v = kept.get(key) as T | undefined;
     if (v === undefined && store === 'tab') {
@@ -39,7 +50,7 @@ export function useKeptForm<T>(key: string | null, value: T, restore: (v: T) => 
     if (v !== undefined) restore(v);
   }, [key]);
   useEffect(() => {
-    if (!key) return;
+    if (!key || !currentOwner) return;
     if (!dirty) {
       if (wasDirty.current) dropKeptForm(key);
       wasDirty.current = false;
