@@ -16,8 +16,8 @@ async function hooks() {
   startSentry();
   await vi.waitFor(() => expect(init).toHaveBeenCalled());
   stopSentry();
-  const { beforeSend, beforeSendTransaction } = init.mock.calls[0][0];
-  return [beforeSend, beforeSendTransaction];
+  const { beforeSend, beforeSendTransaction, beforeSendSpan } = init.mock.calls[0][0];
+  return [beforeSend, beforeSendTransaction, beforeSendSpan];
 }
 
 const event = (link: string) => ({
@@ -49,6 +49,38 @@ describe('private links in the browser', () => {
     '/login?email=3f2b1c9e-7a41-4c22-8d33-9b56789abcde%40example.com',
   ])('masks %s in errors and traces', async (link) => {
     for (const hook of await hooks()) expect(JSON.stringify(hook(event(link), {}))).not.toContain(PRIVATE_ID);
+  });
+
+  it.each([
+    'div#share > button.small[aria-label="Remove coder Mary Murphy"]',
+    'td.cell[title="She said "no"] and Mary Murphy left"] > span.text',
+    'li[title="Mary Murphy"] > button[aria-label="Open"][type="button"]',
+    'p[title="Interview with Mary Murphy',
+    'img[alt="Mary Murphy"]',
+    'input.field[type="text"][name="Mary Murphy"]',
+  ])('takes the label out of a clicked element: %s', async (element) => {
+    for (const hook of await hooks()) {
+      const cleaned = JSON.stringify(
+        hook(
+          {
+            op: 'ui.interaction.click',
+            description: element,
+            data: { 'lcp.element': element },
+            breadcrumbs: [{ category: 'ui.click', message: element }],
+            spans: [{ op: 'ui.action.click', description: element, data: {} }],
+          },
+          {},
+        ),
+      );
+      expect(cleaned).not.toMatch(/Mary|Murphy|said/);
+      expect(cleaned).toContain(element.split(/[.#[]/)[0]);
+      expect(cleaned).toContain('[label]');
+    }
+  });
+
+  it('keeps the element of a click without a label', async () => {
+    const click = { breadcrumbs: [{ category: 'ui.click', message: 'div#share > button.small[type="button"]' }] };
+    for (const hook of await hooks()) expect(hook(click, {})).toEqual(click);
   });
 
   it('keeps ordinary pages and record ids', async () => {
