@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import type { Request, Response, NextFunction } from 'express';
 
 // QC_TRIAL_CONFIRM_ENABLED through the real routes and the real auth
@@ -200,8 +200,11 @@ describe('one-time trial for people who signed up earlier and never confirmed', 
 
   it('happens once: not again after it ends, and once when two requests arrive together', async () => {
     await Promise.all([me(), me(), signIn()]);
-    const granted = prismaFake.user as { updateMany: { mock: { results: { value: Promise<{ count: number }> }[] } } };
-    const counts = await Promise.all(granted.updateMany.mock.results.map((r) => r.value));
+    // Sign-in also makes a no-change update on the password, so count only the trial writes.
+    const { updateMany } = prismaFake.user as { updateMany: Mock<(args: { data: Row }) => Promise<{ count: number }>> };
+    const counts = await Promise.all(
+      updateMany.mock.results.filter((_r, i) => 'trialEndsAt' in updateMany.mock.calls[i][0].data).map((r) => r.value),
+    );
     expect(counts.filter((c) => c.count === 1)).toHaveLength(1);
 
     vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 15 * DAY });
