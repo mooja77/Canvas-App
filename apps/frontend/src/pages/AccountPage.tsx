@@ -347,6 +347,7 @@ export default function AccountPage() {
     try {
       await reportApi.updateSchedule(id, { enabled });
       setReportSchedules((prev) => prev.map((s) => (s.id === id ? { ...s, enabled } : s)));
+      toast.success(enabled ? 'Schedule on' : 'Schedule paused');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       // The server says why, for example when the email is not confirmed yet.
@@ -990,6 +991,26 @@ export default function AccountPage() {
               updates.
             </p>
 
+            {profile.user.emailVerified === false && (
+              <p role="status" className="mb-4 text-sm text-amber-700 dark:text-amber-400">
+                Confirm your email first.
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await authApi.resendVerification();
+                      toast.success('Verification email sent');
+                    } catch {
+                      toast.error('Failed to send verification email');
+                    }
+                  }}
+                  className="ml-2 text-xs text-brand-600 dark:text-brand-400 hover:underline font-normal"
+                >
+                  Resend verification
+                </button>
+              </p>
+            )}
+
             {scheduleStatus === 'loading' ? (
               <p role="status" className="mb-4 text-sm text-gray-600 dark:text-gray-300">
                 Loading report schedules…
@@ -1083,7 +1104,7 @@ export default function AccountPage() {
                 disabled={reportGenerating}
                 className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors disabled:opacity-50"
               >
-                {reportGenerating ? 'Generating...' : 'Send Now'}
+                {reportGenerating ? 'Generating...' : 'Preview report'}
               </button>
             </div>
           </div>
@@ -1104,6 +1125,26 @@ export default function AccountPage() {
               </div>
               {emailSaving && <span className="text-xs text-gray-400">Saving...</span>}
             </div>
+
+            {profile.user.emailVerified === false && (
+              <p role="status" className="mb-4 text-sm text-amber-700 dark:text-amber-400">
+                Confirm your email first.
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await authApi.resendVerification();
+                      toast.success('Verification email sent');
+                    } catch {
+                      toast.error('Failed to send verification email');
+                    }
+                  }}
+                  className="ml-2 text-xs text-brand-600 dark:text-brand-400 hover:underline font-normal"
+                >
+                  Resend verification
+                </button>
+              </p>
+            )}
 
             <div className="space-y-3">
               {[
