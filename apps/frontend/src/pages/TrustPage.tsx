@@ -46,7 +46,9 @@ export default function TrustPage() {
           >
             ← QualCanvas
           </Link>
-          <nav className={walkFix ? 'flex items-center gap-1 text-xs text-gray-500' : 'text-xs text-gray-500 space-x-4'}>
+          <nav
+            className={walkFix ? 'flex items-center gap-1 text-xs text-gray-500' : 'text-xs text-gray-500 space-x-4'}
+          >
             <Link
               to="/privacy"
               className={
