@@ -90,6 +90,8 @@ vi.mock('react-hot-toast', () => ({
 }));
 
 import AccountPage from './AccountPage';
+import toast from 'react-hot-toast';
+import { reportApi } from '../services/api';
 
 const mockProfile = {
   user: {
@@ -248,6 +250,24 @@ describe('AccountPage', () => {
         },
       },
     });
+  });
+
+  it('shows the server’s reason when a report schedule cannot be added or switched on', async () => {
+    const refused = { response: { data: { error: 'Please confirm your email first.' } } };
+    vi.mocked(reportApi.createSchedule).mockRejectedValue(refused);
+    vi.mocked(reportApi.updateSchedule).mockRejectedValue(refused);
+    mockGetSchedules.mockResolvedValue({ data: { data: [{ id: 's1', frequency: 'weekly', enabled: false }] } });
+    render(<AccountPage />);
+    const add = await screen.findByRole('button', { name: 'Add Schedule' });
+    await waitFor(() => expect(add).toBeEnabled());
+    fireEvent.click(add);
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    fireEvent.click(await screen.findByRole('switch', { name: 'Send the weekly report' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(toast.error).mock.calls).toEqual([
+      ['Please confirm your email first.'],
+      ['Please confirm your email first.'],
+    ]);
   });
 
   it('renders user profile section', async () => {

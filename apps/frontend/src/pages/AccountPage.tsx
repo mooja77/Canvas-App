@@ -332,8 +332,10 @@ export default function AccountPage() {
       const res = await reportApi.createSchedule({ frequency: reportFrequency });
       setReportSchedules((prev) => [res.data.data, ...prev]);
       toast.success('Report schedule created');
-    } catch {
-      toast.error('Failed to create report schedule');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      // The server says why, for example when the email is not confirmed yet.
+      toast.error(err?.response?.data?.error || 'Failed to create report schedule');
     } finally {
       setReportSaving(false);
     }
@@ -343,8 +345,10 @@ export default function AccountPage() {
     try {
       await reportApi.updateSchedule(id, { enabled });
       setReportSchedules((prev) => prev.map((s) => (s.id === id ? { ...s, enabled } : s)));
-    } catch {
-      toast.error('Failed to update schedule');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (err: any) {
+      // The server says why, for example when the email is not confirmed yet.
+      toast.error(err?.response?.data?.error || 'Failed to update schedule');
     }
   };
 
@@ -1007,6 +1011,10 @@ export default function AccountPage() {
                   >
                     <div className="flex items-center gap-3">
                       <button
+                        type="button"
+                        role="switch"
+                        aria-checked={schedule.enabled}
+                        aria-label={`Send the ${schedule.frequency} report`}
                         onClick={() => handleToggleSchedule(schedule.id, !schedule.enabled)}
                         className={`relative w-10 h-5 rounded-full transition-colors ${schedule.enabled ? 'bg-brand-600' : 'bg-gray-300 dark:bg-gray-600'}`}
                       >
