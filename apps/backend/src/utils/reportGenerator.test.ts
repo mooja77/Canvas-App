@@ -251,4 +251,15 @@ describe('generateReport never carries participant text', () => {
       else process.env.APP_URL = prev;
     }
   });
+
+  it('formats the subject date using en-GB UTC so late-night runs do not drift', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-11-12T23:30:00Z'));
+      const { subject } = await generateReport('u1', null, 7);
+      expect(subject).toBe('Your QualCanvas weekly summary — 12 Nov 2026');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
