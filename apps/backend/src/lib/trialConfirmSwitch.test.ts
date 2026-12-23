@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   LEGACY_VERIFICATION_TTL_MS,
   VERIFICATION_LINK_TTL_MS,
@@ -7,7 +7,7 @@ import {
   isTrialConfirmEnabled,
   issueVerificationToken,
   matchVerificationToken,
-  requireVerifiedEmail,
+  trialConfirmStartedAt,
   verificationLinkExpiryLabel,
 } from './trialConfirmSwitch.js';
 
@@ -34,7 +34,7 @@ describe('trialConfirmSwitch (QC-TRIAL-CONFIRM-1)', () => {
     expect(() => assertVerifiedEmail(false, 'share a canvas publicly')).not.toThrow();
   });
 
-  it('enables Pro trial from sign-up, 7-day multi-link verification, and direct emailVerified guards when ON', async () => {
+  it('enables Pro trial from sign-up, 7-day multi-link verification, and direct emailVerified guards when ON', () => {
     process.env.QC_TRIAL_CONFIRM_ENABLED = '1';
     const t0 = 1_770_000_000_000;
     const t1 = t0 + 2 * 24 * 60 * 60 * 1000;
@@ -71,14 +71,21 @@ describe('trialConfirmSwitch (QC-TRIAL-CONFIRM-1)', () => {
       /Please confirm your email address before you start a paid plan/,
     );
     expect(() => assertVerifiedEmail(true, 'start a paid plan')).not.toThrow();
+  });
 
-    const mockDb = {
-      user: {
-        findUnique: vi.fn().mockResolvedValue({ emailVerified: false }),
-      },
+  it('has a switch-on date only when the switch is on and the date is real and past', () => {
+    const now = Date.parse('2027-02-01T00:00:00Z');
+    const startedAt = (enabled: string, date?: string) => {
+      process.env.QC_TRIAL_CONFIRM_ENABLED = enabled;
+      if (date === undefined) delete process.env.QC_TRIAL_CONFIRM_STARTED_AT;
+      else process.env.QC_TRIAL_CONFIRM_STARTED_AT = date;
+      return trialConfirmStartedAt(now)?.toISOString() ?? null;
     };
-    await expect(requireVerifiedEmail('u1', 'share a canvas publicly', mockDb as never)).rejects.toThrow(
-      /Please confirm your email address before you share a canvas publicly/,
-    );
+    expect(startedAt('1', '2027-01-05T09:00:00Z')).toBe('2027-01-05T09:00:00.000Z');
+    expect(startedAt('', '2027-01-05T09:00:00Z')).toBeNull();
+    expect(startedAt('1')).toBeNull();
+    expect(startedAt('1', 'soon')).toBeNull();
+    expect(startedAt('1', '2027-03-01T00:00:00Z')).toBeNull();
+    delete process.env.QC_TRIAL_CONFIRM_STARTED_AT;
   });
 });

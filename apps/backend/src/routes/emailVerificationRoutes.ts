@@ -18,6 +18,7 @@ import {
 } from '../lib/accountClaim.js';
 import { releaseUnusedSeats } from '../utils/seats.js';
 import { matchVerificationToken } from '../lib/trialConfirmSwitch.js';
+import { grantOneTimeTrial } from '../lib/oneTimeTrial.js';
 
 /**
  * Email verification that asks before it acts.
@@ -191,6 +192,8 @@ emailVerificationRoutes.post('/auth/verify-email', authLimiter, async (req, res,
       }
 
       const preference = await prisma.emailPreference.findUnique({ where: { userId: user.id } });
+      // Before the account is confirmed: afterwards it no longer qualifies.
+      await grantOneTimeTrial(user.id);
       // Compare-and-set: the token acts once, even under concurrent submits.
       const now = new Date();
       const consumed = await prisma.user.updateMany({

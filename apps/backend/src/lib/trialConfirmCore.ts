@@ -18,16 +18,24 @@ export function isTrialConfirmEnabled(): boolean {
   return process.env.QC_TRIAL_CONFIRM_ENABLED === '1';
 }
 
+/**
+ * The fixed moment the switch was turned on, e.g. 2027-01-05T09:00:00Z. The
+ * one-time trial (lib/oneTimeTrial.ts) is for trials that ended before it, so
+ * set it once and never move it. Unset, unreadable or in the future: no grants.
+ */
+export function trialConfirmStartedAt(nowMs = Date.now()): Date | null {
+  if (!isTrialConfirmEnabled()) return null;
+  const startedAt = new Date(process.env.QC_TRIAL_CONFIRM_STARTED_AT || '');
+  return startedAt.getTime() <= nowMs ? startedAt : null;
+}
+
 export function isProTrialActive(
   user: { emailVerified?: boolean | null; plan: string; trialEndsAt?: Date | null },
   nowMs = Date.now(),
 ): boolean {
   const emailGateSatisfied = isTrialConfirmEnabled() || user.emailVerified === true;
   return (
-    emailGateSatisfied &&
-    user.plan === 'free' &&
-    user.trialEndsAt instanceof Date &&
-    user.trialEndsAt.getTime() > nowMs
+    emailGateSatisfied && user.plan === 'free' && user.trialEndsAt instanceof Date && user.trialEndsAt.getTime() > nowMs
   );
 }
 

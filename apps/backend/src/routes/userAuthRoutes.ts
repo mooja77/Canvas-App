@@ -15,6 +15,7 @@ import { nanoid } from 'nanoid';
 import { AppError } from '../middleware/errorHandler.js';
 import { sendPasswordResetEmail, sendVerificationEmail } from '../lib/email.js';
 import { isProTrialActive, issueVerificationToken } from '../lib/trialConfirmSwitch.js';
+import { grantOneTimeTrial } from '../lib/oneTimeTrial.js';
 import { isEligibleForTrialEndedNotice, notifyExpiredTrialForUser } from '../lib/trialExpiryNotice.js';
 import { logError } from '../lib/logger.js';
 import { trackActivationEvent } from '../lib/jms-events.js';
@@ -302,6 +303,7 @@ userAuthRoutes.post('/auth/email-login', authLimiter, async (req, res, next) => 
       ip: hashedIp,
       path: '/api/auth/email-login',
     });
+    await grantOneTimeTrial(user.id);
 
     const jwt = signUserToken(user.id, user.role, currentPlan);
 
@@ -666,6 +668,8 @@ userAuthRoutes.get('/auth/me', auth, async (req, res, next) => {
         method: 'GET',
       });
       user.plan = validPlan;
+      const grantedTrialEndsAt = await grantOneTimeTrial(user.id);
+      if (grantedTrialEndsAt) user.trialEndsAt = grantedTrialEndsAt;
 
       // Count resources for usage.
       //
@@ -698,6 +702,8 @@ userAuthRoutes.get('/auth/me', auth, async (req, res, next) => {
       // trialEndsAt to render a countdown banner.
       const trialActive = isProTrialActive(user);
       const effectivePlan = trialActive ? 'pro' : user.plan;
+      // The auth middleware set this before a trial granted just above.
+      res.setHeader('X-User-Plan', effectivePlan);
 
       // Only expose trialEndsAt for accounts that have never held a Stripe
       // subscription and are not grandfathered legacyPricing users, so a
@@ -793,8 +799,11 @@ userAuthRoutes.post('/auth/link-account', auth, async (req, res, next) => {
     }
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
-    const verifyToken = crypto.randomBytes(32).toString('hex');
-    const verifyExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const {
+      token: verifyToken,
+      dbHash: verifyTokenHash,
+      expiresAt: verifyExpiry,
+    } = issueVerificationToken({ email: normalizedEmail });
 
     const user = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const newUser = await tx.user.create({
@@ -804,7 +813,7 @@ userAuthRoutes.post('/auth/link-account', auth, async (req, res, next) => {
           name: name?.trim() || access.name,
           plan: 'pro', // Grandfathered
           legacyPricing: true,
-          verificationTokenHash: sha256(verifyToken),
+          verificationTokenHash: verifyTokenHash,
           verificationTokenExpiry: verifyExpiry,
           signupDevice: deviceSummary(req.headers['user-agent']),
           emailPreference: {

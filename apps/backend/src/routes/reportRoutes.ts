@@ -38,7 +38,7 @@ function requireUserId(req: import('express').Request): string {
 reportRoutes.post('/reports/schedule', validate(createScheduleSchema), async (req, res, next) => {
   try {
     const userId = requireUserId(req);
-    await requireVerifiedEmail(userId, 'schedule report emails');
+    await requireVerifiedEmail(req, 'schedule report emails');
     const { canvasId, frequency, dayOfWeek } = req.body;
 
     if (canvasId) {
@@ -112,7 +112,7 @@ reportRoutes.put(
     try {
       const userId = requireUserId(req);
       if (req.body.enabled === true) {
-        await requireVerifiedEmail(userId, 'enable report emails');
+        await requireVerifiedEmail(req, 'enable report emails');
       }
       const { id } = req.params;
 

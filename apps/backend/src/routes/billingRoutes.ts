@@ -210,7 +210,6 @@ billingRoutes.post('/billing/create-portal', auth, async (req: Request, res: Res
     const stripe = getStripe();
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user?.stripeCustomerId) throw new AppError('No billing account found', 404);
-    assertVerifiedEmail(user.emailVerified, 'manage billing');
 
     const appUrl = process.env.APP_URL || 'http://localhost:5174';
     const session = await stripe.billingPortal.sessions.create({

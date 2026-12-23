@@ -23,7 +23,7 @@ collaborationRoutes.post('/canvas/:id/collaborators', validateParams(canvasIdPar
   try {
     const dashboardAccessId = getAuthId(req);
     const userId = getAuthUserId(req);
-    await requireVerifiedEmail(userId, 'invite collaborators');
+    await requireVerifiedEmail(req, 'invite collaborators');
     const canvas = await getOwnedCanvas(req.params.id, dashboardAccessId, userId, { requireOwner: true });
 
     const { userId: bodyUserId, email, role } = req.body;

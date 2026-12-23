@@ -1,3 +1,4 @@
+import type { Request } from 'express';
 import { prisma } from './prisma.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { isTrialConfirmEnabled } from './trialConfirmCore.js';
@@ -9,6 +10,7 @@ export {
   isProTrialActive,
   issueVerificationToken,
   matchVerificationToken,
+  trialConfirmStartedAt,
   verificationLinkExpiryLabel,
   type IssuedVerificationToken,
 } from './trialConfirmCore.js';
@@ -29,17 +31,19 @@ export function assertVerifiedEmail(emailVerified: boolean | null | undefined, a
 }
 
 /**
- * Async guard for routes that only have `userId` on `req`.
+ * Async guard for routes that have not loaded the user. An access-code session
+ * carries no `req.userId`, so the account its code is linked to is checked
+ * instead. A code with no linked account has no address to confirm.
  * Enforced only when QC_TRIAL_CONFIRM_ENABLED=1.
  */
 export async function requireVerifiedEmail(
-  userId: string | undefined,
+  req: Pick<Request, 'userId' | 'dashboardAccess'>,
   actionDescription: string,
-  db: { user: { findUnique: typeof prisma.user.findUnique } } = prisma,
 ): Promise<void> {
   if (!isTrialConfirmEnabled()) return;
+  const userId = req.userId ?? req.dashboardAccess?.userId;
   if (!userId) return;
-  const user = await db.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { emailVerified: true },
   });

@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { nanoid } from 'nanoid';
 import { prisma } from './prisma.js';
+import { grantOneTimeTrial } from './oneTimeTrial.js';
 import { sha256 } from '../utils/hashing.js';
 
 /**
@@ -33,9 +34,10 @@ import { sha256 } from '../utils/hashing.js';
  *  - a bring-your-own AI key, which would send the owner's transcripts to an
  *    AI provider account the unproven party controls.
  *
- * Unverified accounts are on Free without the trial overlay, and Free allows no
- * collaborators or share links, so in the innocent case those grants can only
- * exist if the account paid. The cost of revoking them is a re-invite; the cost
+ * An unverified account cannot have shared or invited anyone: it is either on
+ * Free without the trial overlay, or (QC_TRIAL_CONFIRM_ENABLED) refused until
+ * the address is confirmed. In the innocent case those grants can only exist if
+ * the account paid. The cost of revoking them is a re-invite; the cost
  * of keeping them is a stranger reading someone's interviews.
  */
 export interface AccountClaimResult {
@@ -76,6 +78,10 @@ export async function claimUnverifiedAccount(
   lifecycleCohortStartedAt: Date | null,
   opts: { consumeVerificationTokenHash?: string } = {},
 ): Promise<{ user: Awaited<ReturnType<typeof prisma.user.update>>; result: AccountClaimResult }> {
+  // The claim marks the address confirmed, after which nobody could tell that
+  // this account never had its trial.
+  await grantOneTimeTrial(user.id);
+
   // Every token issued before this instant is rejected (tokens carry a
   // millisecond issue time, utils/jwt.ts tokenIssuedAtMs); the session the
   // caller signs straight after this is issued later and stays valid.

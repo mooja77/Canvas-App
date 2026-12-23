@@ -144,7 +144,7 @@ seatRoutes.post('/billing/seats/preview', async (req: Request, res: Response, ne
 seatRoutes.post('/billing/seats', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const ownerId = requireEmailUser(req);
-    await requireVerifiedEmail(ownerId, 'change paid seats');
+    await requireVerifiedEmail(req, 'change paid seats');
     const quantity = parseQuantity(req.body);
     const result = await withSeatLock(ownerId, async () => {
       const status = await getSeatStatus(ownerId, { persistGrace: false });
@@ -196,7 +196,7 @@ seatRoutes.post('/billing/seats', async (req: Request, res: Response, next: Next
 seatRoutes.post('/billing/seats/upgrade-to-team', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const ownerId = requireEmailUser(req);
-    await requireVerifiedEmail(ownerId, 'upgrade to a paid Team plan');
+    await requireVerifiedEmail(req, 'upgrade to a paid Team plan');
     await withSeatLock(ownerId, async () => {
       const status = await getSeatStatus(ownerId, { persistGrace: false });
       if (!status.teamUpgrade) throw new AppError('Only a Pro plan can be upgraded to Team here.', 409);

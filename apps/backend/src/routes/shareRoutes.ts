@@ -95,7 +95,7 @@ shareRoutes.post('/canvas/:id/share', validateParams(canvasIdParam), checkShareL
   try {
     const dashboardAccessId = getAuthId(req);
     const userId = getAuthUserId(req);
-    await requireVerifiedEmail(userId, 'share a canvas publicly');
+    await requireVerifiedEmail(req, 'share a canvas publicly');
     await getOwnedCanvas(req.params.id, dashboardAccessId, userId, { requireOwner: true });
 
     const expiresAt = resolveExpiry(req.body);
