@@ -260,7 +260,7 @@ function Pagination({
 
 // ─── Dashboard Tab ───
 
-function DashboardTab({ adminKey }: { adminKey: string }) {
+export function DashboardTab({ adminKey }: { adminKey: string }) {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -299,7 +299,7 @@ function DashboardTab({ adminKey }: { adminKey: string }) {
         <StatCard
           label="MRR"
           value={`$${(data.mrr ?? 0).toLocaleString()}`}
-          sub={data.errorCount24h > 0 ? `${data.errorCount24h} errors` : undefined}
+          sub={data.errorCount24h > 0 ? `${data.errorCount24h} ${data.errorCount24h === 1 ? 'error' : 'errors'}` : undefined}
         />
       </div>
 
