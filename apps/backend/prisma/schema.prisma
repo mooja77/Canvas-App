@@ -103,6 +103,7 @@ model User {
   canvasTextCodings    CanvasTextCoding[]
   collaborations       CanvasCollaborator[] @relation("CollaboratorUser")
   invitedCollaborators CanvasCollaborator[] @relation("CollaboratorInviter")
+  accessHolds          AccessHold[]
 
   @@index([email])
   @@index([stripeCustomerId])
@@ -133,6 +134,21 @@ model CanvasTemplate {
   @@unique([name, createdBy])
   @@index([isPublic, category])
   @@index([createdBy])
+}
+
+// Access paused after a password reset until the owner answers "Did you set up
+// this workspace?" (src/lib/accessHold.ts). `data` is the removed rows as JSON;
+// provider keys inside it stay encrypted. answer: null | yes | no.
+model AccessHold {
+  id         String    @id @default(cuid())
+  userId     String
+  data       String
+  answer     String?
+  answeredAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, answer])
 }
 
 model UserAiConfig {

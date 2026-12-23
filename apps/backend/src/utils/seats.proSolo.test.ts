@@ -51,6 +51,7 @@ const prismaMock = {
   canvasCollaborator: { findMany: vi.fn(async () => state.editors) },
   codingCanvas: { findUnique: vi.fn(async () => ({ userId: 'owner', dashboardAccess: null })) },
   teamMember: { findMany: vi.fn(async () => []) },
+  accessHold: { findFirst: vi.fn(async (): Promise<{ id: string } | null> => null) },
   subscription: {
     findUnique: vi.fn(async () => state.owner?.subscription ?? null),
     update: vi.fn(async (args: { data: { quantity?: number; stripePriceId?: string } }) => {
@@ -329,6 +330,14 @@ describe('Pro solo: a Pro subscription with quantity > 1', () => {
     // The coder is still in grace, and still unseated: Pro seats never let a second person edit.
     const s = await seats.getSeatStatus('owner');
     expect(s).toMatchObject({ seatsPurchased: 1, subscriptionQuantity: 1, unseatedCount: 1, enforcing: false });
+  });
+
+  it('keeps the seats while the owner still has to say who set the workspace up', async () => {
+    state.owner!.subscription!.quantity = 3;
+    stripeState.quantity = 3;
+    prismaMock.accessHold.findFirst.mockResolvedValueOnce({ id: 'hold-1' });
+    await expect(seats.releaseUnusedSeats('owner')).resolves.toBeNull();
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
   });
 
   it('a Pro subscription at quantity 1 is left alone', async () => {

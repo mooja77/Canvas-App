@@ -2,8 +2,8 @@ import type { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { nanoid } from 'nanoid';
 import { prisma } from './prisma.js';
+import { pauseAccess } from './accessHold.js';
 import { closeAccountSockets } from './socket.js';
-import { logError } from './logger.js';
 import { sha256 } from '../utils/hashing.js';
 
 /**
@@ -81,8 +81,6 @@ export async function claimUnverifiedAccount(
   lifecycleCohortStartedAt: Date | null,
   opts: {
     consumeVerificationTokenHash?: string;
-    /** Password reset: consume exactly this reset token and set the new password. */
-    resetPassword?: { tokenHash: string; passwordHash: string };
   } = {},
 ): Promise<{ user: Awaited<ReturnType<typeof prisma.user.update>>; result: AccountClaimResult }> {
   // Every token issued before this instant is rejected (tokens carry a
@@ -101,18 +99,11 @@ export async function claimUnverifiedAccount(
       });
       if (consumed.count !== 1) throw new VerificationTokenAlreadyUsedError();
     }
-    if (opts.resetPassword) {
-      const consumed = await tx.user.updateMany({
-        where: { id: user.id, emailVerified: false, resetTokenHash: opts.resetPassword.tokenHash },
-        data: { resetTokenHash: null, resetTokenExpiry: null },
-      });
-      if (consumed.count !== 1) throw new VerificationTokenAlreadyUsedError();
-    }
     const updated = await tx.user.update({
       where: { id: user.id },
       data: {
         emailVerified: true,
-        passwordHash: opts.resetPassword?.passwordHash ?? '',
+        passwordHash: '',
         resetTokenHash: null,
         resetTokenExpiry: null,
         verificationTokenHash: null,
@@ -149,10 +140,7 @@ export async function claimUnverifiedAccount(
     };
   });
 
-  // The database is already settled; a socket problem must not undo or fail it.
-  await closeAccountSockets(user.id).catch((error) =>
-    logError(error as Error, { action: 'accountClaim.closeSockets', userId: user.id }),
-  );
+  await closeAccountSockets(user.id);
 
   return { user: out.updated, result: out.result };
 }
@@ -165,4 +153,54 @@ export async function claimUnverifiedAccount(
 export async function mintReplacementAccessCode(): Promise<{ sha256Index: string; bcryptHash: string }> {
   const accessCode = `USR-${nanoid(12)}`;
   return { sha256Index: sha256(accessCode), bcryptHash: await bcrypt.hash(accessCode, 12) };
+}
+
+/**
+ * Set a new password from a reset link. The link is used up, the password
+ * changes and every session ends together, so a link works once.
+ *
+ * On a confirmed account that is all. When the address is not confirmed, the
+ * link has now confirmed it, the access code is replaced, and everyone else's
+ * access is paused until the owner says whether they set the workspace up
+ * (lib/accessHold.ts). `accessPaused` says whether there is anything to ask.
+ */
+export async function resetPasswordWithToken(
+  user: { id: string; emailVerified: boolean },
+  tokenHash: string,
+  passwordHash: string,
+): Promise<{ accessPaused: boolean }> {
+  const freshAccessCode = user.emailVerified ? null : await mintReplacementAccessCode();
+  const accessPaused = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const consumed = await tx.user.updateMany({
+      where: { id: user.id, emailVerified: user.emailVerified, resetTokenHash: tokenHash },
+      data: { resetTokenHash: null, resetTokenExpiry: null },
+    });
+    if (consumed.count !== 1) throw new VerificationTokenAlreadyUsedError();
+    await tx.user.update({
+      where: { id: user.id },
+      data: {
+        passwordHash,
+        // Read after the row is locked: a sign-in that checked the old password
+        // before this point has an earlier issue time, a later one waits for
+        // this transaction and is refused (email-login).
+        sessionsInvalidAt: new Date(),
+        ...(freshAccessCode
+          ? {
+              emailVerified: true,
+              verificationTokenHash: null,
+              verificationTokenExpiry: null,
+              lifecycleCohortStartedAt: null,
+            }
+          : {}),
+      },
+    });
+    if (!freshAccessCode) return false;
+    await tx.dashboardAccess.updateMany({
+      where: { userId: user.id },
+      data: { accessCode: freshAccessCode.sha256Index, accessCodeHash: freshAccessCode.bcryptHash },
+    });
+    return pauseAccess(tx, user.id);
+  });
+  await closeAccountSockets(user.id);
+  return { accessPaused };
 }

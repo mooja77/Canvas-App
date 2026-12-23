@@ -19,6 +19,8 @@ const { db, prismaFake } = vi.hoisted(() => {
     teamMember: [] as Row[],
     userAiConfig: [] as Row[],
     integration: [] as Row[],
+    accessHold: [] as Row[],
+    emailPreference: [] as Row[],
     subscription: [] as Row[],
   };
   const relation: Record<string, (row: Row) => Row | null> = {
@@ -37,16 +39,42 @@ const { db, prismaFake } = vi.hoisted(() => {
         return matches(relation[key](row), 'is' in w ? (w.is as Row) : w);
       }
       if (want && typeof want === 'object' && 'not' in (want as Row)) return row[key] !== (want as Row).not;
+      if (want && typeof want === 'object' && 'in' in (want as Row))
+        return ((want as Row).in as unknown[]).includes(row[key]);
       return row[key] === want;
     });
   }
+  // The unique indexes the restore can meet.
+  const taken: Record<string, (a: Row, b: Row) => boolean> = {
+    canvasCollaborator: (a, b) => a.canvasId === b.canvasId && a.userId === b.userId,
+    userAiConfig: (a, b) => a.userId === b.userId,
+  };
   const model = (name: keyof typeof db) => ({
     findUnique: async ({ where, include }: { where: Row; include?: Row }) => {
       const row = db[name].find((r) => matches(r, where));
       if (!row) return null;
-      return include?.dashboardAccess ? { ...row, dashboardAccess: relation.dashboardAccess(row) } : { ...row };
+      return {
+        ...row,
+        ...(include?.dashboardAccess ? { dashboardAccess: relation.dashboardAccess(row) } : {}),
+        ...(include?.subscription ? { subscription: null } : {}),
+      };
     },
-    findMany: async ({ where }: { where: Row }) => db[name].filter((r) => matches(r, where)),
+    findMany: async ({ where, select }: { where: Row; select?: Row }) =>
+      structuredClone(db[name].filter((r) => matches(r, where))).map((r) =>
+        select ? Object.fromEntries(Object.keys(select).map((key) => [key, r[key]])) : r,
+      ),
+    findFirst: async ({ where }: { where: Row }) => db[name].find((r) => matches(r, where)) ?? null,
+    count: async () => 0,
+    create: async ({ data }: { data: Row }) => {
+      const row = { id: `${name}-${db[name].length + 1}`, ...(name === 'accessHold' ? { answer: null } : {}), ...data };
+      db[name].push(row);
+      return row;
+    },
+    createMany: async ({ data }: { data: Row[] }) => {
+      const fresh = data.filter((row) => !db[name].some((r) => r.id === row.id || taken[name]?.(r, row)));
+      db[name].push(...fresh);
+      return { count: fresh.length };
+    },
     update: async ({ where, data }: { where: Row; data: Row }) => {
       const row = db[name].find((r) => matches(r, where));
       if (!row) throw new Error(`${name} not found`);
@@ -64,6 +92,7 @@ const { db, prismaFake } = vi.hoisted(() => {
     },
   });
   const prismaFake: Row = Object.fromEntries((Object.keys(db) as (keyof typeof db)[]).map((n) => [n, model(n)]));
+  for (const name of ['canvasTranscript', 'canvasQuestion']) prismaFake[name] = { count: async () => 0 };
   prismaFake.$transaction = async (fn: (tx: unknown) => unknown) => {
     const before = structuredClone(db);
     try {
@@ -100,6 +129,8 @@ import request from 'supertest';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import { io as connect, type Socket } from 'socket.io-client';
+import { logAudit } from '../../middleware/auditLog.js';
+import { releaseUnusedSeats } from '../../utils/seats.js';
 import { userAuthRoutes } from '../../routes/userAuthRoutes.js';
 import { errorHandler } from '../../middleware/errorHandler.js';
 import { signUserToken } from '../../utils/jwt.js';
@@ -135,6 +166,7 @@ async function seed(emailVerified: boolean) {
         sessionsInvalidAt: null,
       },
       { id: 'u2', email: 'second@example.com', name: 'Second', sessionsInvalidAt: null },
+      { id: 'u3', email: 'third@example.com', name: 'Third', sessionsInvalidAt: null },
     ],
     dashboardAccess: [
       {
@@ -150,7 +182,7 @@ async function seed(emailVerified: boolean) {
       { id: 'c2', userId: 'u2', dashboardAccessId: 'd2', deletedAt: null },
     ],
     canvasCollaborator: [
-      { id: 'k1', canvasId: 'c1', userId: 'u2', role: 'editor' },
+      { id: 'k1', canvasId: 'c1', userId: 'u2', role: 'editor', invitedBy: 'u1' },
       { id: 'k2', canvasId: 'c2', userId: 'u3', role: 'editor' },
     ],
     canvasShare: [
@@ -171,6 +203,8 @@ async function seed(emailVerified: boolean) {
       { id: 'i2', userId: 'u2' },
     ],
     subscription: [],
+    accessHold: [],
+    emailPreference: [{ id: 'p1', userId: 'u1', lifecycle: true }],
   });
 }
 
@@ -189,35 +223,127 @@ const signIn = (password: string) => request(app).post('/api/auth/email-login').
 describe('password reset', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('leaves only the new password on an account whose address was never confirmed', async () => {
-    await seed(false);
-    const session = `jwt=${signUserToken('u1', 'researcher', 'free')}`;
-    const token = await requestReset();
-    expect((await reset(token)).status).toBe(200);
-
+  const GRANTS = ['userAiConfig', 'integration', 'canvasShare', 'canvasCollaborator', 'teamMember'] as const;
+  const onlyOthers = () => {
     expect(ids('userAiConfig')).toEqual(['a2']);
     expect(ids('integration')).toEqual(['i2']);
     expect(ids('canvasShare')).toEqual(['s2']);
     expect(ids('canvasCollaborator')).toEqual(['k2']);
     expect(ids('teamMember')).toEqual(['m1']);
-    // The research itself stays.
     expect(ids('codingCanvas')).toEqual(['c1', 'c2']);
+  };
+  const me = (cookie: string[]) => request(app).get('/api/auth/me').set('Cookie', cookie);
+  const answer = (cookie: string[], value: unknown) =>
+    request(app).post('/api/auth/access-review').set('Cookie', cookie).send({ answer: value });
+  const cookieOf = (res: request.Response) => res.headers['set-cookie'] as unknown as string[];
+
+  it('address not confirmed: old sign-ins end, access pauses, and the reply asks who set it up', async () => {
+    await seed(false);
+    const session = `jwt=${signUserToken('u1', 'researcher', 'free')}`;
+    const res = await reset(await requestReset());
+    expect(res.status).toBe(200);
+    expect(res.body.data.accessReview).toEqual({
+      people: [{ name: 'Second', email: 'second@example.com' }],
+      shareLinks: 1,
+      aiKey: true,
+      connections: 1,
+    });
+    expect(res.body.data.user).toMatchObject({ id: 'u1', emailVerified: true });
+    onlyOthers();
+    expect(releaseUnusedSeats).not.toHaveBeenCalled();
 
     expect((await signIn(oldPassword)).status).toBe(401);
-    const signedIn = await signIn(newPassword);
-    expect(signedIn.status).toBe(200);
-    expect(signedIn.body.data.user.emailVerified).toBe(true);
     const again = '/api/auth/resend-verification';
     expect((await request(app).post(again).set('Cookie', session)).status).toBe(401);
     expect((await request(app).post(again).set('x-dashboard-code', oldCode)).status).toBe(401);
-    expect((await request(app).post(again).set('Cookie', signedIn.headers['set-cookie'])).status).toBe(200);
+    // The reset itself signs the owner in, so they can answer.
+    expect((await me(cookieOf(res))).status).toBe(200);
+  });
+
+  it('asks again at the next sign-in when the page was closed, and stays paused until then', async () => {
+    await seed(false);
+    await reset(await requestReset());
+    const cookie = cookieOf(await signIn(newPassword));
+    expect((await me(cookie)).body.data.accessReview.shareLinks).toBe(1);
+    expect((await answer(cookie, 'maybe')).status).toBe(400);
+    onlyOthers();
+    expect((await me(cookie)).body.data.accessReview).not.toBeNull();
+  });
+
+  it('Yes puts everything back exactly as it was, in one press', async () => {
+    await seed(false);
+    const before = structuredClone(db);
+    const cookie = cookieOf(await reset(await requestReset()));
+    expect((await answer(cookie, 'yes')).status).toBe(200);
+    for (const name of GRANTS) {
+      expect(new Set(db[name].map((r) => JSON.stringify(r))), name).toEqual(
+        new Set(before[name].map((r) => JSON.stringify(r))),
+      );
+    }
+    expect((await me(cookie)).body.data.accessReview).toBeNull();
+    // The old ways in stay closed whatever the answer.
+    expect((await signIn(oldPassword)).status).toBe(401);
+    expect(db.dashboardAccess[0].accessCode).not.toBe(sha(oldCode));
+    expect(db.emailPreference[0].lifecycle).toBe(true);
+  });
+
+  it('Yes keeps a newer AI key and leaves out people and canvases deleted meanwhile', async () => {
+    await seed(false);
+    const cookie = cookieOf(await reset(await requestReset()));
+    db.userAiConfig.push({ id: 'newer', userId: 'u1' });
+    db.user = db.user.filter((u) => u.id !== 'u2');
+    expect((await answer(cookie, 'yes')).status).toBe(200);
+    expect(ids('userAiConfig')).toEqual(['a2', 'newer']);
+    expect(ids('canvasCollaborator')).toEqual(['k2']);
+    expect(ids('teamMember')).toEqual(['m1']);
+    expect(ids('canvasShare')).toEqual(['s2', 's1']);
+  });
+
+  it('No leaves it all off, keeps the record, stops optional email and frees the seats', async () => {
+    await seed(false);
+    const cookie = cookieOf(await reset(await requestReset()));
+    expect((await answer(cookie, 'no')).status).toBe(200);
+    onlyOthers();
+    expect(db.accessHold).toHaveLength(1);
+    expect(JSON.parse(db.accessHold[0].data as string).collaborators[0].id).toBe('k1');
+    expect(db.emailPreference[0].lifecycle).toBe(false);
+    expect(releaseUnusedSeats).toHaveBeenCalledWith('u1');
+    expect((await me(cookie)).body.data.accessReview).toBeNull();
+    // A later press, or an old open page, cannot bring it back.
+    expect((await answer(cookie, 'yes')).status).toBe(200);
+    onlyOthers();
+  });
+
+  it('asks nothing when nobody else has access', async () => {
+    await seed(false);
+    Object.assign(db, { canvasShare: [], canvasCollaborator: [], teamMember: [], userAiConfig: [], integration: [] });
+    const res = await reset(await requestReset());
+    expect(res.body.data).toBeUndefined();
+    expect(db.accessHold).toHaveLength(0);
+    expect((await signIn(newPassword)).body.data.user.emailVerified).toBe(true);
+  });
+
+  it('a sign-in that started before the reset does not finish after it', async () => {
+    await seed(false);
+    const token = await requestReset();
+    const compare = vi.spyOn(bcrypt, 'compare').mockImplementationOnce(async () => {
+      await reset(token);
+      return true;
+    });
+    const late = await signIn(oldPassword);
+    compare.mockRestore();
+    expect(late.status).toBe(401);
+    expect(late.headers['set-cookie']).toBeUndefined();
   });
 
   it('a confirmed owner who forgot their password keeps everything', async () => {
     await seed(true);
     const before = structuredClone(db);
     const token = await requestReset();
-    expect((await reset(token)).status).toBe(200);
+    const res = await reset(token);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toBeUndefined();
+    expect(logAudit).not.toHaveBeenCalled();
 
     for (const name of [
       'userAiConfig',
@@ -230,7 +356,8 @@ describe('password reset', () => {
       expect(db[name], name).toEqual(before[name]);
     }
     expect((await signIn(oldPassword)).status).toBe(401);
-    expect((await signIn(newPassword)).status).toBe(200);
+    const cookie = cookieOf(await signIn(newPassword));
+    expect((await me(cookie)).body.data.accessReview).toBeNull();
   });
 
   it('asking for a link, a wrong link and an expired link change nothing', async () => {

@@ -10,6 +10,7 @@ vi.hoisted(() => {
 const { mockPrisma } = vi.hoisted(() => {
   const mockPrisma = {
     user: {
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
@@ -37,6 +38,7 @@ const { mockPrisma } = vi.hoisted(() => {
     trainingAttempt: { findMany: vi.fn().mockResolvedValue([]) },
     researchRepository: { findMany: vi.fn().mockResolvedValue([]) },
     canvasTemplate: { findMany: vi.fn().mockResolvedValue([]) },
+    accessHold: { findMany: vi.fn().mockResolvedValue([]) },
     emailPreference: {
       findUnique: vi.fn().mockResolvedValue(null),
       create: vi.fn().mockResolvedValue({}),
@@ -637,6 +639,7 @@ describe('User auth integration tests', () => {
         resetTokenExpiry: futureDate,
       });
       mockPrisma.user.update.mockResolvedValue({});
+      mockPrisma.$transaction.mockImplementationOnce(async (fn: (tx: unknown) => Promise<unknown>) => fn(mockPrisma));
       (sha256 as ReturnType<typeof vi.fn>).mockReturnValue('sha256hash');
 
       const res = await request(app).post('/api/auth/reset-password').send({

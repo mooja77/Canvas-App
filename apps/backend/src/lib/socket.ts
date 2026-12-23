@@ -5,6 +5,7 @@ import { join, leave, leaveAll, getPresence, updateCursor } from './presence.js'
 import { prisma } from './prisma.js';
 import { corsOrigin } from '../utils/origins.js';
 import { editorHasSeat } from '../utils/seats.js';
+import { logError } from './logger.js';
 
 type CanvasSocketRole = 'owner' | 'editor' | 'viewer';
 
@@ -71,18 +72,23 @@ export async function revokeCanvasAccess(canvasId: string, userId: string): Prom
  * sitting in a canvas it owns. Session and collaborator checks run when a
  * socket connects, joins or publishes, so one that is already in a room keeps
  * receiving until it is closed. Clients with current access can reconnect.
+ * Never throws: the account change it follows is already saved.
  */
 export async function closeAccountSockets(userId: string): Promise<void> {
   if (!io) return;
-  const canvases = await prisma.codingCanvas.findMany({
-    where: { OR: [{ userId }, { dashboardAccess: { is: { userId } } }] },
-    select: { id: true },
-  });
-  const ownedRooms = new Set(canvases.map((canvas) => `canvas:${canvas.id}`));
-  for (const socket of await io.fetchSockets()) {
-    if (socket.data.userId === userId || [...socket.rooms].some((room) => ownedRooms.has(room))) {
-      socket.disconnect(true);
+  try {
+    const canvases = await prisma.codingCanvas.findMany({
+      where: { OR: [{ userId }, { dashboardAccess: { is: { userId } } }] },
+      select: { id: true },
+    });
+    const ownedRooms = new Set(canvases.map((canvas) => `canvas:${canvas.id}`));
+    for (const socket of await io.fetchSockets()) {
+      if (socket.data.userId === userId || [...socket.rooms].some((room) => ownedRooms.has(room))) {
+        socket.disconnect(true);
+      }
     }
+  } catch (error) {
+    logError(error as Error, { action: 'socket.closeAccountSockets', userId });
   }
 }
 
