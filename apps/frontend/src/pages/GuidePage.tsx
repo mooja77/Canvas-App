@@ -941,7 +941,7 @@ export default function GuidePage() {
             </p>
             <p className="mt-3 text-sm leading-6 text-gray-700 dark:text-gray-300">
               Please do not email participant data or transcripts. Describe the task and file format, or use a small
-              sample example. We will suggest a safe way to use the authenticated in-app import.
+              made-up example. We will suggest a safe way to use the authenticated in-app import.
             </p>
             <a
               href="mailto:support@qualcanvas.com?subject=QualCanvas%20setup%20help"

@@ -241,7 +241,7 @@ export default function CaseManagerPanel({ onClose }: CaseManagerPanelProps) {
                     caseNameRef.current?.focus();
                   }}
                 >
-                  Fill a sample example (not saved)
+                  Fill an example (not saved)
                 </button>
               </div>
             </div>
