@@ -112,7 +112,7 @@ const SECTIONS: GuideSection[] = [
             'Visit qualcanvas.com and click "Start Free" or "Sign In".',
             'Choose Google or create an email account with your name, email and password. No card is needed for the Free plan.',
             'On the first screen, paste your own transcript to start coding straight away, or answer the two optional starting questions and choose a template or a blank canvas.',
-            'Use Transcript → Paste Text to add a short fictional practice paragraph. Give it a title, then save it.',
+            'Use Transcript → Paste Text to add a short practice paragraph. Give it a title, then save it.',
             'Highlight one sentence, type a short code name and press Enter. Your saved coded excerpt is your first result.',
           ]}
         />
@@ -941,7 +941,7 @@ export default function GuidePage() {
             </p>
             <p className="mt-3 text-sm leading-6 text-gray-700 dark:text-gray-300">
               Please do not email participant data or transcripts. Describe the task and file format, or use a small
-              fictional example. We will suggest a safe way to use the authenticated in-app import.
+              sample example. We will suggest a safe way to use the authenticated in-app import.
             </p>
             <a
               href="mailto:support@qualcanvas.com?subject=QualCanvas%20setup%20help"

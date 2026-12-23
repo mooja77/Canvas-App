@@ -52,7 +52,7 @@ async function makeSamplePage(): Promise<File> {
   ctx.fillText('SAMPLE — ward handover board (field photo)', 40, 60);
   ctx.font = '22px sans-serif';
   ctx.fillStyle = '#6b7280';
-  ctx.fillText('Fictional example for trying region coding. Delete it when you are done.', 40, 95);
+  ctx.fillText('Sample image for trying region coding. Delete it when you are done.', 40, 95);
   const notes: [number, number, string, string][] = [
     [40, 140, '#fde68a', 'Bed 4: family asking again about discharge'],
     [520, 140, '#bfdbfe', 'Short-staffed nights all week'],

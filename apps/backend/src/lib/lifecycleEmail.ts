@@ -441,7 +441,7 @@ export function lifecycleTemplate(
       ctaUrl: appLink('/training#learning-path'),
       bodyHtml: `
         <p style="margin:0 0 18px;">Hi ${name},</p>
-        <p style="margin:0 0 18px;">If the empty canvas feels unfamiliar, follow the eight-video first-project path. It covers project setup, transcripts, coding, analysis, memos, export and the complete workflow using only fictional demonstration data.</p>
+        <p style="margin:0 0 18px;">If the empty canvas feels unfamiliar, follow the eight-video first-project path. It covers project setup, transcripts, coding, analysis, memos, export and the complete workflow using sample data.</p>
         <p style="margin:0;">Each lesson is focused, and you can keep QualCanvas open beside the video while you practise with a small synthetic project.</p>${nextStepParagraph(progress)}`,
     };
   }

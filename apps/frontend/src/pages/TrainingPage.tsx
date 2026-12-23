@@ -135,7 +135,7 @@ export function TrainingPage() {
             </div>
             <div className="col-span-2 rounded-xl bg-slate-950/70 p-4">
               <dt className="text-xs uppercase tracking-wider text-slate-400">Every example</dt>
-              <dd className="mt-1 text-base font-semibold text-white">Fictional, synthetic and safe to learn from</dd>
+              <dd className="mt-1 text-base font-semibold text-white">Sample data, safe to learn from</dd>
             </div>
           </dl>
         </div>
