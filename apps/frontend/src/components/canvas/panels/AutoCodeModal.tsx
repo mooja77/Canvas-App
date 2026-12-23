@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from 'react';
 import { useCanvasStore, useActiveCanvas } from '../../../stores/canvasStore';
+import { apiErrorMessage } from '../../../services/api';
 import type { CanvasQuestion, CanvasTranscript } from '@qualcanvas/shared';
 import toast from 'react-hot-toast';
 import { useEscapeToClose } from '../../../hooks/useEscapeToClose';
@@ -97,8 +98,9 @@ export default function AutoCodeModal({ onClose }: AutoCodeModalProps) {
       onClose();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      const msg = err?.response?.data?.error || err?.message || 'Auto-coding failed';
-      toast.error(msg);
+      toast.error(
+        apiErrorMessage(err, "We couldn't run auto-coding just now. Check your search pattern and click Auto-Code again."),
+      );
     } finally {
       setLoading(false);
     }

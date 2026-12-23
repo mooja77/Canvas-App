@@ -11,7 +11,7 @@ import {
   formatUsdAmount,
   maxAnnualSavingPercent,
 } from '@qualcanvas/shared';
-import { billingApi } from '../services/api';
+import { apiErrorMessage, billingApi } from '../services/api';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PageShell from '../components/marketing/PageShell';
 import Eyebrow from '../components/marketing/Eyebrow';
@@ -151,7 +151,7 @@ export default function PricingPage() {
 
     const priceId = priceIds[tier][period];
     if (!priceId) {
-      toast.error('Billing is not configured yet');
+      toast.error('Upgrades are not available right now. Try again in a few minutes.');
       return;
     }
 
@@ -164,7 +164,7 @@ export default function PricingPage() {
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to start checkout');
+      toast.error(apiErrorMessage(err, "We couldn't open checkout just now. Nothing was charged. Try again in a moment."));
     } finally {
       setLoading(false);
     }

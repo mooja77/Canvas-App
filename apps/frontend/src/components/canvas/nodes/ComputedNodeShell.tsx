@@ -2,6 +2,7 @@ import { memo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Handle, Position, NodeResizer } from '@xyflow/react';
 import { useCanvasStore, useRunningNodeId } from '../../../stores/canvasStore';
+import { apiErrorMessage } from '../../../services/api';
 import ConfirmDialog from '../ConfirmDialog';
 import { useNodeCollapsed } from './useNodeCollapsed';
 
@@ -65,8 +66,7 @@ function ComputedNodeShell({
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      const msg = err?.response?.data?.error || err?.message || 'Computation failed';
-      setError(msg);
+      setError(apiErrorMessage(err, "We couldn't run this analysis right now. Try again in a moment."));
     } finally {
       setRunning(false);
     }

@@ -23,7 +23,6 @@ export default function NotFoundPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
       <div className="text-center">
-        <p className="text-6xl font-bold text-brand-600 dark:text-brand-400 mb-4">404</p>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('notFound.title')}</h1>
         <p className="text-gray-500 dark:text-gray-400 mb-8">{t('notFound.message')}</p>
         <div className={`flex items-center justify-center gap-4${mobileTouchTargets ? ' flex-wrap' : ''}`}>
