@@ -975,6 +975,37 @@ export default function GuidePage() {
           ))}
 
           <section
+            aria-labelledby="guide-account-help-heading"
+            className="mb-10 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800/40"
+          >
+            <h2 id="guide-account-help-heading" className="text-xl font-semibold text-gray-900 dark:text-white">
+              Account, billing &amp; printing help pages
+            </h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2 text-sm">
+              <li>
+                <a href="/help/forgotten-password.html" className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300">
+                  Reset a forgotten password
+                </a>
+              </li>
+              <li>
+                <a href="/help/cancel.html" className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300">
+                  Cancel your subscription
+                </a>
+              </li>
+              <li>
+                <a href="/help/export-account.html" className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300">
+                  Export your account data (JSON)
+                </a>
+              </li>
+              <li>
+                <a href="/help/print.html" className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300">
+                  Print a report
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section
             aria-labelledby="guide-support-heading"
             className="rounded-xl border border-brand-200 bg-brand-50 p-6 dark:border-brand-800 dark:bg-brand-900/20"
           >

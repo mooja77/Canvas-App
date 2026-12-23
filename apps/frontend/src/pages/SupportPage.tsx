@@ -119,14 +119,6 @@ export default function SupportPage() {
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Please do not paste participant data or transcript text into an email.
             </p>
-            <p className="mt-6 text-sm">
-              <Link
-                to="/guide"
-                className="inline-flex min-h-[44px] items-center text-brand-600 dark:text-brand-400 hover:underline"
-              >
-                Read the user guide
-              </Link>
-            </p>
           </>
         ) : (
           <>
@@ -142,16 +134,41 @@ export default function SupportPage() {
               The chat is only available on this page and on your account page, so it never sits beside your
               transcripts. Please do not paste participant data or transcript text into the chat or an email.
             </p>
-            <p className="mt-6 text-sm">
-              <Link
-                to="/guide"
-                className="inline-flex min-h-[44px] items-center text-brand-600 dark:text-brand-400 hover:underline"
-              >
-                Read the user guide
-              </Link>
-            </p>
           </>
         )}
+        <section className="mt-6 space-y-2">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-white">Account, billing &amp; printing</h2>
+          <ul className="space-y-1 text-sm">
+            <li>
+              <a href="/help/forgotten-password.html" className="text-brand-600 dark:text-brand-400 hover:underline">
+                Reset a forgotten password
+              </a>
+            </li>
+            <li>
+              <a href="/help/cancel.html" className="text-brand-600 dark:text-brand-400 hover:underline">
+                Cancel your subscription
+              </a>
+            </li>
+            <li>
+              <a href="/help/export-account.html" className="text-brand-600 dark:text-brand-400 hover:underline">
+                Export your account data (JSON)
+              </a>
+            </li>
+            <li>
+              <a href="/help/print.html" className="text-brand-600 dark:text-brand-400 hover:underline">
+                Print a report
+              </a>
+            </li>
+          </ul>
+        </section>
+        <p className="mt-6 text-sm">
+          <Link
+            to="/guide"
+            className="inline-flex min-h-[44px] items-center text-brand-600 dark:text-brand-400 hover:underline"
+          >
+            Read the user guide
+          </Link>
+        </p>
       </div>
     </main>
   );
