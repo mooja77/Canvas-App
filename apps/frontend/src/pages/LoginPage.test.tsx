@@ -43,6 +43,8 @@ vi.mock('../stores/authStore', () => ({
 
 // Mock api
 vi.mock('../services/api', () => ({
+  apiErrorMessage: (err: { response?: { data?: { error?: string } } }, fallback: string) =>
+    err?.response?.data?.error || fallback,
   authApi: {
     emailLogin: vi.fn(),
     emailSignup: vi.fn(),

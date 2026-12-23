@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
-import { authApi } from '../services/api';
+import { apiErrorMessage, authApi } from '../services/api';
 import toast from 'react-hot-toast';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useAuthStore } from '../stores/authStore';
@@ -57,7 +57,9 @@ export default function ResetPasswordPage() {
       toast.success('Password reset successfully!');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Reset failed. The link may have expired.');
+      toast.error(
+        apiErrorMessage(err, "We couldn't reset your password right now. Try again, or request a new reset link."),
+      );
     } finally {
       setLoading(false);
     }

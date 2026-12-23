@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
-import { authApi, billingApi, reportApi, emailApi, type EmailPreferences } from '../services/api';
+import { apiErrorMessage, authApi, billingApi, reportApi, emailApi, type EmailPreferences } from '../services/api';
 import AiAccountSection from '../components/ai/AiAccountSection';
 import { getFrontendPlanLimits } from '../config/planLimits';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -217,7 +217,7 @@ export default function AccountPage() {
       const { url } = res.data.data;
       if (url) window.location.href = url;
     } catch {
-      toast.error('Failed to open billing portal');
+      toast.error("We couldn't open your billing page right now. Try again in a moment.");
     }
   };
 
@@ -302,7 +302,7 @@ export default function AccountPage() {
       navigate('/');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to delete account');
+      toast.error(apiErrorMessage(err, "We couldn't delete your account right now. Try again in a moment."));
     } finally {
       setDeleting(false);
     }

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore';
-import { authApi } from '../services/api';
+import { apiErrorMessage, authApi } from '../services/api';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { trackEvent } from '../utils/analytics';
 import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
@@ -241,9 +241,7 @@ export default function LoginPage() {
       navigate(returnTarget);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(
-        err.response?.data?.error || "That email and password don't match. Try again, or reset your password.",
-      );
+      toast.error(apiErrorMessage(err, 'Could not sign you in right now. Try again in a moment.'));
     } finally {
       setLoading(false);
     }
@@ -274,7 +272,7 @@ export default function LoginPage() {
       navigate(returnTarget);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Registration failed');
+      toast.error(apiErrorMessage(err, "We couldn't create your account right now. Check your details and try again."));
     } finally {
       setLoading(false);
     }

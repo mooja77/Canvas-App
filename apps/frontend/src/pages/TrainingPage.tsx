@@ -115,7 +115,7 @@ export function TrainingPage() {
               Learn one research outcome at a time.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-              Eighteen short, practical videos made from the real QualCanvas interface. Start with synthetic material,
+              Seventeen short, practical videos made from the real QualCanvas interface. Start with synthetic material,
               keep the evidence visible and build a process you can explain.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">

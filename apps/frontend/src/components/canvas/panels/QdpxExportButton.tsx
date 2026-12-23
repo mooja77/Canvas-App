@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { canvasApi } from '../../../services/api';
+import { apiErrorMessage, canvasApi } from '../../../services/api';
 import toast from 'react-hot-toast';
 import { useCanvasPlan } from '../../../hooks/useCanvasPlan';
 
@@ -14,7 +14,9 @@ export default function QdpxExportButton({ canvasId }: QdpxExportButtonProps) {
 
   const handleExport = async () => {
     if (effectivePlan === 'free') {
-      toast.error('QDPX export is available on Student, Pro, and Team plans.');
+      toast.error(
+        'NVivo / ATLAS.ti (.qdpx) export is available on Student, Pro, and Team plans. Visit Pricing to upgrade.',
+      );
       return;
     }
     setExporting(true);
@@ -32,7 +34,7 @@ export default function QdpxExportButton({ canvasId }: QdpxExportButtonProps) {
       toast.success('QDPX exported successfully');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to export QDPX');
+      toast.error(apiErrorMessage(err, "We couldn't export your project file. Try again in a moment."));
     } finally {
       setExporting(false);
     }

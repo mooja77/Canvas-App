@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { PUBLISHED_PRICES_USD, annualPricePerMonth } from '@qualcanvas/shared';
 import { formatMoney, seatsApi, type SeatHolder, type SeatStatus } from '../../services/seatsApi';
+import { apiErrorMessage } from '../../services/api';
 import { useSeatCharge } from '../../hooks/useSeatCharge';
 import ConfirmDialog from '../canvas/ConfirmDialog';
 
@@ -100,7 +101,9 @@ export default function SeatsPanel() {
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(err?.response?.data?.error || 'Could not add seats. Nothing was charged.');
+      toast.error(
+        apiErrorMessage(err, "We couldn't add seats just now. Nothing was charged. Click Add seats to try again."),
+      );
     } finally {
       setBusy(false);
     }
@@ -119,7 +122,9 @@ export default function SeatsPanel() {
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(err?.response?.data?.error || 'Could not upgrade. Nothing was charged.');
+      toast.error(
+        apiErrorMessage(err, "We couldn't upgrade right now. Nothing was charged. Click Upgrade to Team to try again."),
+      );
     } finally {
       setBusy(false);
     }
