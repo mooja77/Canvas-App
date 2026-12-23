@@ -237,11 +237,15 @@ describe('route classification stays in step across the app, the worker and the 
 
   it('the marketing loader refuses to run on app routes (stale service-worker copies)', () => {
     const script = read('public/cookie-consent.js');
-    const guard = script.match(/if \(\s*(\/\^[\s\S]*?\/)\.test\(/)?.[1];
-    expect(guard).toBeDefined();
-    const regex = new RegExp((guard as string).slice(1, -1));
-    for (const p of APP_PATHS) expect(regex.test(p), p).toBe(true);
-    for (const p of MARKETING_PATHS) expect(regex.test(p), p).toBe(false);
+    const list = (name: string) =>
+      [...(script.match(new RegExp(`var ${name} = \\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'([^']+)'/g)].map(
+        (m) => m[1],
+      );
+    const pages = list('PUBLIC_PAGES');
+    const sections = list('PUBLIC_SECTIONS');
+    const allowed = (p: string) => pages.includes(p) || sections.some((section) => p.startsWith(section));
+    for (const p of [...APP_PATHS, '/login']) expect(allowed(p), p).toBe(false);
+    for (const p of MARKETING_PATHS.filter((path) => path !== '/login')) expect(allowed(p), p).toBe(true);
   });
 });
 
