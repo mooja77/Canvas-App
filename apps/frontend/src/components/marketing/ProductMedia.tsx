@@ -201,7 +201,7 @@ export function OldWayDiagram() {
           <span className="h-2.5 w-2.5 rounded-full bg-gray-400/70" />
         </div>
         <span>Project_Final_v4.nvp</span>
-        <span className="text-gray-500 dark:text-gray-400">Desktop</span>
+        <span className="text-gray-600 dark:text-gray-300">Desktop</span>
       </div>
 
       {/* Rigid 3-pane split */}
@@ -216,11 +216,11 @@ export function OldWayDiagram() {
             <IconSvg d={ICON_PATHS.doc} className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">P01.docx</span>
           </div>
-          <div className="pl-3 flex items-center gap-1.5 opacity-60">
+          <div className="pl-3 flex items-center gap-1.5">
             <IconSvg d={ICON_PATHS.doc} className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">P02.docx</span>
           </div>
-          <div className="pl-3 flex items-center gap-1.5 opacity-60">
+          <div className="pl-3 flex items-center gap-1.5">
             <IconSvg d={ICON_PATHS.doc} className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">P03.docx</span>
           </div>
@@ -230,12 +230,12 @@ export function OldWayDiagram() {
           </div>
           <div className="pl-3 space-y-1 text-[11px]">
             <div className="truncate">Access_Friction</div>
-            <div className="pl-2 truncate opacity-75">Callback_delay</div>
-            <div className="pl-2 truncate opacity-75">Call_surge</div>
+            <div className="pl-2 truncate">Callback_delay</div>
+            <div className="pl-2 truncate">Call_surge</div>
             <div className="truncate">Workarounds</div>
-            <div className="pl-2 truncate opacity-75">Shared_notes</div>
+            <div className="pl-2 truncate">Shared_notes</div>
           </div>
-          <div className="pt-2 flex items-center gap-1.5 opacity-60">
+          <div className="pt-2 flex items-center gap-1.5">
             <IconSvg d={ICON_PATHS.table} className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">Memos (hidden)</span>
           </div>
@@ -251,7 +251,7 @@ export function OldWayDiagram() {
             <p className="bg-gray-200/80 dark:bg-gray-800 px-1 py-0.5 rounded">
               We try to leave short shared notes on the patient record so the duty nurse can step in.
             </p>
-            <p className="opacity-70">When someone calls back a second time, you can hear the anxiety...</p>
+            <p>When someone calls back a second time, you can hear the anxiety...</p>
           </div>
           <div className="border-t border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 px-2.5 py-2 text-[10px] text-gray-500 dark:text-gray-400">
             <div className="grid grid-cols-3 font-semibold border-b border-gray-200 dark:border-gray-800 pb-1 mb-1">
@@ -281,7 +281,7 @@ export function OldWayDiagram() {
             <div className="w-1.5 rounded-full bg-rose-500/70 mt-14 mb-2" />
             <div className="w-1.5 rounded-full bg-gray-400/50 my-4" />
           </div>
-          <div className="text-center opacity-70 truncate">4 hidden</div>
+          <div className="text-center truncate">4 hidden</div>
         </div>
       </div>
     </div>
