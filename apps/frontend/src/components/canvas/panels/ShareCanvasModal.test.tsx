@@ -181,6 +181,19 @@ describe('ShareCanvasModal', () => {
     });
   });
 
+  it('keeps the share code out of the copy button, and still announces it', async () => {
+    mockCanvasApi.getShares.mockResolvedValue({ data: { success: true, data: sampleShares } });
+    render(<ShareCanvasModal onClose={onClose} />);
+
+    const [first, second] = await screen.findAllByRole('button', { name: 'Copy share code' });
+    // Sentry records the attributes of a clicked button and of the elements around it.
+    for (let el: Element | null = first; el; el = el.parentElement) {
+      expect(Array.from(el.attributes, (attribute) => attribute.value).join(' ')).not.toContain('ABC123');
+    }
+    expect(first).toHaveAccessibleDescription('ABC123');
+    expect(second).toHaveAccessibleDescription('DEF456');
+  });
+
   it('revoke button triggers confirm dialog and removes share code', async () => {
     mockCanvasApi.getShares.mockResolvedValue({ data: { success: true, data: sampleShares } });
     mockCanvasApi.revokeShare.mockResolvedValue({});

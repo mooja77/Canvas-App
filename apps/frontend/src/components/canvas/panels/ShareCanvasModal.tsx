@@ -445,14 +445,19 @@ export default function ShareCanvasModal({ onClose }: Props) {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <code className="rounded bg-gray-100 px-2 py-0.5 text-sm font-mono font-bold text-gray-800 dark:bg-gray-700 dark:text-gray-200">
+                        <code
+                          id={`share-code-${share.id}`}
+                          className="rounded bg-gray-100 px-2 py-0.5 text-sm font-mono font-bold text-gray-800 dark:bg-gray-700 dark:text-gray-200"
+                        >
                           {share.shareCode}
                         </code>
                         <button
                           onClick={() => copyToClipboard(share.shareCode)}
                           className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700"
                           title="Copy to clipboard"
-                          aria-label={`Copy share code ${share.shareCode}`}
+                          // The code opens the canvas for anyone, and Sentry records a clicked button's label.
+                          aria-label="Copy share code"
+                          aria-describedby={`share-code-${share.id}`}
                         >
                           <svg
                             className="h-3.5 w-3.5"
