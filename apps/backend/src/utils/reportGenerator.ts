@@ -112,7 +112,7 @@ export async function generateReport(
 }
 
 function appLink(path: string): string {
-  const base = (process.env.APP_URL || 'http://localhost:5174').replace(/\/$/, '');
+  const base = (process.env.APP_URL || 'https://qualcanvas.com').replace(/\/$/, '');
   return `${base}${path}`;
 }
 
