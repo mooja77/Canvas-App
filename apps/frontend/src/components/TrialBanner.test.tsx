@@ -94,4 +94,16 @@ describe('TrialBanner', () => {
       )
     ).toBeInTheDocument();
   });
+
+  it('shows the same Free-plan fallback wording and Choose a plan button with 1 day left', () => {
+    authState.plan = 'free';
+    authState.trialEndsAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
+    render(<TrialBanner />);
+    expect(
+      screen.getByText(
+        'You have 1 day left of your Pro trial. Choose a plan to keep the Pro features, or stay on the Free plan. Your work stays either way.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Choose a plan' })).toBeInTheDocument();
+  });
 });

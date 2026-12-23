@@ -64,12 +64,13 @@ const COPY: Record<
     tone: 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200',
     message: (d) =>
       `You have ${d} day${d === 1 ? '' : 's'} left of your Pro trial. Choose a plan to keep the Pro features, or stay on the Free plan. Your work stays either way.`,
-    cta: 'Add card',
+    cta: 'Choose a plan',
   },
   'last-day': {
     tone: 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-200',
-    message: () => 'Just 1 day left in your Pro trial. Add a card now to keep your work flowing on Pro.',
-    cta: 'Add card now',
+    message: () =>
+      'You have 1 day left of your Pro trial. Choose a plan to keep the Pro features, or stay on the Free plan. Your work stays either way.',
+    cta: 'Choose a plan',
   },
   expired: {
     tone: 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-200',
