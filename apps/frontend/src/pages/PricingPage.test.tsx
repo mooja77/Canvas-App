@@ -247,7 +247,7 @@ describe('PricingPage comparison table vs the enforced plan limits', () => {
       .map((td) => (td.textContent ?? '').trim());
   }
 
-  const tick = (yes: boolean) => (yes ? '✓' : '—');
+  const tick = (yes: boolean) => (yes ? '✓' : 'No');
 
   it('states the canvas cap each tier is actually gated on', () => {
     const row = cells('Canvases');
@@ -261,7 +261,7 @@ describe('PricingPage comparison table vs the enforced plan limits', () => {
     const row = cells('Share codes');
     TIERS.forEach((tier, i) => {
       const max = PLAN_LIMITS[tier].maxShares;
-      expect(row[i]).toBe(max === Infinity ? 'Unlimited' : max === 0 ? '—' : String(max));
+      expect(row[i]).toBe(max === Infinity ? 'Unlimited' : max === 0 ? 'No' : String(max));
     });
   });
 
@@ -304,7 +304,7 @@ describe('PricingPage comparison table vs the enforced plan limits', () => {
     const cap = `${AI_REQUESTS_PER_DAY_FAIR_USE.toLocaleString()}/day fair use`;
     expect(row.join(' ')).not.toMatch(/Unlimited/);
     TIERS.forEach((tier, i) => {
-      expect(row[i]).toBe(PLAN_LIMITS[tier].aiEnabled ? cap : '—');
+      expect(row[i]).toBe(PLAN_LIMITS[tier].aiEnabled ? cap : 'No');
       // The ceiling really is identical on every paid tier — that is why no
       // upgrade can lift it and why the row must not read "Unlimited".
       if (PLAN_LIMITS[tier].aiEnabled) expect(PLAN_LIMITS[tier].aiRequestsPerDay).toBe(AI_REQUESTS_PER_DAY_FAIR_USE);
@@ -315,7 +315,7 @@ describe('PricingPage comparison table vs the enforced plan limits', () => {
     const row = cells('People per canvas (coders + viewers)');
     TIERS.forEach((tier, i) => {
       const max = PLAN_LIMITS[tier].maxCollaborators;
-      expect(row[i]).toBe(max === Infinity ? 'Unlimited' : max === 0 ? '—' : String(max));
+      expect(row[i]).toBe(max === Infinity ? 'Unlimited' : max === 0 ? 'No' : String(max));
     });
   });
 
@@ -327,8 +327,8 @@ describe('PricingPage comparison table vs the enforced plan limits', () => {
       const l = PLAN_LIMITS[tier];
       const allowed = l.maxCollaborators > 0;
       // Derived from the caps the server enforces (maxCoders).
-      expect(coders[i]).toBe(!allowed ? '—' : l.maxCoders === 0 ? 'Just you' : 'Unlimited');
-      expect(viewers[i]).toBe(allowed ? 'Free' : '—');
+      expect(coders[i]).toBe(!allowed ? 'No' : l.maxCoders === 0 ? 'Just you' : 'Unlimited');
+      expect(viewers[i]).toBe(allowed ? 'Free' : 'No');
     });
     expect(PLAN_LIMITS.pro.maxCoders).toBe(0);
     expect(price[2]).toBe('One person');
