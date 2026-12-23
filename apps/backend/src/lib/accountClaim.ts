@@ -2,6 +2,8 @@ import type { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { nanoid } from 'nanoid';
 import { prisma } from './prisma.js';
+import { pauseAccess } from './accessHold.js';
+import { closeAccountSockets } from './socket.js';
 import { sha256 } from '../utils/hashing.js';
 
 /**
@@ -31,7 +33,9 @@ import { sha256 } from '../utils/hashing.js';
  *    other members of teams it owns (a second account of the attacker's would
  *    otherwise keep reading those canvases);
  *  - a bring-your-own AI key, which would send the owner's transcripts to an
- *    AI provider account the unproven party controls.
+ *    AI provider account the unproven party controls;
+ *  - stored provider connections (Integration), and any live socket on the
+ *    account or its canvases.
  *
  * Unverified accounts are on Free without the trial overlay, and Free allows no
  * collaborators or share links, so in the innocent case those grants can only
@@ -46,6 +50,7 @@ export interface AccountClaimResult {
   sharesRevoked: number;
   teamMembersRevoked: number;
   aiKeyRemoved: boolean;
+  integrationsRemoved: number;
 }
 
 /**
@@ -74,7 +79,9 @@ export async function claimUnverifiedAccount(
   user: { id: string; passwordHash: string },
   freshAccessCode: { sha256Index: string; bcryptHash: string },
   lifecycleCohortStartedAt: Date | null,
-  opts: { consumeVerificationTokenHash?: string } = {},
+  opts: {
+    consumeVerificationTokenHash?: string;
+  } = {},
 ): Promise<{ user: Awaited<ReturnType<typeof prisma.user.update>>; result: AccountClaimResult }> {
   // Every token issued before this instant is rejected (tokens carry a
   // millisecond issue time, utils/jwt.ts tokenIssuedAtMs); the session the
@@ -117,6 +124,7 @@ export async function claimUnverifiedAccount(
       where: { team: { ownerId: user.id }, userId: { not: user.id } },
     });
     const aiKeys = await tx.userAiConfig.deleteMany({ where: { userId: user.id } });
+    const integrations = await tx.integration.deleteMany({ where: { userId: user.id } });
     return {
       updated,
       result: {
@@ -127,9 +135,12 @@ export async function claimUnverifiedAccount(
         sharesRevoked: shares.count,
         teamMembersRevoked: members.count,
         aiKeyRemoved: aiKeys.count > 0,
+        integrationsRemoved: integrations.count,
       },
     };
   });
+
+  await closeAccountSockets(user.id);
 
   return { user: out.updated, result: out.result };
 }
@@ -142,4 +153,54 @@ export async function claimUnverifiedAccount(
 export async function mintReplacementAccessCode(): Promise<{ sha256Index: string; bcryptHash: string }> {
   const accessCode = `USR-${nanoid(12)}`;
   return { sha256Index: sha256(accessCode), bcryptHash: await bcrypt.hash(accessCode, 12) };
+}
+
+/**
+ * Set a new password from a reset link. The link is used up, the password
+ * changes and every session ends together, so a link works once.
+ *
+ * On a confirmed account that is all. When the address is not confirmed, the
+ * link has now confirmed it, the access code is replaced, and everyone else's
+ * access is paused until the owner says whether they set the workspace up
+ * (lib/accessHold.ts). `accessPaused` says whether there is anything to ask.
+ */
+export async function resetPasswordWithToken(
+  user: { id: string; emailVerified: boolean },
+  tokenHash: string,
+  passwordHash: string,
+): Promise<{ accessPaused: boolean }> {
+  const freshAccessCode = user.emailVerified ? null : await mintReplacementAccessCode();
+  const accessPaused = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const consumed = await tx.user.updateMany({
+      where: { id: user.id, emailVerified: user.emailVerified, resetTokenHash: tokenHash },
+      data: { resetTokenHash: null, resetTokenExpiry: null },
+    });
+    if (consumed.count !== 1) throw new VerificationTokenAlreadyUsedError();
+    await tx.user.update({
+      where: { id: user.id },
+      data: {
+        passwordHash,
+        // Read after the row is locked: a sign-in that checked the old password
+        // before this point has an earlier issue time, a later one waits for
+        // this transaction and is refused (email-login).
+        sessionsInvalidAt: new Date(),
+        ...(freshAccessCode
+          ? {
+              emailVerified: true,
+              verificationTokenHash: null,
+              verificationTokenExpiry: null,
+              lifecycleCohortStartedAt: null,
+            }
+          : {}),
+      },
+    });
+    if (!freshAccessCode) return false;
+    await tx.dashboardAccess.updateMany({
+      where: { userId: user.id },
+      data: { accessCode: freshAccessCode.sha256Index, accessCodeHash: freshAccessCode.bcryptHash },
+    });
+    return pauseAccess(tx, user.id);
+  });
+  await closeAccountSockets(user.id);
+  return { accessPaused };
 }

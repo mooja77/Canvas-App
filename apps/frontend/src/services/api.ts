@@ -685,6 +685,9 @@ export const authApi = {
   resetPassword: (email: string, token: string, newPassword: string) =>
     canvasClient.post('/auth/reset-password', { email, token, newPassword }),
 
+  // "Did you set up this workspace?", asked after some password resets.
+  answerAccessReview: (answer: 'yes' | 'no') => canvasClient.post('/auth/access-review', { answer }),
+
   // Read-only: what the confirmation page shows. Never changes the account.
   verifyEmailDetails: (email: string, token: string) =>
     canvasClient.post('/auth/verify-email/details', { email, token }),

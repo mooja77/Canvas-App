@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma.js';
 import { getStripe } from '../lib/stripe.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { effectivePlanOf } from './ownerPlan.js';
+import { isAccessPaused } from '../lib/accessHold.js';
 import { ENTITLED_SUBSCRIPTION_STATUSES } from '../lib/subscriptionStatus.js';
 import { PUBLISHED_PRICES_USD } from '@qualcanvas/shared';
 
@@ -680,6 +681,9 @@ export async function ensureSeatFor(
  */
 export async function releaseUnusedSeats(ownerId: string): Promise<number | null> {
   try {
+    // Paused coders are not in the count, but "Yes" brings them back: keep
+    // their seats until the owner has answered (lib/accessHold.ts).
+    if (await isAccessPaused(ownerId)) return null;
     const status = await getSeatStatus(ownerId, { persistGrace: false });
     // Pro holds one seat whatever the quantity. A Pro subscription left with
     // quantity > 1 by the per-seat Pro of #213 is paying for seats that no

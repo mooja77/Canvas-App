@@ -18,7 +18,12 @@ import { isEligibleForTrialEndedNotice, notifyExpiredTrialForUser } from '../lib
 import { logError } from '../lib/logger.js';
 import { trackActivationEvent } from '../lib/jms-events.js';
 import { deleteStoredUploads } from '../utils/fileCleanup.js';
-import { claimUnverifiedAccount } from '../lib/accountClaim.js';
+import {
+  claimUnverifiedAccount,
+  resetPasswordWithToken,
+  VerificationTokenAlreadyUsedError,
+} from '../lib/accountClaim.js';
+import { answerAccessReview, getAccessReview } from '../lib/accessHold.js';
 import { deviceSummary } from '../utils/deviceSummary.js';
 import { releaseUnusedSeats } from '../utils/seats.js';
 import { ENTITLED_SUBSCRIPTION_STATUSES } from '../lib/subscriptionStatus.js';
@@ -300,6 +305,15 @@ userAuthRoutes.post('/auth/email-login', authLimiter, async (req, res, next) => 
     });
 
     const jwt = signUserToken(user.id, user.role, currentPlan);
+    // The password may have been changed while it was being checked. This
+    // writes nothing new, but waits for a change in progress and then misses.
+    const unchanged = await prisma.user.updateMany({
+      where: { id: user.id, passwordHash: user.passwordHash },
+      data: { passwordHash: user.passwordHash },
+    });
+    if (unchanged.count !== 1) {
+      return res.status(401).json({ success: false, error: 'Invalid email or password' });
+    }
 
     logAudit({
       action: 'auth.login',
@@ -561,19 +575,47 @@ userAuthRoutes.post('/auth/reset-password', authLimiter, async (req, res, next) 
     }
 
     const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
-    // Set sessionsInvalidAt = now so any JWT issued before this moment is
-    // rejected by auth middleware. Protects against an attacker who stole
-    // the JWT before the reset; their token is dead the instant the
-    // password is rotated.
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        passwordHash,
-        resetTokenHash: null,
-        resetTokenExpiry: null,
-        sessionsInvalidAt: new Date(),
-      },
-    });
+
+    let accessPaused: boolean;
+    try {
+      ({ accessPaused } = await resetPasswordWithToken(user, tokenHash, passwordHash));
+    } catch (error) {
+      if (error instanceof VerificationTokenAlreadyUsedError) {
+        return res.status(400).json({ success: false, error: 'Invalid or expired reset token' });
+      }
+      throw error;
+    }
+    if (!user.emailVerified) {
+      logAudit({
+        action: 'auth.unverified_account_claimed',
+        resource: 'user',
+        actorType: 'user',
+        actorId: user.id,
+        ip: sha256(req.ip || req.socket.remoteAddress || 'unknown'),
+        method: 'POST',
+        path: '/api/auth/reset-password',
+        meta: JSON.stringify({ provider: 'password_reset', accessPaused }),
+      });
+    }
+    if (accessPaused) {
+      // One question before they carry on, so sign them in to answer it.
+      setAuthCookie(res, signUserToken(user.id, user.role, user.plan));
+      return res.json({
+        success: true,
+        message: 'Password has been reset successfully',
+        data: {
+          accessReview: await getAccessReview(user.id),
+          user: {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            plan: user.plan,
+            emailVerified: true,
+          },
+        },
+      });
+    }
 
     // Clear the cookie on the response so the legitimate user's current
     // browser session is also logged out; they'll re-authenticate with the
@@ -581,6 +623,34 @@ userAuthRoutes.post('/auth/reset-password', authLimiter, async (req, res, next) 
     clearAuthCookie(res);
 
     res.json({ success: true, message: 'Password has been reset successfully' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/auth/access-review — the answer to "Did you set up this workspace?"
+userAuthRoutes.post('/auth/access-review', auth, async (req, res, next) => {
+  try {
+    const userId = req.userId;
+    if (!userId) throw new AppError('Email account required', 403);
+    const { answer } = req.body ?? {};
+    if (answer !== 'yes' && answer !== 'no') {
+      return res.status(400).json({ success: false, error: 'Please choose yes or no.' });
+    }
+    const recorded = await answerAccessReview(userId, answer);
+    if (recorded) {
+      if (answer === 'no') void releaseUnusedSeats(userId);
+      logAudit({
+        action: `auth.access_review_${answer}`,
+        resource: 'user',
+        actorType: 'user',
+        actorId: userId,
+        ip: sha256(req.ip || req.socket.remoteAddress || 'unknown'),
+        method: 'POST',
+        path: '/api/auth/access-review',
+      });
+    }
+    res.json({ success: true });
   } catch (err) {
     next(err);
   }
@@ -723,6 +793,7 @@ userAuthRoutes.get('/auth/me', auth, async (req, res, next) => {
               }
             : null,
           usage: { canvasCount, totalTranscripts, totalCodes, totalShares, legacyCanvasCount },
+          accessReview: await getAccessReview(user.id),
           authType: 'email',
         },
       });

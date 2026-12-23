@@ -23,6 +23,7 @@ import { SunIcon, MoonIcon, ArrowRightStartOnRectangleIcon, AcademicCapIcon } fr
 import toast from 'react-hot-toast';
 import { trackEvent } from '../utils/analytics';
 import HdyhauPrompt from '../components/HdyhauPrompt';
+import AccessReview, { type AccessReviewDetails } from '../components/AccessReview';
 
 export default function CanvasPage() {
   const { authenticated, name, logout, authType, emailVerified, userId } = useAuthStore();
@@ -49,6 +50,7 @@ export default function CanvasPage() {
   const [resending, setResending] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [canvasesLoaded, setCanvasesLoaded] = useState(false);
+  const [accessReview, setAccessReview] = useState<AccessReviewDetails | null>(null);
   const [onboardingStateLoaded, setOnboardingStateLoaded] = useState(false);
   const [persistedOnboardingState, setPersistedOnboardingState] = useState<OnboardingState['state']>(null);
   const [resumeOnboarding, setResumeOnboarding] = useState(false);
@@ -74,6 +76,7 @@ export default function CanvasPage() {
       .getMe()
       .then((res) => {
         const u = res.data?.data?.user;
+        setAccessReview(res.data?.data?.accessReview ?? null);
         if (u && typeof u.effectivePlan === 'string') {
           setTrialState({
             // Carry the REAL plan through too. The X-User-Plan response header
@@ -200,6 +203,7 @@ export default function CanvasPage() {
   };
 
   if (!authenticated) return null;
+  if (accessReview) return <AccessReview review={accessReview} onDone={() => setAccessReview(null)} />;
 
   const firstRunSurface = resolveFirstRunSurface({
     authenticated,
