@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PLAN_LIMITS, PUBLISHED_PRICES_USD, formatUsdAmount } from '@qualcanvas/shared';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface PlanLimitDetail {
@@ -9,6 +10,18 @@ interface PlanLimitDetail {
   current: number;
   max: number;
   upgrade: boolean;
+}
+
+export function isUpgradePathPlainUxEnabled(): boolean {
+  return import.meta.env.VITE_UPGRADE_PATH_PLAIN_UX_ENABLED === 'true';
+}
+
+function resolveTargetPlan(detail: PlanLimitDetail): { id: 'solo' | 'pro' | 'team'; label: string } {
+  if (detail.limit === 'intercoder') return { id: 'team', label: 'Team' };
+  if (detail.limit === 'maxCanvases' && detail.current >= PLAN_LIMITS.solo.maxCanvases) {
+    return { id: 'pro', label: 'Pro' };
+  }
+  return { id: 'solo', label: 'Solo' };
 }
 
 export default function UpgradePrompt() {
@@ -25,10 +38,12 @@ export default function UpgradePrompt() {
 
   useEffect(() => {
     const handler = (e: CustomEvent<PlanLimitDetail>) => {
-      // Frequency cap: skip if shown in last 5 minutes
-      const lastShown = sessionStorage.getItem('upgrade-prompt-last-shown');
-      if (lastShown && Date.now() - parseInt(lastShown) < 5 * 60 * 1000) return;
-      sessionStorage.setItem('upgrade-prompt-last-shown', Date.now().toString());
+      if (!isUpgradePathPlainUxEnabled()) {
+        // Frequency cap: skip if shown in last 5 minutes
+        const lastShown = sessionStorage.getItem('upgrade-prompt-last-shown');
+        if (lastShown && Date.now() - parseInt(lastShown) < 5 * 60 * 1000) return;
+        sessionStorage.setItem('upgrade-prompt-last-shown', Date.now().toString());
+      }
       setDetail(e.detail);
       setShow(true);
     };
@@ -81,6 +96,14 @@ export default function UpgradePrompt() {
   }, [show]);
 
   if (!show || !detail) return null;
+
+  const plainUx = isUpgradePathPlainUxEnabled();
+  const showPaidPitch = !plainUx || detail.upgrade !== false;
+  const targetPlan = resolveTargetPlan(detail);
+  const soloPrice = formatUsdAmount(PUBLISHED_PRICES_USD.solo.monthly);
+  const studentPrice = formatUsdAmount(PUBLISHED_PRICES_USD.student.monthly);
+  const proPrice = formatUsdAmount(PUBLISHED_PRICES_USD.pro.monthly);
+  const analysisCount = PLAN_LIMITS.student.allowedAnalysisTypes.length;
 
   return (
     <div
@@ -135,46 +158,58 @@ export default function UpgradePrompt() {
               Student, Pro, and Team plans" — so a verified student was quoted
               $15 for what Student includes at $5. Every claim below is
               tier-labelled and pinned to PLAN_LIMITS by UpgradePrompt.test.tsx. */}
-          <div className="bg-brand-50 dark:bg-brand-900/20 rounded-lg p-4 mb-6 text-left">
-            <p className="text-sm font-medium text-brand-800 dark:text-brand-200 mb-2">
-              Paid plans start at $5/mo — Student, with a verified academic email. Pro is $15/mo ($12 on annual
-              billing).
-            </p>
-            <ul className="text-sm text-brand-700 dark:text-brand-300 space-y-1">
-              <li>
-                All 13 analysis tools, auto-code, ethics and cases — <span className="font-medium">Student and up</span>
-              </li>
-              <li>
-                CSV, PNG, HTML, Markdown, Word, Excel and QDPX exports —{' '}
-                <span className="font-medium">Student and up</span>
-              </li>
-              <li>
-                Unlimited canvases — <span className="font-medium">Pro and Team</span>
-              </li>
-              <li>
-                Intercoder agreement (κ / α) — <span className="font-medium">Team</span>
-              </li>
-            </ul>
-            <p className="text-xs text-brand-600 dark:text-brand-400 mt-2">
-              40% off Pro and Team with a verified academic email
-            </p>
-          </div>
+          {showPaidPitch && (
+            <div className="bg-brand-50 dark:bg-brand-900/20 rounded-lg p-4 mb-6 text-left">
+              {plainUx ? (
+                <p className="text-sm font-medium text-brand-800 dark:text-brand-200 mb-2">
+                  Solo is ${soloPrice}/month ({PLAN_LIMITS.solo.maxCanvases} canvases, unlimited transcripts and codes,
+                  all {analysisCount} analyses, file upload, AI on your own key). Verified students pay $
+                  {studentPrice}/month. Pro (${proPrice}/month) adds unlimited canvases and share codes.
+                </p>
+              ) : (
+                <p className="text-sm font-medium text-brand-800 dark:text-brand-200 mb-2">
+                  Paid plans start at $5/mo — Student, with a verified academic email. Pro is $15/mo ($12 on annual
+                  billing).
+                </p>
+              )}
+              <ul className="text-sm text-brand-700 dark:text-brand-300 space-y-1">
+                <li>
+                  All 13 analysis tools, auto-code, ethics and cases — <span className="font-medium">Student and up</span>
+                </li>
+                <li>
+                  CSV, PNG, HTML, Markdown, Word, Excel and QDPX exports —{' '}
+                  <span className="font-medium">Student and up</span>
+                </li>
+                <li>
+                  Unlimited canvases — <span className="font-medium">Pro and Team</span>
+                </li>
+                <li>
+                  Intercoder agreement (κ / α) — <span className="font-medium">Team</span>
+                </li>
+              </ul>
+              <p className="text-xs text-brand-600 dark:text-brand-400 mt-2">
+                40% off Pro and Team with a verified academic email
+              </p>
+            </div>
+          )}
           <div className="flex gap-3">
             <button
               onClick={() => setShow(false)}
               className="flex-1 py-2.5 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium transition-colors"
             >
-              Maybe Later
+              {plainUx ? 'Not now' : 'Maybe Later'}
             </button>
-            <button
-              onClick={() => {
-                setShow(false);
-                navigate('/pricing');
-              }}
-              className="flex-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-medium transition-colors"
-            >
-              View Plans
-            </button>
+            {showPaidPitch && (
+              <button
+                onClick={() => {
+                  setShow(false);
+                  navigate(plainUx ? `/pricing?plan=${targetPlan.id}` : '/pricing');
+                }}
+                className="flex-1 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-medium transition-colors"
+              >
+                {plainUx ? `View ${targetPlan.label} plan` : 'View Plans'}
+              </button>
+            )}
           </div>
         </div>
       </div>
