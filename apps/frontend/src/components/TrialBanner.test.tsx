@@ -88,6 +88,10 @@ describe('TrialBanner', () => {
     authState.plan = 'free';
     authState.trialEndsAt = daysFromNow(3);
     render(<TrialBanner />);
-    expect(screen.getByText(/left of your Pro trial/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'You have 3 days left of your Pro trial. Choose a plan to keep the Pro features, or stay on the Free plan. Your work stays either way.'
+      )
+    ).toBeInTheDocument();
   });
 });

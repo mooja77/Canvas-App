@@ -63,7 +63,7 @@ const COPY: Record<
   'mid-trial': {
     tone: 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-200',
     message: (d) =>
-      `You have ${d} day${d === 1 ? '' : 's'} left of your Pro trial. Add a card to keep all features after your trial ends.`,
+      `You have ${d} day${d === 1 ? '' : 's'} left of your Pro trial. Choose a plan to keep the Pro features, or stay on the Free plan. Your work stays either way.`,
     cta: 'Add card',
   },
   'last-day': {
