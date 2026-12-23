@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/node';
 import { logger } from './logger.js';
+import { scrubSentryEvent } from './sentry-scrub.js';
 
 /**
  * Wire up backend error monitoring.
@@ -26,6 +27,9 @@ export function initSentry(): boolean {
     // Error monitoring is the goal here, not performance tracing — keep the
     // sampling off so we don't add cost/quota. Can be raised later if needed.
     tracesSampleRate: 0,
+    // Headers, cookies and bodies go with every event unless taken out here.
+    beforeSend: (event) => scrubSentryEvent(event),
+    beforeSendTransaction: (event) => scrubSentryEvent(event),
   });
 
   logger.onException = (err, fields) => {
