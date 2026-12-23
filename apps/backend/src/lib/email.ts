@@ -137,7 +137,13 @@ function escapeHtml(value: string): string {
 export const VERIFY_LINK_LIFETIME_HOURS = 24;
 export const RESET_LINK_LIFETIME_HOURS = 1;
 
-function renderEmailShell(heading: string, bodyHtml: string, buttonLabel: string, linkUrl: string, noteHtml: string): string {
+function renderEmailShell(
+  heading: string,
+  bodyHtml: string,
+  buttonLabel: string,
+  linkUrl: string,
+  noteHtml: string,
+): string {
   const safeUrl = escapeHtml(linkUrl);
   const safeHeading = escapeHtml(heading);
   const safeButtonLabel = escapeHtml(buttonLabel);
@@ -169,8 +175,8 @@ function renderEmailShell(heading: string, bodyHtml: string, buttonLabel: string
               </p>
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 24px 0;">
                 <tr>
-                  <td align="center" bgcolor="#4f46e5" style="border-radius: 6px; background-color: #4f46e5;">
-                    <a href="${safeUrl}" target="_blank" style="display: inline-block; min-height: 44px; line-height: 44px; padding: 0 28px; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; border-radius: 6px; mso-padding-alt: 12px 28px;">${safeButtonLabel}</a>
+                  <td align="center" bgcolor="#4f46e5" style="border-radius: 6px; background-color: #4f46e5; padding: 13px 28px;">
+                    <a href="${safeUrl}" target="_blank" style="display: inline-block; color: #ffffff; text-decoration: none; font-size: 15px; line-height: 20px; font-weight: 600;">${safeButtonLabel}</a>
                   </td>
                 </tr>
               </table>
@@ -198,7 +204,7 @@ export function renderVerificationEmailHtml(verifyLink: string): string {
     `Press the button below to confirm your email for QualCanvas. The page shows when the account was created and asks whether it was you. This link lasts <strong>${VERIFY_LINK_LIFETIME_HOURS} hours</strong>.`,
     'Confirm email',
     verifyLink,
-    'If this link no longer works, sign in and press Resend verification in Account. If you did not create a QualCanvas account, open the link and choose &ldquo;No, this wasn&rsquo;t me&rdquo; to lock that account.',
+    'If this link no longer works, sign in and press Resend verification in Account. If you did not create a QualCanvas account, open the link and choose "No, this wasn\'t me" to lock that account.',
   );
 }
 
@@ -236,10 +242,10 @@ export function renderTeamInviteEmailHtml(teamName: string, loginLink: string): 
   const safeTeamName = escapeHtml(teamName);
   return renderEmailShell(
     'Team invitation',
-    `You have been invited to join <strong>${safeTeamName}</strong> on QualCanvas. Sign in to view and work with your team&rsquo;s canvases.`,
+    `You have been added to <strong>${safeTeamName}</strong> on QualCanvas. Sign in to view and work with your team's canvases.`,
     'Sign in',
     loginLink,
-    'If this link does not work, ask the person who invited you to send it again. If you were not expecting this invite, you can leave this email alone.',
+    'If you cannot sign in, open Forgot password on the sign-in page. If you were not expecting this invite, you can leave this email alone.',
   );
 }
 

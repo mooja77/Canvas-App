@@ -13,7 +13,12 @@ import { auth } from '../middleware/auth.js';
 import { sha256 } from '../utils/hashing.js';
 import { nanoid } from 'nanoid';
 import { AppError } from '../middleware/errorHandler.js';
-import { sendPasswordResetEmail, sendVerificationEmail } from '../lib/email.js';
+import {
+  RESET_LINK_LIFETIME_HOURS,
+  sendPasswordResetEmail,
+  sendVerificationEmail,
+  VERIFY_LINK_LIFETIME_HOURS,
+} from '../lib/email.js';
 import { isEligibleForTrialEndedNotice, notifyExpiredTrialForUser } from '../lib/trialExpiryNotice.js';
 import { logError } from '../lib/logger.js';
 import { trackActivationEvent } from '../lib/jms-events.js';
@@ -163,7 +168,7 @@ userAuthRoutes.post('/auth/signup', authLimiter, async (req, res, next) => {
     ]);
     const initialEmailOptIn = marketingConsent === true;
     const verifyToken = crypto.randomBytes(32).toString('hex');
-    const verifyExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    const verifyExpiry = new Date(Date.now() + VERIFY_LINK_LIFETIME_HOURS * 60 * 60 * 1000); // 24 hours
 
     // Create the account, verification state, consent record and linked
     // DashboardAccess together so registration cannot persist only a subset.
@@ -499,7 +504,7 @@ userAuthRoutes.post('/auth/forgot-password', authLimiter, async (req, res, next)
       // so an attacker who captured an earlier link can't reuse it.
       const resetToken = crypto.randomBytes(32).toString('hex');
       const resetTokenHash = sha256(resetToken);
-      const resetExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+      const resetExpiry = new Date(Date.now() + RESET_LINK_LIFETIME_HOURS * 60 * 60 * 1000); // 1 hour
 
       await prisma.user.update({
         where: { id: user.id },
@@ -605,7 +610,7 @@ userAuthRoutes.post('/auth/resend-verification', auth, async (req, res, next) =>
     // Generate new verification token
     const verifyToken = crypto.randomBytes(32).toString('hex');
     const verifyTokenHash = sha256(verifyToken);
-    const verifyExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+    const verifyExpiry = new Date(Date.now() + VERIFY_LINK_LIFETIME_HOURS * 60 * 60 * 1000); // 24 hours
 
     await prisma.user.update({
       where: { id: user.id },
@@ -784,7 +789,7 @@ userAuthRoutes.post('/auth/link-account', auth, async (req, res, next) => {
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const verifyToken = crypto.randomBytes(32).toString('hex');
-    const verifyExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const verifyExpiry = new Date(Date.now() + VERIFY_LINK_LIFETIME_HOURS * 60 * 60 * 1000);
 
     const user = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const newUser = await tx.user.create({
@@ -884,7 +889,7 @@ userAuthRoutes.put('/auth/profile', auth, async (req, res, next) => {
         updateData.email = normalizedEmail;
         updateData.emailVerified = false;
         updateData.verificationTokenHash = sha256(verifyToken);
-        updateData.verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        updateData.verificationTokenExpiry = new Date(Date.now() + VERIFY_LINK_LIFETIME_HOURS * 60 * 60 * 1000);
         updateData.sessionsInvalidAt = new Date();
         updateData.pendingVerificationToken = verifyToken;
         emailChanged = true;
