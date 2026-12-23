@@ -70,7 +70,7 @@ export default function IntegrationSettingsPanel() {
       } catch {
         if (active) {
           setLoadError(true);
-          toast.error("We couldn't load your connected accounts. Click Try again.");
+          toast.error("We couldn't load your stored credentials. Click Try loading credentials again.");
         }
       } finally {
         if (active) setLoading(false);
@@ -89,7 +89,7 @@ export default function IntegrationSettingsPanel() {
       toast.success('Credential deleted');
       loadIntegrations();
     } catch {
-      toast.error("We couldn't disconnect that account. Try again in a moment.");
+      toast.error("We couldn't delete that credential. Try again in a moment.");
     } finally {
       setConfirmDeleteId(null);
     }

@@ -37,7 +37,7 @@ describe('ErrorBoundary', () => {
     );
 
     expect(screen.getByRole('alert')).toBeDefined();
-    expect(screen.getByText('Something went wrong')).toBeDefined();
+    expect(screen.getByText('This panel could not load')).toBeDefined();
   });
 
   it('displays fallback UI with retry button', () => {
@@ -47,7 +47,7 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     );
 
-    expect(screen.getByText('Specific failure')).toBeDefined();
+    expect(screen.queryByText('Specific failure')).toBeNull();
     expect(screen.getByText('Try again')).toBeDefined();
   });
 
