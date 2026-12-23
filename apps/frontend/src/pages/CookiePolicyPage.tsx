@@ -25,7 +25,9 @@ export default function CookiePolicyPage() {
           >
             ← QualCanvas
           </Link>
-          <nav className={legal44px ? 'text-xs text-gray-500 flex items-center gap-1' : 'text-xs text-gray-500 space-x-4'}>
+          <nav
+            className={legal44px ? 'text-xs text-gray-500 flex items-center gap-1' : 'text-xs text-gray-500 space-x-4'}
+          >
             <Link
               to="/trust"
               className={

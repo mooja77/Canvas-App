@@ -13,11 +13,7 @@ import { auth } from '../middleware/auth.js';
 import { sha256 } from '../utils/hashing.js';
 import { nanoid } from 'nanoid';
 import { AppError } from '../middleware/errorHandler.js';
-import {
-  RESET_LINK_LIFETIME_HOURS,
-  sendPasswordResetEmail,
-  sendVerificationEmail,
-} from '../lib/email.js';
+import { RESET_LINK_LIFETIME_HOURS, sendPasswordResetEmail, sendVerificationEmail } from '../lib/email.js';
 import { isProTrialActive, issueVerificationToken } from '../lib/trialConfirmSwitch.js';
 import { grantOneTimeTrial } from '../lib/oneTimeTrial.js';
 import { isEligibleForTrialEndedNotice, notifyExpiredTrialForUser } from '../lib/trialExpiryNotice.js';

@@ -28,10 +28,7 @@ describe('Cloudflare Pages _worker.js short-URL redirects', () => {
 
   it('drops the query string on /help and /contact -> /support', async () => {
     for (const path of ['/help', '/contact']) {
-      const res = await worker.fetch(
-        new Request(`https://qualcanvas.com${path}?ref=test`),
-        mockEnv,
-      );
+      const res = await worker.fetch(new Request(`https://qualcanvas.com${path}?ref=test`), mockEnv);
       expect(res.status).toBe(301);
       expect(res.headers.get('location')).toBe('https://qualcanvas.com/support');
     }

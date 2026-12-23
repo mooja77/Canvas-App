@@ -99,6 +99,7 @@ vi.mock('bcryptjs', async (original) => {
   return { default: { ...bcrypt, hash: (value: string) => bcrypt.hash(value, 4) } };
 });
 vi.mock('../../lib/email.js', () => ({
+  RESET_LINK_LIFETIME_HOURS: 1,
   sendVerificationEmail: vi.fn().mockResolvedValue(true),
   sendPasswordResetEmail: vi.fn().mockResolvedValue(true),
   sendTeamInviteEmail: vi.fn().mockResolvedValue(true),
