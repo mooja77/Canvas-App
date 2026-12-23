@@ -13,7 +13,11 @@ import { auth } from '../middleware/auth.js';
 import { sha256 } from '../utils/hashing.js';
 import { nanoid } from 'nanoid';
 import { AppError } from '../middleware/errorHandler.js';
-import { sendPasswordResetEmail, sendVerificationEmail } from '../lib/email.js';
+import {
+  RESET_LINK_LIFETIME_HOURS,
+  sendPasswordResetEmail,
+  sendVerificationEmail,
+} from '../lib/email.js';
 import { isProTrialActive, issueVerificationToken } from '../lib/trialConfirmSwitch.js';
 import { grantOneTimeTrial } from '../lib/oneTimeTrial.js';
 import { isEligibleForTrialEndedNotice, notifyExpiredTrialForUser } from '../lib/trialExpiryNotice.js';
@@ -517,7 +521,7 @@ userAuthRoutes.post('/auth/forgot-password', authLimiter, async (req, res, next)
       // so an attacker who captured an earlier link can't reuse it.
       const resetToken = crypto.randomBytes(32).toString('hex');
       const resetTokenHash = sha256(resetToken);
-      const resetExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+      const resetExpiry = new Date(Date.now() + RESET_LINK_LIFETIME_HOURS * 60 * 60 * 1000); // 1 hour
 
       await prisma.user.update({
         where: { id: user.id },

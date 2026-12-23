@@ -44,7 +44,7 @@ function footerHtml(options: EmailFooterOptions): string {
         </nav>`
       : '';
 
-  return `<footer data-jms-email-footer="${options.kind}" style="margin-top:28px;padding-top:18px;border-top:1px solid #e2e8f0;color:#475569;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;">
+  return `<footer data-jms-email-footer="${options.kind}" style="max-width:600px;margin:28px auto 0;padding:18px 24px 24px;box-sizing:border-box;border-top:1px solid #e2e8f0;color:#475569;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;">
     <p style="margin:0;">QualCanvas is built by <strong>JMS Dev Lab</strong>. <a href="${url}" style="color:#475569;">View the current JMS app catalogue</a>.</p>
     ${discovery}
   </footer>`;
