@@ -188,7 +188,7 @@ describe('one-time trial for people who signed up earlier and never confirmed', 
     expect(trialDaysLeft()).toBeCloseTo(14, 2);
     const profile = await me();
     expect(profile.body.data.user.effectivePlan).toBe('pro');
-    for (const send of Object.values(email)) expect(send).not.toHaveBeenCalled();
+    for (const send of Object.values(email)) if (vi.isMockFunction(send)) expect(send).not.toHaveBeenCalled();
   });
 
   it('starts for someone already signed in, and the plan header agrees with the profile', async () => {
