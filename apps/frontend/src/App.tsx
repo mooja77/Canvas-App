@@ -10,6 +10,7 @@ import { useAuthStore } from './stores/authStore';
 import { lazyRoute } from './utils/lazyRoute';
 import { currentShell, shellForRoute, shellMismatchTarget } from './utils/appShell';
 import { isQcWalkFixEnabled, loginUrlWithNext } from './utils/qcWalkFix';
+import { isMobileFirstRunEnabled, isProtectedWorkspacePath } from './utils/mobileFirstRun';
 
 const ForgotPasswordPage = lazyRoute(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazyRoute(() => import('./pages/ResetPasswordPage'));
@@ -98,8 +99,13 @@ function CanonicalShellRoutes({ shell }: { shell: 'app' | 'support' }) {
  * Even if automatic navigation is throttled, keep the route unmounted.
  */
 function ShellGuard({ children }: { children: ReactNode }) {
+  const authenticated = useAuthStore((s) => s.authenticated);
   const { pathname, search, hash } = useLocation();
   const mismatch = shellForRoute(pathname) !== currentShell();
+  const mobileFirstRun = isMobileFirstRunEnabled();
+  const signedOutWorkspaceRedirect =
+    mobileFirstRun && mismatch && !authenticated && isProtectedWorkspacePath(pathname);
+  const loginHref = signedOutWorkspaceRedirect ? loginUrlWithNext(pathname, search, hash) : '';
   // Setting URL components explicitly keeps even a path beginning with // on
   // this origin.
   const destination = new URL(window.location.origin);
@@ -110,6 +116,10 @@ function ShellGuard({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!mismatch) return;
+    if (signedOutWorkspaceRedirect) {
+      window.location.replace(loginHref);
+      return;
+    }
     const controller = new AbortController();
     void shellMismatchTarget(pathname, search, hash, undefined, undefined, undefined, controller.signal).then(
       (target) => {
@@ -121,9 +131,26 @@ function ShellGuard({ children }: { children: ReactNode }) {
       },
     );
     return () => controller.abort();
-  }, [mismatch, pathname, search, hash, href]);
+  }, [mismatch, signedOutWorkspaceRedirect, loginHref, pathname, search, hash, href]);
 
   if (!mismatch) return children;
+  if (signedOutWorkspaceRedirect) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
+        <div className="max-w-sm text-center space-y-4">
+          <p role="status" className="text-base font-medium">
+            Taking you to sign in…
+          </p>
+          <a
+            href={loginHref}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700"
+          >
+            Sign in
+          </a>
+        </div>
+      </main>
+    );
+  }
   if (isQcWalkFixEnabled()) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-6">
