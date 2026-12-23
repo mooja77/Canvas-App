@@ -1,3 +1,5 @@
+import { hidePrivateLinks } from './sentryPrivateLinks';
+
 export type SentryModule = typeof import('@sentry/react');
 
 export interface SentryClientLike {
@@ -242,6 +244,8 @@ const appSentryLoader = createSentryLoader<SentryModule>({
       // (passed from CI as github.sha). Falls back to undefined if unset.
       release: import.meta.env.VITE_GIT_SHA || undefined,
       sendDefaultPii: false,
+      beforeSend: (event) => hidePrivateLinks(event),
+      beforeSendTransaction: (event) => hidePrivateLinks(event),
       integrations: [Sentry.browserTracingIntegration()],
       // Sample performance traces lightly; all errors are still captured.
       tracesSampleRate: 0.1,
