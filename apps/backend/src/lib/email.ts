@@ -125,14 +125,24 @@ export async function sendEmailWithResult(
   }
 }
 
-/**
- * Send an email verification email with a branded HTML template.
- * Uses the shared delivery boundary when email is not configured.
- */
-export async function sendVerificationEmail(to: string, verifyLink: string): Promise<boolean> {
-  const subject = 'Verify your QualCanvas email';
+function escapeHtml(value: string): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
-  const html = `
+export const VERIFY_LINK_LIFETIME_HOURS = 24;
+export const RESET_LINK_LIFETIME_HOURS = 1;
+
+function renderEmailShell(heading: string, bodyHtml: string, buttonLabel: string, linkUrl: string, noteHtml: string): string {
+  const safeUrl = escapeHtml(linkUrl);
+  const safeHeading = escapeHtml(heading);
+  const safeButtonLabel = escapeHtml(buttonLabel);
+
+  return `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -140,37 +150,37 @@ export async function sendVerificationEmail(to: string, verifyLink: string): Pro
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 </head>
 <body style="margin: 0; padding: 0; background-color: #f4f4f7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f4f7; padding: 40px 0;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; background-color: #f4f4f7; padding: 24px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 600px; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
           <!-- Header -->
           <tr>
-            <td style="background-color: #4f46e5; padding: 32px 40px; text-align: center;">
+            <td style="background-color: #4f46e5; padding: 28px 24px; text-align: center;">
               <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 600;">QualCanvas</h1>
             </td>
           </tr>
           <!-- Body -->
           <tr>
-            <td style="padding: 40px;">
-              <h2 style="margin: 0 0 16px; color: #1a1a2e; font-size: 20px; font-weight: 600;">Verify Your Email</h2>
-              <p style="margin: 0 0 16px; color: #4a4a68; font-size: 15px; line-height: 1.6;">
-                Someone created a QualCanvas account with this email address. The button below opens a page that shows when the account was created and asks whether it was you. Nothing changes until you answer. This link expires in <strong>24 hours</strong>.
+            <td style="padding: 28px 24px;">
+              <h2 style="margin: 0 0 16px; color: #1a1a2e; font-size: 20px; font-weight: 600;">${safeHeading}</h2>
+              <p style="margin: 0 0 20px; color: #4a4a68; font-size: 15px; line-height: 1.6;">
+                ${bodyHtml}
               </p>
-              <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 28px 0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 24px 0;">
                 <tr>
-                  <td style="border-radius: 6px; background-color: #4f46e5;">
-                    <a href="${verifyLink}" target="_blank" style="display: inline-block; padding: 14px 32px; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600;">Review and verify</a>
+                  <td align="center" bgcolor="#4f46e5" style="border-radius: 6px; background-color: #4f46e5;">
+                    <a href="${safeUrl}" target="_blank" style="display: inline-block; min-height: 44px; line-height: 44px; padding: 0 28px; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; border-radius: 6px; mso-padding-alt: 12px 28px;">${safeButtonLabel}</a>
                   </td>
                 </tr>
               </table>
-              <p style="margin: 0 0 16px; color: #4a4a68; font-size: 14px; line-height: 1.6;">
-                If the button doesn't work, copy and paste this link into your browser:
+              <p style="margin: 0 0 8px; color: #4a4a68; font-size: 14px; line-height: 1.6;">
+                If the button does not work, copy and paste this link into your browser:
               </p>
-              <p style="margin: 0 0 24px; word-break: break-all; color: #4f46e5; font-size: 13px;">${verifyLink}</p>
+              <p style="margin: 0 0 24px; word-break: break-all; color: #4f46e5; font-size: 13px; line-height: 1.5;">${safeUrl}</p>
               <hr style="border: none; border-top: 1px solid #e8e8ed; margin: 24px 0;" />
-              <p style="margin: 0; color: #8e8ea0; font-size: 13px; line-height: 1.5;">
-                If you did not create a QualCanvas account, you can open the page and choose &ldquo;No, this wasn&rsquo;t me&rdquo;: we will lock that account and remove whoever set it up. You can also simply ignore this email and the account stays unverified.
+              <p style="margin: 0; color: #64748b; font-size: 13px; line-height: 1.6;">
+                ${noteHtml}
               </p>
             </td>
           </tr>
@@ -180,8 +190,36 @@ export async function sendVerificationEmail(to: string, verifyLink: string): Pro
   </table>
 </body>
 </html>`.trim();
+}
 
+export function renderVerificationEmailHtml(verifyLink: string): string {
+  return renderEmailShell(
+    'Confirm your email',
+    `Press the button below to confirm your email for QualCanvas. The page shows when the account was created and asks whether it was you. This link lasts <strong>${VERIFY_LINK_LIFETIME_HOURS} hours</strong>.`,
+    'Confirm email',
+    verifyLink,
+    'If this link no longer works, sign in and press Resend verification in Account. If you did not create a QualCanvas account, open the link and choose &ldquo;No, this wasn&rsquo;t me&rdquo; to lock that account.',
+  );
+}
+
+/**
+ * Send an email verification email with a branded HTML template.
+ * Uses the shared delivery boundary when email is not configured.
+ */
+export async function sendVerificationEmail(to: string, verifyLink: string): Promise<boolean> {
+  const subject = 'Verify your QualCanvas email';
+  const html = renderVerificationEmailHtml(verifyLink);
   return sendEmail(to, subject, html);
+}
+
+export function renderPasswordResetEmailHtml(resetLink: string): string {
+  return renderEmailShell(
+    'Reset your password',
+    `Press the button below to choose a new password for your QualCanvas account. This link lasts <strong>${RESET_LINK_LIFETIME_HOURS} hour</strong>.`,
+    'Reset password',
+    resetLink,
+    'If this link no longer works, open Forgot password and we will send a new one. If you did not ask to reset your password, you can leave this email alone and your password will stay the same.',
+  );
 }
 
 /**
@@ -190,57 +228,19 @@ export async function sendVerificationEmail(to: string, verifyLink: string): Pro
  */
 export async function sendPasswordResetEmail(to: string, resetLink: string): Promise<boolean> {
   const subject = 'Reset your QualCanvas password';
-
-  const html = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-</head>
-<body style="margin: 0; padding: 0; background-color: #f4f4f7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f4f7; padding: 40px 0;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-          <!-- Header -->
-          <tr>
-            <td style="background-color: #4f46e5; padding: 32px 40px; text-align: center;">
-              <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 600;">QualCanvas</h1>
-            </td>
-          </tr>
-          <!-- Body -->
-          <tr>
-            <td style="padding: 40px;">
-              <h2 style="margin: 0 0 16px; color: #1a1a2e; font-size: 20px; font-weight: 600;">Password Reset Request</h2>
-              <p style="margin: 0 0 16px; color: #4a4a68; font-size: 15px; line-height: 1.6;">
-                We received a request to reset your password. Click the button below to choose a new password. This link will expire in <strong>1 hour</strong>.
-              </p>
-              <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 28px 0;">
-                <tr>
-                  <td style="border-radius: 6px; background-color: #4f46e5;">
-                    <a href="${resetLink}" target="_blank" style="display: inline-block; padding: 14px 32px; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600;">Reset Password</a>
-                  </td>
-                </tr>
-              </table>
-              <p style="margin: 0 0 16px; color: #4a4a68; font-size: 14px; line-height: 1.6;">
-                If the button doesn't work, copy and paste this link into your browser:
-              </p>
-              <p style="margin: 0 0 24px; word-break: break-all; color: #4f46e5; font-size: 13px;">${resetLink}</p>
-              <hr style="border: none; border-top: 1px solid #e8e8ed; margin: 24px 0;" />
-              <p style="margin: 0; color: #8e8ea0; font-size: 13px; line-height: 1.5;">
-                If you did not request a password reset, you can safely ignore this email. Your password will remain unchanged.
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`.trim();
-
+  const html = renderPasswordResetEmailHtml(resetLink);
   return sendEmail(to, subject, html);
+}
+
+export function renderTeamInviteEmailHtml(teamName: string, loginLink: string): string {
+  const safeTeamName = escapeHtml(teamName);
+  return renderEmailShell(
+    'Team invitation',
+    `You have been invited to join <strong>${safeTeamName}</strong> on QualCanvas. Sign in to view and work with your team&rsquo;s canvases.`,
+    'Sign in',
+    loginLink,
+    'If this link does not work, ask the person who invited you to send it again. If you were not expecting this invite, you can leave this email alone.',
+  );
 }
 
 /**
@@ -249,55 +249,6 @@ export async function sendPasswordResetEmail(to: string, resetLink: string): Pro
  */
 export async function sendTeamInviteEmail(to: string, teamName: string, loginLink: string): Promise<boolean> {
   const subject = `You've been invited to join "${teamName}" on QualCanvas`;
-
-  const html = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-</head>
-<body style="margin: 0; padding: 0; background-color: #f4f4f7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f4f4f7; padding: 40px 0;">
-    <tr>
-      <td align="center">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-          <!-- Header -->
-          <tr>
-            <td style="background-color: #4f46e5; padding: 32px 40px; text-align: center;">
-              <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 600;">QualCanvas</h1>
-            </td>
-          </tr>
-          <!-- Body -->
-          <tr>
-            <td style="padding: 40px;">
-              <h2 style="margin: 0 0 16px; color: #1a1a2e; font-size: 20px; font-weight: 600;">Team Invitation</h2>
-              <p style="margin: 0 0 16px; color: #4a4a68; font-size: 15px; line-height: 1.6;">
-                You have been invited to join the team <strong>${teamName}</strong> on QualCanvas. Sign in to access your team's shared resources.
-              </p>
-              <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 28px 0;">
-                <tr>
-                  <td style="border-radius: 6px; background-color: #4f46e5;">
-                    <a href="${loginLink}" target="_blank" style="display: inline-block; padding: 14px 32px; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600;">Sign In</a>
-                  </td>
-                </tr>
-              </table>
-              <p style="margin: 0 0 16px; color: #4a4a68; font-size: 14px; line-height: 1.6;">
-                If the button doesn't work, copy and paste this link into your browser:
-              </p>
-              <p style="margin: 0 0 24px; word-break: break-all; color: #4f46e5; font-size: 13px;">${loginLink}</p>
-              <hr style="border: none; border-top: 1px solid #e8e8ed; margin: 24px 0;" />
-              <p style="margin: 0; color: #8e8ea0; font-size: 13px; line-height: 1.5;">
-                If you were not expecting this invitation, you can safely ignore this email.
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`.trim();
-
+  const html = renderTeamInviteEmailHtml(teamName, loginLink);
   return sendEmail(to, subject, html);
 }
