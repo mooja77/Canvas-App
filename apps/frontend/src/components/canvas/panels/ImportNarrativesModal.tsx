@@ -129,8 +129,12 @@ export default function ImportNarrativesModal({ onClose }: Props) {
     <div
       className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
       onClick={closeUnlessTyped}
-      onInput={() => { typed.current = true; }}
-      onChange={() => { typed.current = true; }}
+      onInput={() => {
+        typed.current = true;
+      }}
+      onChange={() => {
+        typed.current = true;
+      }}
     >
       <div
         ref={dialogRef}

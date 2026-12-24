@@ -6,7 +6,9 @@ let currentOwner: string | null = null;
 
 export function dropKeptForm(key: string) {
   kept.delete(key);
-  try { sessionStorage.removeItem(key); } catch {}
+  try {
+    sessionStorage.removeItem(key);
+  } catch {}
 }
 export function clearKeptForms() {
   kept.clear();
@@ -17,26 +19,45 @@ export function clearKeptForms() {
   warnings.clear();
   try {
     sessionStorage.removeItem('kept-owner');
-    Object.keys(sessionStorage).filter((k) => k.startsWith('kept:')).forEach((k) => sessionStorage.removeItem(k));
+    Object.keys(sessionStorage)
+      .filter((k) => k.startsWith('kept:'))
+      .forEach((k) => sessionStorage.removeItem(k));
   } catch {}
 }
 export function keepFor(owner: string | null | undefined) {
-  if (!owner) { clearKeptForms(); return; }
+  if (!owner) {
+    clearKeptForms();
+    return;
+  }
   let storedOwner: string | null = null;
-  try { storedOwner = sessionStorage.getItem('kept-owner'); } catch {}
+  try {
+    storedOwner = sessionStorage.getItem('kept-owner');
+  } catch {}
   if ((currentOwner && currentOwner !== owner) || (storedOwner && storedOwner !== owner)) {
     clearKeptForms();
   }
   currentOwner = owner;
-  try { sessionStorage.setItem('kept-owner', owner); } catch {}
+  try {
+    sessionStorage.setItem('kept-owner', owner);
+  } catch {}
 }
 export function hasKeptForm(key: string) {
   if (!currentOwner) return false;
-  try { return kept.has(key) || sessionStorage.getItem(key) !== null; } catch { return kept.has(key); }
+  try {
+    return kept.has(key) || sessionStorage.getItem(key) !== null;
+  } catch {
+    return kept.has(key);
+  }
 }
 
 /** key: null until an edit form has been filled from the server. */
-export function useKeptForm<T>(key: string | null, value: T, restore: (v: T) => void, dirty: boolean, store: 'tab' | 'memory') {
+export function useKeptForm<T>(
+  key: string | null,
+  value: T,
+  restore: (v: T) => void,
+  dirty: boolean,
+  store: 'tab' | 'memory',
+) {
   const loaded = useRef<string | null>(null);
   const wasDirty = useRef(false);
   const done = useRef(false);
@@ -45,7 +66,9 @@ export function useKeptForm<T>(key: string | null, value: T, restore: (v: T) => 
     loaded.current = key;
     let v = kept.get(key) as T | undefined;
     if (v === undefined && store === 'tab') {
-      try { v = JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? undefined; } catch {}
+      try {
+        v = JSON.parse(sessionStorage.getItem(key) ?? 'null') ?? undefined;
+      } catch {}
     }
     if (v !== undefined) restore(v);
   }, [key]);
@@ -60,11 +83,24 @@ export function useKeptForm<T>(key: string | null, value: T, restore: (v: T) => 
     if (done.current) return;
     wasDirty.current = true;
     kept.set(key, value);
-    if (store === 'tab') { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch {} }
-    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    if (store === 'tab') {
+      try {
+        sessionStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
     window.addEventListener('beforeunload', warn);
     warnings.add(warn);
-    return () => { warnings.delete(warn); window.removeEventListener('beforeunload', warn); };
+    return () => {
+      warnings.delete(warn);
+      window.removeEventListener('beforeunload', warn);
+    };
   }, [key, value, dirty]);
-  return () => { done.current = true; if (key) dropKeptForm(key); };
+  return () => {
+    done.current = true;
+    if (key) dropKeptForm(key);
+  };
 }

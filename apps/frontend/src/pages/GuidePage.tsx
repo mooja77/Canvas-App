@@ -983,22 +983,34 @@ export default function GuidePage() {
             </h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2 text-sm">
               <li>
-                <a href="/help/forgotten-password.html" className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300">
+                <a
+                  href="/help/forgotten-password.html"
+                  className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300"
+                >
                   Reset a forgotten password
                 </a>
               </li>
               <li>
-                <a href="/help/cancel.html" className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300">
+                <a
+                  href="/help/cancel.html"
+                  className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300"
+                >
                   Cancel your subscription
                 </a>
               </li>
               <li>
-                <a href="/help/export-account.html" className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300">
+                <a
+                  href="/help/export-account.html"
+                  className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300"
+                >
                   Export your account data (JSON)
                 </a>
               </li>
               <li>
-                <a href="/help/print.html" className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300">
+                <a
+                  href="/help/print.html"
+                  className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300"
+                >
                   Print a report
                 </a>
               </li>

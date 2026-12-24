@@ -60,9 +60,7 @@ describe('useKeptForm', () => {
     keepFor('email:user-b');
 
     const restore = vi.fn();
-    renderHook(() =>
-      useKeptForm('kept:memo:m3', { editContent: '', editTitle: '' }, restore, false, 'memory'),
-    );
+    renderHook(() => useKeptForm('kept:memo:m3', { editContent: '', editTitle: '' }, restore, false, 'memory'));
     expect(hasKeptForm('kept:memo:m3')).toBe(false);
     expect(restore).not.toHaveBeenCalled();
   });
@@ -78,9 +76,7 @@ describe('useKeptForm', () => {
     keepFor('legacy:workspace-b');
 
     const restore = vi.fn();
-    renderHook(() =>
-      useKeptForm('kept:memo:m4', { editContent: '', editTitle: '' }, restore, false, 'memory'),
-    );
+    renderHook(() => useKeptForm('kept:memo:m4', { editContent: '', editTitle: '' }, restore, false, 'memory'));
     expect(hasKeptForm('kept:memo:m4')).toBe(false);
     expect(restore).not.toHaveBeenCalled();
   });
@@ -88,14 +84,10 @@ describe('useKeptForm', () => {
   it('saves nothing and restores nothing when no owner is known', () => {
     sessionStorage.setItem('kept:memo:m5', JSON.stringify({ editContent: 'Stale', editTitle: '' }));
     const restore = vi.fn();
-    renderHook(() =>
-      useKeptForm('kept:memo:m5', { editContent: 'Unsaved', editTitle: 'X' }, restore, true, 'tab'),
-    );
+    renderHook(() => useKeptForm('kept:memo:m5', { editContent: 'Unsaved', editTitle: 'X' }, restore, true, 'tab'));
 
     expect(hasKeptForm('kept:memo:m5')).toBe(false);
     expect(restore).not.toHaveBeenCalled();
-    expect(sessionStorage.getItem('kept:memo:m5')).toBe(
-      JSON.stringify({ editContent: 'Stale', editTitle: '' }),
-    );
+    expect(sessionStorage.getItem('kept:memo:m5')).toBe(JSON.stringify({ editContent: 'Stale', editTitle: '' }));
   });
 });
