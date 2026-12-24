@@ -53,9 +53,7 @@ describe('TrustPage plain UX switch', () => {
     expect(screen.getByText('Sub-processors')).toBeInTheDocument();
     expect(screen.getByText('Google OAuth 2.0 (identity only, no data sharing)')).toBeInTheDocument();
     expect(
-      screen.getByText(
-        'Last updated: 2026-07-18. See the DPA and Subscription Agreement for full terms.',
-      ),
+      screen.getByText('Last updated: 2026-07-18. See the DPA and Subscription Agreement for full terms.'),
     ).toBeInTheDocument();
     expect(screen.queryByText('Ready to try QualCanvas?')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Start a free account' })).not.toBeInTheDocument();
