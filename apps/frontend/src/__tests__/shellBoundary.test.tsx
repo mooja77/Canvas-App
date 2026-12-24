@@ -156,6 +156,7 @@ describe('document shell boundary', () => {
     document.documentElement.dataset.shell = 'marketing';
     window.history.replaceState(null, '', path);
     render(<App />);
-    expect(await screen.findByText('404')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /^Synthetic/ })).not.toBeInTheDocument();
   });
 });
