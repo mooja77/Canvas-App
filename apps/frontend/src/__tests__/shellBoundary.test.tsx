@@ -2,6 +2,8 @@ import { webcrypto } from 'node:crypto';
 import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
+// The app loads its words in main.tsx, which this test does not run.
+import '../i18n';
 import { useAuthStore } from '../stores/authStore';
 import { shellForRoute, shellMismatchTarget } from '../utils/appShell';
 
