@@ -120,7 +120,8 @@ export function generateReportHtml(input: ReportInput): string {
   .memo-title { font-weight: 600; font-size: 13px; color: #92400e; }
   .memo-content { font-size: 13px; color: #78350f; margin-top: 4px; white-space: pre-wrap; }
   .page-break { page-break-before: always; }
-  @media print { body { padding: 20px; } .page-break { page-break-before: always; } }
+  @page { margin: 16mm; }
+  @media print { body { padding: 20px; } .page-break { page-break-before: always; } .excerpt, .memo-card, tr { break-inside: avoid; } }
   .footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #9ca3af; text-align: center; }
 </style>
 </head>
@@ -166,7 +167,11 @@ export function generateReportHtml(input: ReportInput): string {
     const totalChars = transcripts.reduce((s, t) => s + t.content.length, 0);
     questions.forEach((q: CanvasQuestion) => {
       const qCodings = codings.filter((c: CanvasTextCoding) => c.questionId === q.id);
-      const codedChars = qCodings.reduce((s, c) => s + (c.endOffset - c.startOffset), 0);
+      const codedSet = new Set<string>();
+      qCodings.forEach((c: CanvasTextCoding) => {
+        for (let i = c.startOffset; i < c.endOffset; i++) codedSet.add(`${c.transcriptId}:${i}`);
+      });
+      const codedChars = codedSet.size;
       const covPct = totalChars > 0 ? Math.round((codedChars / totalChars) * 1000) / 10 : 0;
       const parentQ = q.parentQuestionId ? questionMap.get(q.parentQuestionId) : null;
       html += `<tr><td><span class="code-badge"><span class="code-dot" style="background:${q.color}"></span>${escHTML(q.text)}</span></td><td>${parentQ ? escHTML(parentQ.text) : '—'}</td><td>${qCodings.length}</td><td>${covPct}%</td></tr>`;

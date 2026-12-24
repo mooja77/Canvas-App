@@ -1,11 +1,13 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import TranscriptUploadModal from './TranscriptUploadModal';
-import ImportNarrativesModal from './ImportNarrativesModal';
 import FileUploadModal from './FileUploadModal';
 import CrossCanvasImportModal from './CrossCanvasImportModal';
 import { useCanvasStore } from '../../../stores/canvasStore';
 import toast from 'react-hot-toast';
+
+// Loaded when someone picks it, to keep the canvas chunk inside its budget.
+const ImportNarrativesModal = lazy(() => import('./ImportNarrativesModal'));
 
 const SOURCE_OPTIONS = [
   {
@@ -180,7 +182,11 @@ export default function TranscriptSourceMenu() {
             {activeModal === 'paste' && (
               <TranscriptUploadModal onSubmit={handleAddTranscript} onClose={() => setActiveModal(null)} />
             )}
-            {activeModal === 'assessment' && <ImportNarrativesModal onClose={() => setActiveModal(null)} />}
+            {activeModal === 'assessment' && (
+              <Suspense fallback={null}>
+                <ImportNarrativesModal onClose={() => setActiveModal(null)} />
+              </Suspense>
+            )}
             {activeModal === 'file' && <FileUploadModal onClose={() => setActiveModal(null)} />}
             {activeModal === 'canvas' && <CrossCanvasImportModal onClose={() => setActiveModal(null)} />}
           </>,

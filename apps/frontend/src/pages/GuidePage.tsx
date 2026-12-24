@@ -115,7 +115,7 @@ const SECTIONS: GuideSection[] = [
             'Visit qualcanvas.com and click "Start Free" or "Sign In".',
             'Choose Google or create an email account with your name, email and password. No card is needed for the Free plan.',
             'On the first screen, paste your own transcript to start coding straight away, or answer the two optional starting questions and choose a template or a blank canvas.',
-            'Use Transcript → Paste Text to add a short fictional practice paragraph. Give it a title, then save it.',
+            'Use Transcript → Paste Text to add a short practice paragraph. Give it a title, then save it.',
             'Highlight one sentence, type a short code name and press Enter. Your saved coded excerpt is your first result.',
           ]}
         />
@@ -975,6 +975,49 @@ export default function GuidePage() {
           ))}
 
           <section
+            aria-labelledby="guide-account-help-heading"
+            className="mb-10 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800/40"
+          >
+            <h2 id="guide-account-help-heading" className="text-xl font-semibold text-gray-900 dark:text-white">
+              Account, billing &amp; printing help pages
+            </h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2 text-sm">
+              <li>
+                <a
+                  href="/help/forgotten-password.html"
+                  className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300"
+                >
+                  Reset a forgotten password
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/help/cancel.html"
+                  className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300"
+                >
+                  Cancel your subscription
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/help/export-account.html"
+                  className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300"
+                >
+                  Export your account data (JSON)
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/help/print.html"
+                  className="inline-flex min-h-[44px] items-center font-medium text-brand-700 underline dark:text-brand-300"
+                >
+                  Print a report
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section
             aria-labelledby="guide-support-heading"
             className="rounded-xl border border-brand-200 bg-brand-50 p-6 dark:border-brand-800 dark:bg-brand-900/20"
           >
@@ -987,7 +1030,7 @@ export default function GuidePage() {
             </p>
             <p className="mt-3 text-sm leading-6 text-gray-700 dark:text-gray-300">
               Please do not email participant data or transcripts. Describe the task and file format, or use a small
-              fictional example. We will suggest a safe way to use the authenticated in-app import.
+              made-up example. We will suggest a safe way to use the authenticated in-app import.
             </p>
             <a
               href="mailto:support@qualcanvas.com?subject=QualCanvas%20setup%20help"

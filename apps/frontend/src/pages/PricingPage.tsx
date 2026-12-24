@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import {
   isAcademicEmail,
@@ -11,7 +11,7 @@ import {
   formatUsdAmount,
   maxAnnualSavingPercent,
 } from '@qualcanvas/shared';
-import { billingApi } from '../services/api';
+import { apiErrorMessage, billingApi } from '../services/api';
 import { usePageMeta } from '../hooks/usePageMeta';
 import PageShell from '../components/marketing/PageShell';
 import Eyebrow from '../components/marketing/Eyebrow';
@@ -27,6 +27,7 @@ import { isQcWalkEaseEnabled } from '../utils/qcWalkEase';
 import { PRICING_FAQS } from '../content/marketingFaqs';
 import toast from 'react-hot-toast';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { isUpgradePathPlainUxEnabled } from '../utils/nextPlan';
 
 function getPriceIds() {
   return {
@@ -128,6 +129,10 @@ export default function PricingPage() {
 
   const priceIds = getPriceIds();
   const soloEnabled = Boolean(priceIds.solo.monthly);
+  // Set by the upgrade dialog. It only marks a card; checkout still needs a press.
+  const [searchParams] = useSearchParams();
+  const selectedPlan = isUpgradePathPlainUxEnabled() ? searchParams.get('plan') : null;
+  const isSelected = (tier: string) => selectedPlan === tier && plan !== tier;
 
   const handleUpgrade = async (tier: 'student' | 'solo' | 'pro' | 'team') => {
     trackEvent('cta_clicked', {
@@ -151,7 +156,7 @@ export default function PricingPage() {
 
     const priceId = priceIds[tier][period];
     if (!priceId) {
-      toast.error('Billing is not configured yet');
+      toast.error('Upgrades are not available right now. Try again in a few minutes.');
       return;
     }
 
@@ -164,7 +169,9 @@ export default function PricingPage() {
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to start checkout');
+      toast.error(
+        apiErrorMessage(err, "We couldn't open checkout just now. Nothing was charged. Try again in a moment."),
+      );
     } finally {
       setLoading(false);
     }
@@ -313,6 +320,7 @@ export default function PricingPage() {
             audience="Verified academic email, for students"
             features={['5 canvases', 'AI auto-code', 'All 13 analysis tools', 'Ethics + cases']}
             isCurrent={isCurrentPlan('student')}
+            isSelected={isSelected('student')}
             footnote="Requires a verified academic email."
             cta={
               isCurrentPlan('student') ? (
@@ -344,6 +352,7 @@ export default function PricingPage() {
                 'CSV, Word & Excel export',
               ]}
               isCurrent={isCurrentPlan('solo')}
+              isSelected={isSelected('solo')}
               cta={
                 isCurrentPlan('solo') ? (
                   currentPlanCta
@@ -376,6 +385,7 @@ export default function PricingPage() {
               '5 share codes',
             ]}
             isCurrent={isCurrentPlan('pro')}
+            isSelected={isSelected('pro')}
             cta={
               isCurrentPlan('pro') ? (
                 currentPlanCta
@@ -412,6 +422,7 @@ export default function PricingPage() {
               'Priority support',
             ]}
             isCurrent={isCurrentPlan('team')}
+            isSelected={isSelected('team')}
             cta={
               isCurrentPlan('team') ? (
                 currentPlanCta

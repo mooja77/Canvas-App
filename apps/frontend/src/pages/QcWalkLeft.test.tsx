@@ -14,6 +14,7 @@ const authState = {
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
+  useSearchParams: () => [new URLSearchParams()],
   Link: ({ to, children, ...rest }: { to: string; children: React.ReactNode; [key: string]: unknown }) => (
     <a href={typeof to === 'string' ? to : '#'} {...rest}>
       {children}

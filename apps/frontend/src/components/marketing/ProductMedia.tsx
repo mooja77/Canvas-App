@@ -78,9 +78,12 @@ interface ProductClipProps {
  * play/pause control, and automatic prefers-reduced-motion handling.
  */
 export function ProductClip({ videoSrc, posterStem, alt, label, priority = false, className = '' }: ProductClipProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [playing, setPlaying] = useState(true);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
 
   useEffect(() => {
@@ -99,7 +102,59 @@ export function ProductClip({ videoSrc, posterStem, alt, label, priority = false
     return () => mq.removeEventListener('change', handler);
   }, []);
 
+  useEffect(() => {
+    if (reducedMotion || videoFailed || shouldLoadVideo || typeof window === 'undefined') return;
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+
+    if (priority) {
+      let idleId: number | undefined;
+      let timerId: ReturnType<typeof setTimeout> | undefined;
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      const schedule = () => {
+        if (typeof win.requestIdleCallback === 'function') {
+          idleId = win.requestIdleCallback(() => setShouldLoadVideo(true), { timeout: 2000 });
+        } else {
+          timerId = setTimeout(() => setShouldLoadVideo(true), 1500);
+        }
+      };
+      if (document.readyState === 'complete') {
+        schedule();
+      } else {
+        window.addEventListener('load', schedule, { once: true });
+      }
+      return () => {
+        window.removeEventListener('load', schedule);
+        if (idleId !== undefined && typeof win.cancelIdleCallback === 'function') {
+          win.cancelIdleCallback(idleId);
+        }
+        if (timerId !== undefined) clearTimeout(timerId);
+      };
+    }
+
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [priority, reducedMotion, shouldLoadVideo, videoFailed]);
+
   const togglePlayback = () => {
+    if (!shouldLoadVideo) {
+      setShouldLoadVideo(true);
+      setPlaying(true);
+      return;
+    }
     const el = videoRef.current;
     if (!el) return;
     if (el.paused) {
@@ -111,44 +166,51 @@ export function ProductClip({ videoSrc, posterStem, alt, label, priority = false
     }
   };
 
+  const showingPlaying = playing && shouldLoadVideo;
+
+  const poster = (
+    <ProductScreenshot
+      stem={posterStem}
+      alt={alt}
+      priority={priority}
+      sizes="(min-width: 1024px) 1040px, calc(100vw - 32px)"
+    />
+  );
+
   if (videoFailed || reducedMotion) {
-    return (
-      <div className={`relative overflow-hidden ${className}`}>
-        <ProductScreenshot
-          stem={posterStem}
-          alt={alt}
-          priority={priority}
-          sizes="(min-width: 1024px) 1040px, calc(100vw - 32px)"
-        />
-      </div>
-    );
+    return <div className={`relative overflow-hidden ${className}`}>{poster}</div>;
   }
 
   const webmSrc = videoSrc.endsWith('.mp4') ? videoSrc.replace(/\.mp4$/, '.webm') : undefined;
   const pauseTopRight = import.meta.env.VITE_VIDEO_PAUSE_TOP_RIGHT_ENABLED === 'true';
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
-      <video
-        ref={videoRef}
-        poster={`/product/${posterStem}-1600.webp`}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload={priority ? 'auto' : 'metadata'}
-        aria-label={alt}
-        onError={() => setVideoFailed(true)}
-        className="block w-full h-auto"
-      >
-        {webmSrc && <source src={webmSrc} type="video/webm" />}
-        <source src={videoSrc} type="video/mp4" />
-      </video>
+    <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
+      <div aria-hidden={videoReady ? true : undefined}>{poster}</div>
+      {shouldLoadVideo && (
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-label={alt}
+          onCanPlay={() => setVideoReady(true)}
+          onError={() => setVideoFailed(true)}
+          className={`absolute inset-0 block h-full w-full object-cover transition-opacity duration-200 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          {webmSrc && <source src={webmSrc} type="video/webm" />}
+          <source src={videoSrc} type="video/mp4" />
+        </video>
+      )}
       <button
         type="button"
         onClick={togglePlayback}
-        aria-label={playing ? `Pause ${label}` : `Play ${label}`}
-        aria-pressed={!playing}
+        aria-label={showingPlaying ? `Pause ${label}` : `Play ${label}`}
+        aria-pressed={!showingPlaying}
         className={
           pauseTopRight
             ? 'absolute top-3 right-3 inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-3 rounded-full bg-ink-950/85 hover:bg-ink-950 text-white text-xs font-medium ring-1 ring-white/20 shadow-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ochre-400 focus-visible:ring-offset-2'
@@ -165,7 +227,7 @@ export function ProductClip({ videoSrc, posterStem, alt, label, priority = false
         `
         }
       >
-        {playing ? (
+        {showingPlaying ? (
           <>
             <IconSvg d={ICON_PATHS.pause} className="h-4 w-4" />
             <span className="hidden sm:inline">Pause</span>

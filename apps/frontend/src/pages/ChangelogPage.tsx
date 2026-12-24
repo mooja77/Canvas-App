@@ -97,7 +97,7 @@ const ENTRIES: ChangelogEntry[] = [
   {
     date: '2026-05-15',
     title: 'Methodology field guide — six chapters live',
-    body: 'Full set of methodology chapters at /methodology, written in target voice with real citations and visible draft-state disclaimers ahead of external peer review. ~11,000 words across the six chapters, lazy-loaded on chapter pages so the main bundle stays unchanged.',
+    body: 'Full set of methodology chapters at /methodology, written with real citations. ~11,000 words across the six chapters, lazy-loaded on chapter pages so the main bundle stays unchanged.',
     highlights: [
       '1.0 Foundations — inductive vs deductive vs abductive, codes/categories/themes, saturation honestly',
       '2.0 Thematic analysis — Braun & Clarke as practised, reflexive vs codebook TA',

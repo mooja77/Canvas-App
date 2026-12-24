@@ -71,8 +71,12 @@ const easierStudyTools = import.meta.env.VITE_EASE_QUALCANVAS_STUDY_TOOLS === 't
 export default function EthicsCompliancePanel({ onClose }: EthicsCompliancePanelProps) {
   // Keep Tab inside the dialog and give focus back to the trigger on close.
   const dialogRef = useRef<HTMLDivElement>(null);
+  const typed = useRef(false);
+  const closeUnlessTyped = useCallback(() => {
+    if (!typed.current) onClose();
+  }, [onClose]);
   useFocusTrap(dialogRef);
-  useEscapeToClose(onClose);
+  useEscapeToClose(closeUnlessTyped);
   const activeCanvas = useActiveCanvas();
   const [tab, setTab] = useState<Tab>('settings');
 
@@ -509,7 +513,13 @@ export default function EthicsCompliancePanel({ onClose }: EthicsCompliancePanel
   return (
     <div
       className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={closeUnlessTyped}
+      onInput={() => {
+        typed.current = true;
+      }}
+      onChange={() => {
+        typed.current = true;
+      }}
     >
       <div
         ref={dialogRef}

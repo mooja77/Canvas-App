@@ -224,7 +224,7 @@ export const COURSE_MODULES: readonly CourseModule[] = [
     durationMinutes: 15,
     summary:
       'Share workspaces with clear roles, use intercoder agreement to guide codebook conversations, and keep human review on every AI suggestion.',
-    videoIds: ['07', '08'],
+    videoIds: ['07'],
     outcomes: [
       'Choose the right collaborator role (viewer vs coder) when sharing.',
       'Use intercoder agreement scores as a prompt for codebook alignment.',

@@ -209,8 +209,18 @@ for (const width of [1280, 820, 390, 320]) {
     await dialog.getByRole('button', { name: 'Bold', exact: true }).focus();
     expect(saves).toEqual([]);
     await page.keyboard.press('Escape');
+    // Escape leaves a memo with unsaved words open, so they are not lost.
+    await expect(dialog).toBeVisible();
+    await expect(body).toHaveValue('Local unsaved draft.');
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     expect(saves).toEqual([]);
+    await expect(edit).toBeFocused();
+    // With nothing changed, Escape closes it.
+    await edit.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
     await expect(edit).toBeFocused();
     await edit.click();
     await body.fill('Revised local note.');

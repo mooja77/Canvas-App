@@ -32,8 +32,8 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     );
     expect(screen.getByRole('alert')).toBeInTheDocument();
-    expect(screen.getByText('Something went wrong')).toBeInTheDocument();
-    expect(screen.getByText('Test explosion')).toBeInTheDocument();
+    expect(screen.getByText('This panel could not load')).toBeInTheDocument();
+    expect(screen.queryByText('Test explosion')).not.toBeInTheDocument();
   });
 
   it('renders "Try again" button that resets error state', () => {
@@ -43,7 +43,7 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     );
 
-    expect(screen.getByText('Something went wrong')).toBeInTheDocument();
+    expect(screen.getByText('This panel could not load')).toBeInTheDocument();
 
     // After clicking "Try again", the boundary resets.
     // We need to re-render with a non-throwing child for recovery to work.
@@ -77,7 +77,7 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     );
     expect(screen.getByText('Custom error UI')).toBeInTheDocument();
-    expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
+    expect(screen.queryByText('This panel could not load')).not.toBeInTheDocument();
   });
 
   it('calls onError callback when error is caught', () => {

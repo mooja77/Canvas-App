@@ -151,7 +151,7 @@ describe('lifecycle email reporting', () => {
     expect(template.subject).toBe('Your short QualCanvas first-project path');
     expect(template.ctaUrl).toBe('http://localhost:5174/training#learning-path');
     expect(template.ctaLabel).toBe('Follow the first-project path');
-    expect(template.bodyHtml).toContain('fictional demonstration data');
+    expect(template.bodyHtml).toContain('sample data');
   });
 
   it.each([undefined, 'false'])('blocks all new sequence paths when its guard is %s', async (flag) => {

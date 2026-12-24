@@ -176,8 +176,8 @@ export default function IpaChapter() {
           </li>
           <li>
             <strong>The data are not narrative.</strong> IPA works on first-person accounts &mdash; semi-structured
-            interviews, focus groups (with caveats), diaries, written reflections. Survey free-text responses are
-            usually too thin for the line-by-line work IPA requires.
+            interviews, diaries, written reflections, and sometimes focus groups. Survey free-text responses are usually
+            too thin for the line-by-line work IPA requires.
           </li>
         </ul>
       </section>

@@ -33,7 +33,7 @@ describe('PilotPage', () => {
     );
 
     expect(screen.getByRole('heading', { name: /test one complete research workflow/i })).toBeInTheDocument();
-    expect(screen.getByText(/use only fictional, synthetic, or already-public/i)).toBeInTheDocument();
+    expect(screen.getByText(/use only invented, synthetic, or already-public/i)).toBeInTheDocument();
     expect(screen.getAllByRole('combobox', { name: /result$/i })).toHaveLength(5);
     expect(screen.getByText(/feedback may be anonymous/i)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /privacy policy/i })).toEqual(

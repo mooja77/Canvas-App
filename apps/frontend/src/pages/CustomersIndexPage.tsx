@@ -45,11 +45,11 @@ export default function CustomersIndexPage() {
               A synthetic public-health coding exercise with 22 caregiving interviews.
             </DisplayHeading>
             <p className="text-sm text-gray-500 dark:text-gray-400 italic mb-6">
-              This is a fictional workflow demonstration, not a customer result or endorsement.
+              Worked workflow example using sample data.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
               <Stat number="22" label="Transcripts coded" />
-              <Stat number="4" label="Fictional coders" />
+              <Stat number="4" label="Sample coders" />
               <Stat number="κ = 0.84" label="Illustrative result" />
             </div>
             <div className="prose prose-sm dark:prose-invert max-w-2xl text-gray-700 dark:text-gray-300 leading-relaxed">

@@ -362,9 +362,10 @@ export function DashboardTab({ adminKey }: { adminKey: string }) {
 
 // ─── Users Tab ───
 
-function UsersTab({ adminKey }: { adminKey: string }) {
+export function UsersTab({ adminKey }: { adminKey: string }) {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -376,12 +377,13 @@ function UsersTab({ adminKey }: { adminKey: string }) {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(false);
     try {
       const res = await adminApi.getUsers(adminKey, { page, perPage, search, sortField, sortDir });
       setUsers(res.data.data.users);
       setTotal(res.data.data.total);
     } catch {
-      /* ignore */
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -434,6 +436,13 @@ function UsersTab({ adminKey }: { adminKey: string }) {
 
       {loading ? (
         <LoadingSpinner />
+      ) : error ? (
+        <div className="text-center py-12">
+          <ErrorMessage message="Couldn't load users." />
+          <button onClick={load} className="text-indigo-600 underline">
+            Try again
+          </button>
+        </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -602,59 +611,63 @@ export function BillingTab({ adminKey }: { adminKey: string }) {
 
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-5">
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Plan Breakdown</h3>
-        <table className="w-full text-sm text-left">
-          <thead>
-            <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
-              <th className="py-2 px-3 font-medium">Plan</th>
-              <th className="py-2 px-3 font-medium">Users</th>
-              <th className="py-2 px-3 font-medium">Revenue</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(data.planBreakdown ?? []).map((p) => (
-              <tr key={p.plan} className="border-b border-gray-100 dark:border-gray-700/50">
-                <td className="py-2 px-3 text-gray-900 dark:text-white font-medium">{p.plan}</td>
-                <td className="py-2 px-3 text-gray-700 dark:text-gray-300">{p.count}</td>
-                <td className="py-2 px-3 text-gray-700 dark:text-gray-300">${p.revenue.toLocaleString()}</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead>
+              <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
+                <th className="py-2 px-3 font-medium">Plan</th>
+                <th className="py-2 px-3 font-medium">Users</th>
+                <th className="py-2 px-3 font-medium">Revenue</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(data.planBreakdown ?? []).map((p) => (
+                <tr key={p.plan} className="border-b border-gray-100 dark:border-gray-700/50">
+                  <td className="py-2 px-3 text-gray-900 dark:text-white font-medium">{p.plan}</td>
+                  <td className="py-2 px-3 text-gray-700 dark:text-gray-300">{p.count}</td>
+                  <td className="py-2 px-3 text-gray-700 dark:text-gray-300">${p.revenue.toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-5">
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Recent Subscription Changes</h3>
-        <table className="w-full text-sm text-left">
-          <thead>
-            <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
-              <th className="py-2 px-3 font-medium">Updated</th>
-              <th className="py-2 px-3 font-medium">Email</th>
-              <th className="py-2 px-3 font-medium">Plan</th>
-              <th className="py-2 px-3 font-medium">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(data.recentTransactions ?? []).map((tx) => (
-              <tr key={tx.id} className="border-b border-gray-100 dark:border-gray-700/50">
-                <td className="py-2 px-3 text-gray-500 dark:text-gray-400">
-                  {new Date(tx.updatedAt).toLocaleDateString()}
-                </td>
-                <td className="py-2 px-3 text-gray-900 dark:text-white">{tx.userEmail}</td>
-                <td className="py-2 px-3 text-gray-700 dark:text-gray-300">{tx.plan}</td>
-                <td className="py-2 px-3 text-gray-700 dark:text-gray-300">
-                  {tx.complimentary ? 'Complimentary (not billed)' : tx.status}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead>
+              <tr className="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
+                <th className="py-2 px-3 font-medium">Updated</th>
+                <th className="py-2 px-3 font-medium">Email</th>
+                <th className="py-2 px-3 font-medium">Plan</th>
+                <th className="py-2 px-3 font-medium">Status</th>
               </tr>
-            ))}
-            {(data.recentTransactions ?? []).length === 0 && (
-              <tr>
-                <td colSpan={4} className="py-6 text-center text-gray-400">
-                  No recent subscription changes.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(data.recentTransactions ?? []).map((tx) => (
+                <tr key={tx.id} className="border-b border-gray-100 dark:border-gray-700/50">
+                  <td className="py-2 px-3 text-gray-500 dark:text-gray-400">
+                    {new Date(tx.updatedAt).toLocaleDateString()}
+                  </td>
+                  <td className="py-2 px-3 text-gray-900 dark:text-white">{tx.userEmail}</td>
+                  <td className="py-2 px-3 text-gray-700 dark:text-gray-300">{tx.plan}</td>
+                  <td className="py-2 px-3 text-gray-700 dark:text-gray-300">
+                    {tx.complimentary ? 'Complimentary (not billed)' : tx.status}
+                  </td>
+                </tr>
+              ))}
+              {(data.recentTransactions ?? []).length === 0 && (
+                <tr>
+                  <td colSpan={4} className="py-6 text-center text-gray-400">
+                    No recent subscription changes.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

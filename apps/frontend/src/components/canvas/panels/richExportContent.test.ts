@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import JSZip from 'jszip';
-import { generateReportDocxBlob, generateReportMarkdown, type ReportInput, type GroupBy } from './richExportContent';
+import {
+  generateReportDocxBlob,
+  generateReportHtml,
+  generateReportMarkdown,
+  type ReportInput,
+  type GroupBy,
+} from './richExportContent';
 
 const MULTILINE_EXCERPT = 'We nearly closed in March.\n\nThen the community stepped in.';
 const CASE_ANNOTATION = 'Coder note: turning point in the funding narrative.';
@@ -143,5 +149,47 @@ describe('Word (.docx) report', () => {
 
     const quote = docxParagraphTexts(xml).find((t) => t.includes('We nearly closed in March.'));
     expect(quote).toContain('Then the community stepped in.');
+  });
+});
+
+describe('HTML report', () => {
+  it('deduplicates overlapping spans in codebook coverage so coverage never passes 100%', () => {
+    const html = generateReportHtml(
+      makeInput({
+        includeCodebook: true,
+        transcripts: [{ id: 't1', title: 'Café €10', content: '0123456789', caseId: 'c1' }] as any,
+        codings: [
+          {
+            id: 'x1',
+            transcriptId: 't1',
+            questionId: 'q1',
+            startOffset: 0,
+            endOffset: 8,
+            codedText: '01234567',
+            annotation: null,
+            createdAt: '2026-08-18T00:00:00.000Z',
+          },
+          {
+            id: 'x2',
+            transcriptId: 't1',
+            questionId: 'q1',
+            startOffset: 2,
+            endOffset: 10,
+            codedText: '23456789',
+            annotation: null,
+            createdAt: '2026-08-18T00:00:00.000Z',
+          },
+        ] as any,
+      }),
+    );
+
+    expect(html).toContain('<td>100%</td>');
+    expect(html).not.toContain('<td>160%</td>');
+  });
+
+  it('includes @page margin and break-inside avoid rules for printed reports', () => {
+    const html = generateReportHtml(makeInput());
+    expect(html).toContain('@page { margin: 16mm; }');
+    expect(html).toContain('.excerpt, .memo-card, tr { break-inside: avoid; }');
   });
 });

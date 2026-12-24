@@ -33,7 +33,7 @@ describe('CoursePage 44px tap targets switch', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Start Module 1' }).className).not.toContain('min-h-11');
-    expect(screen.getByRole('link', { name: 'Browse all 18 videos' }).className).not.toContain('min-h-11');
+    expect(screen.getByRole('link', { name: 'Browse all 17 videos' }).className).not.toContain('min-h-11');
     expect(screen.getByRole('link', { name: 'Open free practice workspace' }).className).not.toContain('min-h-11');
 
     const completeButton = screen.getByRole('button', { name: 'Mark module complete' });
@@ -62,7 +62,7 @@ describe('CoursePage 44px tap targets switch', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Start Module 1' }).className).toContain('min-h-11');
-    expect(screen.getByRole('link', { name: 'Browse all 18 videos' }).className).toContain('min-h-11');
+    expect(screen.getByRole('link', { name: 'Browse all 17 videos' }).className).toContain('min-h-11');
     expect(screen.getByRole('link', { name: 'Open free practice workspace' }).className).toContain('min-h-11');
 
     const completeButton = screen.getByRole('button', { name: 'Mark module complete' });

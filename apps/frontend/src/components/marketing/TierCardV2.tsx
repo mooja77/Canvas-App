@@ -12,6 +12,8 @@ interface TierCardV2Props {
   footnote?: ReactNode;
   /** True if this is the user's current plan; surfaces a small badge instead of CTA. */
   isCurrent?: boolean;
+  /** The plan an upgrade message sent the visitor here to see. */
+  isSelected?: boolean;
   className?: string;
 }
 
@@ -33,6 +35,7 @@ export default function TierCardV2({
   cta,
   footnote,
   isCurrent,
+  isSelected,
   className = '',
 }: TierCardV2Props) {
   const mobileTouchTargets = import.meta.env.VITE_MOBILE_TIER_CARD_44PX_ENABLED === 'true';
@@ -43,7 +46,7 @@ export default function TierCardV2({
         rounded-2xl
         p-6 sm:p-7
         bg-white dark:bg-gray-800/60
-        ring-1 ring-gray-200 dark:ring-gray-700
+        ${isSelected ? 'ring-2 ring-ochre-500 dark:ring-ochre-400' : 'ring-1 ring-gray-200 dark:ring-gray-700'}
         transition-all duration-[180ms] ease-out
         hover:-translate-y-0.5 hover:shadow-lg hover:ring-gray-300 dark:hover:ring-gray-600
         ${className}
@@ -54,6 +57,11 @@ export default function TierCardV2({
         {isCurrent && (
           <span className="text-[10px] font-semibold uppercase tracking-wider text-ochre-700 dark:text-ochre-300 bg-ochre-100/60 dark:bg-ochre-900/30 px-2 py-0.5 rounded">
             Current
+          </span>
+        )}
+        {isSelected && (
+          <span className="text-xs font-semibold text-ochre-800 dark:text-ochre-200 bg-ochre-100 dark:bg-ochre-900/40 px-2 py-0.5 rounded">
+            Selected plan
           </span>
         )}
       </div>

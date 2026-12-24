@@ -62,6 +62,7 @@ vi.mock('../services/api', () => ({
     updateProfile: vi.fn(),
     changePassword: vi.fn(),
     deleteAccount: vi.fn(),
+    resendVerification: vi.fn().mockResolvedValue({ data: { success: true } }),
     answerAccessReview: (...args: unknown[]) => mockAnswerAccessReview(...args),
   },
   billingApi: {
@@ -493,5 +494,42 @@ describe('AccountPage usage meter', () => {
     expect(screen.getByTestId('usage-shares-value')).toHaveTextContent('1/2');
     // Student has no transcript or code cap at all.
     expect(screen.queryByTestId('usage-transcripts-hint')).not.toBeInTheDocument();
+  });
+
+  it('labels Preview report, shows unverified email notices with Resend, and toasts schedule toggle', async () => {
+    mockGetMe.mockResolvedValue({
+      data: {
+        data: {
+          ...mockProfile,
+          user: { ...mockProfile.user, emailVerified: false },
+        },
+      },
+    });
+    mockGetSchedules.mockResolvedValue({
+      data: { data: [{ id: 's1', frequency: 'weekly', enabled: true, lastSent: null }] },
+    });
+    mockGetPreferences.mockResolvedValue({
+      data: {
+        data: {
+          lifecycle: true,
+          trainingTips: true,
+          inactivityNudges: false,
+          productUpdates: true,
+          unsubscribedAt: null,
+        },
+      },
+    });
+    vi.mocked(reportApi.updateSchedule).mockResolvedValue({ data: { success: true } } as never);
+
+    render(<AccountPage />);
+
+    expect(await screen.findByRole('button', { name: 'Preview report' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Send Now' })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Confirm your email first\./)).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Resend verification' }).length).toBeGreaterThanOrEqual(3);
+
+    const sw = screen.getByRole('switch', { name: /Send the weekly report/i });
+    fireEvent.click(sw);
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Schedule paused'));
   });
 });

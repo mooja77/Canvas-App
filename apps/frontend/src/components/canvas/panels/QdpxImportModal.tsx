@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { canvasApi } from '../../../services/api';
+import { apiErrorMessage, canvasApi } from '../../../services/api';
 import { useEscapeToClose } from '../../../hooks/useEscapeToClose';
 import { useFocusTrap } from '../../../hooks/useFocusTrap';
 import toast from 'react-hot-toast';
@@ -41,7 +41,12 @@ export default function QdpxImportModal({ canvasId, onClose, onImported }: QdpxI
           'The project did not import. Check that you exported a project exchange file (.qdpx or .zip), then try again.',
         );
       } else {
-        toast.error(err.response?.data?.error || 'Failed to import QDPX file');
+        toast.error(
+          apiErrorMessage(
+            err,
+            "We couldn't import that project file. Make sure it's a .qdpx or .zip export from NVivo or ATLAS.ti and try again.",
+          ),
+        );
       }
     } finally {
       setImporting(false);
